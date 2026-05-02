@@ -31,7 +31,9 @@ import {
   Palette,
   Check,
   Pause,
-  Play
+  Play,
+  BookOpen,
+  AlertCircle
 } from 'lucide-react';
 import { 
   LifeState, 
@@ -106,7 +108,7 @@ export default function App() {
       }
     };
   });
-  const [activeTab, setActiveTab] = useState<'overview' | 'career' | 'activities' | 'assets' | 'realestate'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'career' | 'activities' | 'assets' | 'realestate' | 'wiki'>('overview');
   const [jobSort, setJobSort] = useState<'salary' | 'fee' | 'education'>('salary');
   const [jobEduFilter, setJobEduFilter] = useState<EducationLevel | 'All'>('All');
   const [notification, setNotification] = useState<string | null>(null);
@@ -128,7 +130,9 @@ export default function App() {
   
   const eqStrikeBonus = Math.floor(Math.max(0, life.eq - 100) / 10);
   const singingBuff = life.skills.includes('singing_skill') ? 1 : 0;
-  const maxInterviewStrikes = 2 + (life.lifestyle.rentLevel >= 3 ? 2 : life.lifestyle.rentLevel >= 2 ? 1 : 0) + eqStrikeBonus + singingBuff;
+  const hasEliteNetwork = life.skills.includes('elite_network');
+  const eliteBuff = hasEliteNetwork ? 2 : 0;
+  const maxInterviewStrikes = 2 + (life.lifestyle.rentLevel >= 3 ? 2 : life.lifestyle.rentLevel >= 2 ? 1 : 0) + eqStrikeBonus + singingBuff + eliteBuff;
   
   const transportWaitReduction = life.lifestyle.transportLevel >= 4 ? 2 : life.lifestyle.transportLevel >= 3 ? 1 : 0;
   // -------------------------------
@@ -169,8 +173,19 @@ export default function App() {
   // Giả định 1 tick = 1 ngày trong game để nhanh hơn
   const dailyStats = useMemo(() => {
     const jobGross = life.currentJob ? life.currentJob.salary : 0;
-    const jobTax = Math.floor(jobGross * 0.2);
-    const jobNet = jobGross - jobTax;
+    
+    // Thuế TNCN lũy tiến (đồng bộ với game loop)
+    let jobTax = 0;
+    const monthlyJobIncome = jobGross * 30;
+    if (monthlyJobIncome > 30000000) {
+      jobTax = Math.floor(jobGross * 0.2);
+    } else if (monthlyJobIncome > 10000000) {
+      jobTax = Math.floor(jobGross * 0.1);
+    }
+    
+    const hasEliteBuff = life.skills.includes('elite_network');
+    const jobNet = hasEliteBuff ? Math.floor((jobGross - jobTax) * 1.15) : (jobGross - jobTax);
+    
     const ptIncome = life.currentPartTime ? life.currentPartTime.salary : 0;
     const allowance = life.time < 360 ? 20000 : 0;
     const income = jobNet + ptIncome + allowance;
@@ -184,8 +199,11 @@ export default function App() {
     const transportCost = TRANSPORT_LEVELS[life.lifestyle.transportLevel].cost;
     const clothesCost = life.time < 360 ? 0 : DAILY_CONSUMPTION.clothes_maint;
     const livingAloneCost = life.lifestyle.hasBeenKickedOut ? 50000 : 0;
+    
+    // Học tăng cường
+    const intensiveStudyCost = (life.activeEducation && life.activeEducation.isIntensive && !life.activeEducation.isPaused) ? 50000 : 0;
 
-    const consumption = foodCost + clothesCost + rentCost + transportCost + livingAloneCost;
+    const consumption = foodCost + clothesCost + rentCost + transportCost + livingAloneCost + intensiveStudyCost;
 
     const hasFinanceBuff = life.skills.includes('finance_mindset');
     const finalConsumption = hasFinanceBuff ? consumption * 0.9 : consumption;
@@ -198,9 +216,9 @@ export default function App() {
       jobGross, jobTax, jobNet, ptIncome, allowance,
       // Chi tiết chi phí
       foodCost, rentCost, transportCost, clothesCost, livingAloneCost,
-      assetMaintenance, agingCost, hasFinanceBuff
+      intensiveStudyCost, assetMaintenance, agingCost, hasFinanceBuff
     };
-  }, [life.currentJob, life.currentPartTime, life.assets, life.time, life.lifestyle, life.skills]);
+  }, [life.currentJob, life.currentPartTime, life.assets, life.time, life.lifestyle, life.skills, life.activeEducation]);
 
   const netWorth = useMemo(() => {
     const assetsValue = life.assets.reduce((acc, a) => acc + a.price, 0);
@@ -268,12 +286,21 @@ export default function App() {
         // --- LOGIC KỲ THI ---
         let newExamState = prev.examState;
         const isHighSchool = prev.activeEducation?.level === 'Highschool';
+        const isPrivate = prev.activeEducation?.type === 'Private';
         let updatedActiveEducation = prev.activeEducation;
         let intensiveStudyCost = 0;
+        let iqGain = 0;
+        let eqGain = 0;
 
         if (updatedActiveEducation && !updatedActiveEducation.isPaused && (!updatedActiveEducation.status || updatedActiveEducation.status === 'studying')) {
           const studySpeed = updatedActiveEducation.isIntensive ? 2 : 1;
           intensiveStudyCost = updatedActiveEducation.isIntensive ? 50000 : 0; // Học tăng cường tốn 50k/ngày
+
+          // Trường dân lập: tăng nhẹ IQ/EQ thụ động mỗi 20 ngày
+          if (isPrivate && newTime % 20 === 0) {
+            iqGain = Math.random() < 0.5 ? 1 : 0;
+            eqGain = Math.random() < 0.5 ? 1 : 0;
+          }
 
           updatedActiveEducation = {
             ...updatedActiveEducation,
@@ -301,21 +328,23 @@ export default function App() {
         // ---------------------
 
         // Thu nhập
-        const jobIncome = prev.currentJob ? prev.currentJob.salary : 0;
+        const jobGross = prev.currentJob ? prev.currentJob.salary : 0;
         const ptIncome = prev.currentPartTime ? prev.currentPartTime.salary : 0;
         const allowance = prev.time < 360 ? 20000 : 0;
         
         // Thuế TNCN lũy tiến:
         let jobTax = 0;
-        const monthlyJobIncome = jobIncome * 30; // Giả định tính thuế theo tháng để logic hơn
+        const monthlyJobIncome = jobGross * 30; // Giả định tính thuế theo tháng để logic hơn
         if (monthlyJobIncome > 30000000) {
-          jobTax = Math.floor(jobIncome * 0.2); // Lương cao: 20%
+          jobTax = Math.floor(jobGross * 0.2); // Lương cao: 20%
         } else if (monthlyJobIncome > 10000000) {
-          jobTax = Math.floor(jobIncome * 0.1); // Lương trung bình: 10%
+          jobTax = Math.floor(jobGross * 0.1); // Lương trung bình: 10%
         }
-        // Lương dưới 10tr: 0% thuế
+        
+        const hasEliteBuff = prev.skills.includes('elite_network');
+        const jobNet = hasEliteBuff ? Math.floor((jobGross - jobTax) * 1.15) : (jobGross - jobTax);
 
-        const dailyIncome = (jobIncome - jobTax) + ptIncome + allowance;
+        const dailyIncome = jobNet + ptIncome + allowance;
         
         // Chi phí
         const assetMaintenance = prev.assets.reduce((acc, a) => acc + a.dailyMaintenanceCost, 0);
@@ -338,13 +367,10 @@ export default function App() {
         const transportCost = TRANSPORT_LEVELS[transportLevel].cost;
         const clothesCost = newTime < 360 ? 0 : DAILY_CONSUMPTION.clothes_maint;
 
-        const consumption = foodCost + 
-                            clothesCost + 
-                            rentCost + 
-                            transportCost;
+        const consumption = foodCost + clothesCost + rentCost + transportCost;
 
         // Chi phí ẩn khi sống tự lập (ra ở riêng)
-        const livingAloneCost = hasBeenKickedOut ? 50000 : 0; // Điện/nước/internet 30k + xã giao 20k
+        const livingAloneCost = hasBeenKickedOut ? 50000 : 0; 
 
         const hasFinanceBuff = prev.skills.includes('finance_mindset');
         const finalConsumption = hasFinanceBuff ? (consumption + livingAloneCost) * 0.9 : (consumption + livingAloneCost);
@@ -363,6 +389,8 @@ export default function App() {
           time: newTime, 
           money: newMoney,
           isGameOver,
+          iq: prev.iq + iqGain,
+          eq: prev.eq + eqGain,
           examState: newExamState,
           activeEducation: updatedActiveEducation,
           lifestyle: {
@@ -1299,6 +1327,7 @@ export default function App() {
               { id: 'library', label: 'Thư viện', icon: Sparkles },
               { id: 'assets', label: 'Tài sản', icon: ShoppingBag },
               { id: 'realestate', label: 'BĐS', icon: Building2 },
+              { id: 'wiki', label: 'Wiki', icon: BookOpen },
             ].map(tab => (
               <button 
                 key={tab.id}
@@ -1472,7 +1501,7 @@ export default function App() {
                       <span className="text-[10px] font-bold text-emerald-400/70 tabular-nums font-mono">+{dailyStats.jobGross.toLocaleString()}</span>
                     </div>}
                     {dailyStats.jobTax > 0 && <div className="flex justify-between items-center">
-                      <span className="text-[10px] text-slate-500 pl-2">Thuế TNCN + BHXH (20%)</span>
+                      <span className="text-[10px] text-slate-500 pl-2">Thuế TNCN & BHXH ({Math.round((dailyStats.jobTax / dailyStats.jobGross) * 100)}%)</span>
                       <span className="text-[10px] font-bold text-red-400/60 tabular-nums font-mono">-{dailyStats.jobTax.toLocaleString()}</span>
                     </div>}
                     {dailyStats.ptIncome > 0 && <div className="flex justify-between items-center">
@@ -1513,6 +1542,10 @@ export default function App() {
                     {dailyStats.assetMaintenance > 0 && <div className="flex justify-between items-center">
                       <span className="text-[10px] text-slate-500 pl-2">Bảo trì tài sản</span>
                       <span className="text-[10px] font-bold text-red-400/60 tabular-nums font-mono">-{dailyStats.assetMaintenance.toLocaleString()}</span>
+                    </div>}
+                    {dailyStats.intensiveStudyCost > 0 && <div className="flex justify-between items-center">
+                      <span className="text-[10px] text-purple-400 pl-2 italic">⚡ Học tăng cường</span>
+                      <span className="text-[10px] font-bold text-purple-400/70 tabular-nums font-mono">-{dailyStats.intensiveStudyCost.toLocaleString()}</span>
                     </div>}
                     {dailyStats.hasFinanceBuff && <div className="flex justify-between items-center">
                       <span className="text-[10px] text-orange-400 pl-2 italic">📚 Tư duy Tài chính (-10%)</span>
@@ -2811,6 +2844,158 @@ export default function App() {
                       </div>
                     </div>
                   ))}
+                </div>
+              </div>
+            </motion.div>
+          )}
+          {activeTab === 'wiki' && (
+            <motion.div 
+              key="wiki"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              className="space-y-8 pb-10"
+            >
+              <div className="bg-zinc-900 border border-white/5 rounded-3xl p-8">
+                <div className="flex items-center gap-4 mb-10">
+                  <div className="w-12 h-12 bg-blue-500/10 rounded-2xl flex items-center justify-center text-blue-400">
+                    <BookOpen className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h2 className="text-2xl font-black text-white tracking-tight">Cơ chế Simulator Wiki</h2>
+                    <p className="text-[10px] text-slate-500 font-bold uppercase tracking-[0.2em] mt-1">Cẩm nang sinh tồn và thăng tiến</p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  {/* Kinh tế Section */}
+                  <div className="space-y-4">
+                    <h3 className="flex items-center gap-2 text-sm font-black text-emerald-400 uppercase tracking-widest">
+                      <TrendingUp className="w-4 h-4" /> Kinh tế & Thuế
+                    </h3>
+                    <div className="bg-white/5 border border-white/5 p-5 rounded-2xl space-y-3">
+                      <p className="text-xs text-slate-300 leading-relaxed">
+                        Hệ thống thuế thu nhập cá nhân (TNCN) được tính lũy tiến dựa trên tổng thu nhập tháng của bạn:
+                      </p>
+                      <ul className="space-y-2">
+                        <li className="flex justify-between text-[10px] font-bold py-1 border-b border-white/5">
+                          <span className="text-slate-400">Dưới 10.000.000đ</span>
+                          <span className="text-emerald-400">0%</span>
+                        </li>
+                        <li className="flex justify-between text-[10px] font-bold py-1 border-b border-white/5">
+                          <span className="text-slate-400">Từ 10tr - 30tr</span>
+                          <span className="text-orange-400">10%</span>
+                        </li>
+                        <li className="flex justify-between text-[10px] font-bold py-1 border-b border-white/5">
+                          <span className="text-slate-400">Trên 30.000.000đ</span>
+                          <span className="text-red-400">20%</span>
+                        </li>
+                      </ul>
+                      <p className="text-[10px] text-slate-500 italic">
+                        * Thuế được trừ trực tiếp vào lương mỗi ngày.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Giáo dục Section */}
+                  <div className="space-y-4">
+                    <h3 className="flex items-center gap-2 text-sm font-black text-blue-400 uppercase tracking-widest">
+                      <GraduationCap className="w-4 h-4" /> Giáo dục & Đặc quyền
+                    </h3>
+                    <div className="bg-white/5 border border-white/5 p-5 rounded-2xl space-y-4">
+                      <div>
+                        <div className="text-[10px] font-black text-white uppercase mb-2">Trường Công lập</div>
+                        <p className="text-[10px] text-slate-400">Học phí rẻ, phù hợp cho giai đoạn đầu game. Thời gian học tiêu chuẩn.</p>
+                      </div>
+                      <div className="pt-2 border-t border-white/5">
+                        <div className="text-[10px] font-black text-purple-400 uppercase mb-2">Trường Dân lập (Chất lượng cao)</div>
+                        <ul className="space-y-1.5">
+                          <li className="text-[10px] text-slate-300 flex items-center gap-2">
+                            <Check className="w-3 h-3 text-emerald-500" /> Nhanh hơn 20% thời gian học
+                          </li>
+                          <li className="text-[10px] text-slate-300 flex items-center gap-2">
+                            <Check className="w-3 h-3 text-emerald-500" /> +15% tỷ lệ đỗ mọi kỳ thi
+                          </li>
+                          <li className="text-[10px] text-slate-300 flex items-center gap-2">
+                            <Check className="w-3 h-3 text-emerald-500" /> Nhận "Elite Network" sau khi tốt nghiệp ĐH/PHD
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Elite Network Section */}
+                  <div className="space-y-4">
+                    <h3 className="flex items-center gap-2 text-sm font-black text-purple-400 uppercase tracking-widest">
+                      <Sparkles className="w-4 h-4" /> Mạng lưới Elite (Elite Network)
+                    </h3>
+                    <div className="bg-gradient-to-br from-purple-500/10 to-blue-500/10 border border-purple-500/20 p-5 rounded-2xl">
+                      <p className="text-xs text-slate-300 leading-relaxed mb-4">
+                        Kỹ năng độc quyền dành cho những người tốt nghiệp hệ Dân lập cao cấp.
+                      </p>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="bg-black/20 p-3 rounded-xl border border-white/5">
+                          <div className="text-[9px] text-slate-500 font-black uppercase mb-1">Thu nhập</div>
+                          <div className="text-lg font-black text-emerald-400">+15%</div>
+                          <div className="text-[8px] text-slate-500 font-bold uppercase mt-1">Tổng lương nhận</div>
+                        </div>
+                        <div className="bg-black/20 p-3 rounded-xl border border-white/5">
+                          <div className="text-[9px] text-slate-500 font-black uppercase mb-1">Phỏng vấn</div>
+                          <div className="text-lg font-black text-blue-400">+2 lần sai</div>
+                          <div className="text-[8px] text-slate-500 font-bold uppercase mt-1">Cơ hội việc làm</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Kỹ năng & Thư viện */}
+                  <div className="space-y-4">
+                    <h3 className="flex items-center gap-2 text-sm font-black text-orange-400 uppercase tracking-widest">
+                      <Zap className="w-4 h-4" /> Học tập & Kỹ năng
+                    </h3>
+                    <div className="bg-white/5 border border-white/5 p-5 rounded-2xl space-y-4">
+                      <div>
+                        <div className="text-[10px] font-black text-white uppercase mb-2">Học tăng cường</div>
+                        <p className="text-[10px] text-slate-400">Chi phí 50.000đ/ngày nhưng nhân đôi (x2) tốc độ hoàn thành khóa học.</p>
+                      </div>
+                      <div>
+                        <div className="text-[10px] font-black text-white uppercase mb-2">Hệ thống Thư viện</div>
+                        <p className="text-[10px] text-slate-400">Mua và đọc sách để nâng IQ/EQ hoặc học kỹ năng mà không cần đăng ký trường lớp.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8 border-t border-white/5 pt-8">
+                   {/* Mẹo & Buff ẩn */}
+                   <div className="space-y-4 md:col-span-2">
+                    <h3 className="flex items-center gap-2 text-sm font-black text-emerald-400 uppercase tracking-widest">
+                      <Heart className="w-4 h-4" /> Mẹo & Chỉ số ẩn
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <div className="bg-white/5 border border-white/5 p-4 rounded-2xl">
+                        <div className="text-[10px] font-black text-orange-400 uppercase mb-1">Chế độ Ăn uống</div>
+                        <p className="text-[9px] text-slate-400 leading-relaxed">Ăn mức 4/5 giúp tăng <b>10-15%</b> tỷ lệ đỗ mọi kỳ thi (não bộ được cung cấp đủ chất).</p>
+                      </div>
+                      <div className="bg-white/5 border border-white/5 p-4 rounded-2xl">
+                        <div className="text-[10px] font-black text-blue-400 uppercase mb-1">Chỉ số EQ</div>
+                        <p className="text-[9px] text-slate-400 leading-relaxed">Cứ mỗi 10 điểm EQ trên mức 100, bạn được <b>+1 lần sai</b> khi phỏng vấn xin việc.</p>
+                      </div>
+                      <div className="bg-white/5 border border-white/5 p-4 rounded-2xl">
+                        <div className="text-[10px] font-black text-emerald-400 uppercase mb-1">Thói quen Đọc sách</div>
+                        <p className="text-[9px] text-slate-400 leading-relaxed">Sở hữu kỹ năng "Đọc sách" tăng vĩnh viễn <b>5%</b> tỷ lệ đỗ thi và giảm 15% thời gian học các kỹ năng khác.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-12 p-6 bg-blue-500/5 border border-blue-500/10 rounded-2xl">
+                  <h4 className="text-[10px] font-black text-blue-400 uppercase tracking-widest mb-2 flex items-center gap-2">
+                    <AlertCircle className="w-3.5 h-3.5" /> Lưu ý về Sự kiện ngẫu nhiên
+                  </h4>
+                  <p className="text-[10px] text-slate-400 leading-relaxed">
+                    Mỗi 30 ngày, có 40% khả năng xảy ra một sự kiện ngẫu nhiên (May mắn hoặc Rủi ro). Hãy luôn duy trì một khoản quỹ dự phòng (khoảng 5-10tr) để đối phó với những tình huống bất ngờ như sửa xe, đám cưới, hay ốm đau.
+                  </p>
                 </div>
               </div>
             </motion.div>
