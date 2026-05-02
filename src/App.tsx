@@ -39,7 +39,8 @@ import {
   Coins,
   Quote,
   Truck,
-  ArrowUpDown
+  ArrowUpDown,
+  RotateCcw
 } from 'lucide-react';
 import {
   LifeState,
@@ -164,7 +165,7 @@ export default function App() {
     };
   });
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'career' | 'activities' | 'library' | 'assets' | 'realestate' | 'wiki'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'career' | 'activities' | 'library' | 'assets' | 'wiki'>('overview');
   const [examStep, setExamStep] = useState<string | null>(null);
   const [bookCategoryFilter, setBookCategoryFilter] = useState<string>('All');
   const [hideOwnedBooks, setHideOwnedBooks] = useState<boolean>(false);
@@ -174,6 +175,7 @@ export default function App() {
   const [tempName, setTempName] = useState<string>('');
   const [jobSort, setJobSort] = useState<'salary' | 'fee' | 'education'>('salary');
   const [freelanceSort, setFreelanceSort] = useState<'default' | 'salary'>('default');
+  const [marketTab, setMarketTab] = useState<'Apparel' | 'Vehicle' | 'House'>('Apparel');
   const [jobEduFilter, setJobEduFilter] = useState<EducationLevel | 'All'>('All');
   const [notification, setNotification] = useState<string | null>(null);
   const [confirmDialog, setConfirmDialog] = useState<{
@@ -360,15 +362,7 @@ export default function App() {
     return life.money + assetsValue;
   }, [life.assets, life.money]);
 
-  const filteredMarket = useMemo(() => {
-    return ASSETS_MARKET
-      .filter(a => {
-        if (activeTab === 'assets') return a.type.startsWith('Apparel_') || a.type.startsWith('Vehicle_');
-        if (activeTab === 'realestate') return a.type === 'House';
-        return false;
-      })
-      .sort((a, b) => a.price - b.price);
-  }, [activeTab]);
+
 
   const sortedJobs = useMemo(() => {
     let result = [...JOBS];
@@ -2147,7 +2141,6 @@ export default function App() {
                 { id: 'career', label: 'Sự nghiệp', icon: Briefcase },
                 { id: 'library', label: 'Thư viện', icon: Sparkles },
                 { id: 'assets', label: 'Tài sản', icon: ShoppingBag },
-                { id: 'realestate', label: 'BĐS', icon: Building2 },
                 { id: 'wiki', label: 'Wiki', icon: BookOpen },
               ].map(tab => (
                 <button
@@ -3430,7 +3423,7 @@ export default function App() {
                   </motion.div>
                 )}
 
-                {(activeTab === 'assets' || activeTab === 'realestate') && (
+                {activeTab === 'assets' && (
                   <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98 }} className="space-y-6">
                     {/* Asset Stats Dashboard */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -3620,175 +3613,198 @@ export default function App() {
                     )}
 
                     <div className="bg-zinc-900 border border-white/5 rounded-3xl p-8">
-                      <div className="flex items-center gap-3 mb-8">
-                        <div className="w-10 h-10 bg-indigo-500/10 rounded-2xl flex items-center justify-center">
-                          <ShoppingBag className="w-5 h-5 text-indigo-400" />
-                        </div>
-                        <div>
-                          <h2 className="text-xl font-bold text-white tracking-tight">
-                            Thị trường {activeTab === 'assets' ? 'Tài sản & Phương tiện' : 'Bất động sản'}
-                          </h2>
-                          <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-0.5">Sở hữu tài sản để nâng cấp cuộc sống & công việc</p>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {/* Grouped Asset Market */}
-                        {['Apparel', 'Vehicle', 'House'].map(group => {
-                          const groupItems = filteredMarket.filter(a =>
-                            (group === 'Apparel' && a.type.startsWith('Apparel_')) ||
-                            (group === 'Vehicle' && a.type.startsWith('Vehicle_')) ||
-                            (group === 'House' && a.type === 'House')
-                          );
-
-                          if (groupItems.length === 0) return null;
-
-                          return (
-                            <React.Fragment key={group}>
-                              <div className="col-span-full mt-8 flex items-center gap-2 first:mt-0">
-                                <div className="h-px bg-white/5 flex-1" />
-                                <span className="text-[10px] font-black text-slate-600 uppercase tracking-[0.3em]">
-                                  {group === 'Apparel' ? 'Thời trang & Trang phục chuyên dùng' :
-                                    group === 'Vehicle' ? 'Phương tiện & Vận tải' :
-                                      'Bất động sản'}
-                                </span>
-                                <div className="h-px bg-white/5 flex-1" />
-                              </div>
-                              {groupItems.map(asset => {
-                                const isOwned = life.assets.some(a => a.id === asset.id);
-                                const canAfford = life.money >= asset.price;
-
-                                return (
-                                  <div
-                                    key={asset.id}
-                                    className={`group bg-white/5 border border-white/5 p-6 rounded-3xl transition-all relative overflow-hidden ${isOwned ? 'opacity-60 border-emerald-500/20' : 'hover:bg-white/10 hover:border-white/10'
-                                      }`}
-                                  >
-                                    <div className="flex justify-between items-start mb-6">
-                                      <div className="flex gap-4">
-                                        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${asset.type === 'House' ? 'bg-blue-500/10 text-blue-400' :
-                                            asset.type.startsWith('Vehicle') ? 'bg-emerald-500/10 text-emerald-400' :
-                                              asset.type.startsWith('Book') ? 'bg-orange-500/10 text-orange-400' :
-                                                'bg-purple-500/10 text-purple-400'
-                                          }`}>
-                                          {asset.type === 'House' ? <Building2 className="w-6 h-6" /> :
-                                            asset.type.startsWith('Vehicle') ? <CarIcon className="w-6 h-6" /> :
-                                              asset.type.startsWith('Book') ? <Sparkles className="w-6 h-6" /> :
-                                                <Shirt className="w-6 h-6" />}
-                                        </div>
-                                        <div>
-                                          <div className="font-black text-lg text-white tracking-tighter leading-none">{asset.name}</div>
-                                          <div className="text-[10px] text-slate-500 uppercase font-black tracking-[0.2em] mt-2">
-                                            {getAssetTypeLabel(asset.type)}
-                                          </div>
-                                        </div>
-                                      </div>
-                                      <div className="text-right">
-                                        <div className="text-emerald-400 font-mono font-black text-lg">{(asset.price / 1000000).toLocaleString()}M</div>
-                                        <div className="text-[9px] text-slate-600 font-bold uppercase">{(asset.price).toLocaleString()}đ</div>
-                                      </div>
-                                    </div>
-
-                                    <div className="flex flex-wrap gap-2 mb-6 min-h-[20px]">
-                                      {asset.type === 'Apparel_Worker' && <span className="px-2 py-0.5 bg-orange-500/10 text-orange-400 border border-orange-500/20 rounded-md text-[8px] font-black uppercase">Dành cho: Công nhân, Bảo vệ...</span>}
-                                      {asset.type === 'Apparel_Office' && <span className="px-2 py-0.5 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded-md text-[8px] font-black uppercase">Dành cho: Văn phòng, Bán hàng...</span>}
-                                      {asset.type === 'Apparel_Formal' && <span className="px-2 py-0.5 bg-purple-500/10 text-purple-400 border border-purple-500/20 rounded-md text-[8px] font-black uppercase">Dành cho: Ngân hàng, Thạc sĩ...</span>}
-                                      {asset.type === 'Vehicle_Motorbike' && <span className="px-2 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-md text-[8px] font-black uppercase">Cần cho: Shipper, Du lịch tự túc</span>}
-                                      {asset.type === 'Vehicle_Truck' && <span className="px-2 py-0.5 bg-yellow-500/10 text-yellow-400 border border-yellow-500/20 rounded-md text-[8px] font-black uppercase">Yêu cầu cho: Tài xế vận tải</span>}
-                                      {asset.type === 'Vehicle_Car' && <span className="px-2 py-0.5 bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 rounded-md text-[8px] font-black uppercase">Yêu cầu cho: Quản lý, Giám đốc</span>}
-                                    </div>
-
-                                    <div className="flex items-center justify-between mb-6 pt-4 border-t border-white/5">
-                                      <div className="flex flex-col">
-                                        <span className="text-[9px] font-black uppercase text-slate-600">Duy trì / ngày</span>
-                                        <span className="text-xs font-bold text-red-400/80">{asset.dailyMaintenanceCost.toLocaleString()} VND</span>
-                                      </div>
-                                      {asset.type === 'House' && (
-                                        <div className="flex flex-col text-right">
-                                          <span className="text-[9px] font-black uppercase text-slate-600">Lợi ích</span>
-                                          <span className="text-xs font-bold text-blue-400/80">0đ Thuê</span>
-                                        </div>
-                                      )}
-                                    </div>
-
-                                    <button
-                                      onClick={() => buyAsset(asset)}
-                                      disabled={isOwned || !canAfford}
-                                      className={`w-full py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.3em] transition-all ${isOwned
-                                          ? 'bg-emerald-500/10 text-emerald-500 cursor-default'
-                                          : canAfford
-                                            ? 'bg-white text-black hover:scale-[1.02] shadow-lg active:scale-95'
-                                            : 'bg-white/5 text-slate-700 cursor-not-allowed'
-                                        }`}
-                                    >
-                                      {isOwned ? 'Đã sở hữu' : canAfford ? 'Mua ngay' : `Thiếu ${(asset.price - life.money).toLocaleString()}đ`}
-                                    </button>
-                                  </div>
-                                );
-                              })}
-                            </React.Fragment>
-                          );
-                        })}
-                      </div>
-
-                      <div className="mt-12 pt-12 border-t border-white/5">
-                        <div className="flex items-center justify-between mb-8 px-2">
-                          <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">Kho lưu trữ cá nhân ({life.assets.length})</h3>
-                          <div className="text-[9px] font-black text-slate-600 uppercase tracking-widest">Hiển thị tất cả tài sản đang có</div>
+                      <div className="flex flex-col gap-8">
+                        <div className="flex flex-col gap-2">
+                          <h2 className="text-4xl font-black text-white tracking-tighter">Thị trường Tài sản</h2>
+                          <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Nâng cấp phong cách, phương tiện và không gian sống của bạn</p>
                         </div>
 
-                        {life.assets.length === 0 ? (
-                          <div className="p-16 border border-dashed border-white/5 rounded-4xl text-center">
-                            <div className="w-16 h-16 rounded-3xl bg-white/5 flex items-center justify-center mx-auto mb-6">
-                              <ShoppingBag className="w-8 h-8 text-slate-700" />
-                            </div>
-                            <p className="text-slate-600 font-bold italic text-sm">Chưa có tài sản nào trong bộ sưu tập.</p>
-                            <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="text-[10px] text-blue-500/50 uppercase font-black mt-4 hover:text-blue-500">Bắt đầu mua sắm &rarr;</button>
-                          </div>
-                        ) : (
-                          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-4">
-                            {life.assets.map((asset, i) => (
+                        {/* Market Tabs */}
+                        <div className="flex gap-2 p-1.5 bg-white/[0.03] border border-white/5 rounded-3xl w-fit">
+                          {[
+                            { id: 'Apparel', label: 'Trang phục', icon: Shirt },
+                            { id: 'Vehicle', label: 'Phương tiện', icon: CarIcon },
+                            { id: 'House', label: 'Bất động sản', icon: Building2 },
+                          ].map((tab) => (
+                            <button
+                              key={tab.id}
+                              onClick={() => setMarketTab(tab.id as any)}
+                              className={`flex items-center gap-3 px-6 py-3 rounded-2xl text-[11px] font-black uppercase tracking-widest transition-all ${
+                                marketTab === tab.id
+                                  ? 'bg-white text-black shadow-lg shadow-white/10'
+                                  : 'text-slate-500 hover:text-white hover:bg-white/5'
+                              }`}
+                            >
+                              <tab.icon className={`w-4 h-4 ${marketTab === tab.id ? 'text-black' : 'text-slate-500'}`} />
+                              {tab.label}
+                            </button>
+                          ))}
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                          {ASSETS_MARKET.filter(asset => {
+                            if (marketTab === 'Apparel') return asset.type.startsWith('Apparel_');
+                            if (marketTab === 'Vehicle') return asset.type.startsWith('Vehicle_');
+                            return asset.type === 'House';
+                          }).map((asset, i) => {
+                            const isOwned = life.assets.some(a => a.id === asset.id);
+                            const canAfford = life.money >= asset.price;
+                            
+                            return (
                               <motion.div
-                                key={i}
-                                initial={{ opacity: 0, y: 10 }}
+                                key={asset.id}
+                                initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                className="flex items-center justify-between p-4 bg-white/[0.03] border border-white/5 rounded-2xl group hover:border-white/10 transition-all"
+                                transition={{ delay: i * 0.05 }}
+                                className={`group relative flex flex-col p-6 rounded-[32px] border transition-all duration-500 ${
+                                  isOwned 
+                                    ? 'bg-emerald-500/[0.02] border-emerald-500/20' 
+                                    : 'bg-white/[0.02] border-white/5 hover:border-white/20 hover:bg-white/[0.04]'
+                                }`}
                               >
-                                <div className="flex items-center gap-4">
-                                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center shadow-inner ${asset.type === 'House' ? 'bg-blue-500/5 text-blue-400' :
-                                      asset.type.startsWith('Vehicle_') ? 'bg-emerald-500/5 text-emerald-400' :
-                                        'bg-purple-500/5 text-purple-400'
-                                    }`}>
-                                    {asset.type === 'House' ? <Home className="w-6 h-6" /> :
-                                      asset.type.startsWith('Vehicle_') ? <CarIcon className="w-6 h-6" /> :
-                                        <Shirt className="w-6 h-6" />}
+                                {isOwned && (
+                                  <div className="absolute top-4 right-4 px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full flex items-center gap-2">
+                                    <Check className="w-3 h-3 text-emerald-500" />
+                                    <span className="text-[9px] font-black text-emerald-500 uppercase tracking-widest">Đã sở hữu</span>
                                   </div>
-                                  <div>
-                                    <span className="text-white font-black text-sm tracking-tight block">{asset.name}</span>
-                                    <span className="text-[9px] text-slate-600 font-bold uppercase tracking-widest">{getAssetTypeLabel(asset.type)}</span>
+                                )}
+
+                                <div className="flex items-start gap-5 mb-8">
+                                  <div className={`w-16 h-16 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-110 duration-500 ${
+                                    asset.type.startsWith('Apparel_') ? 'bg-purple-500/10 text-purple-400' :
+                                    asset.type.startsWith('Vehicle_') ? 'bg-emerald-500/10 text-emerald-400' :
+                                    'bg-blue-500/10 text-blue-400'
+                                  }`}>
+                                    {asset.type.startsWith('Apparel_') && <Shirt className="w-8 h-8" />}
+                                    {asset.type === 'Vehicle_Bicycle' && <CarIcon className="w-8 h-8" />}
+                                    {asset.type === 'Vehicle_Motorbike' && <CarIcon className="w-8 h-8" />}
+                                    {asset.type === 'Vehicle_Truck' && <Truck className="w-8 h-8" />}
+                                    {asset.type === 'Vehicle_Car' && <CarIcon className="w-8 h-8" />}
+                                    {asset.type === 'House' && <Home className="w-8 h-8" />}
+                                  </div>
+                                  <div className={`flex-1 ${isOwned ? 'pr-20' : ''}`}>
+                                    <h3 className="text-xl font-black text-white tracking-tight leading-tight group-hover:text-blue-400 transition-colors">{asset.name}</h3>
+                                    <div className="flex items-center gap-2 mt-2">
+                                      <span className="text-emerald-400 font-mono font-bold text-sm">
+                                        {(asset.price / 1000000) >= 1 
+                                          ? `${(asset.price / 1000000).toLocaleString()}M` 
+                                          : `${(asset.price / 1000).toLocaleString()}K`
+                                        }
+                                      </span>
+                                      <span className="w-1 h-1 bg-slate-700 rounded-full" />
+                                      <span className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Giá gốc</span>
+                                    </div>
                                   </div>
                                 </div>
-                                <div className="text-right">
-                                  {asset.type.startsWith('Book_') ? (
-                                    <button
-                                      onClick={() => readBook(i.toString())}
-                                      className="px-4 py-2 bg-orange-500 hover:bg-orange-600 text-black text-[10px] font-black uppercase rounded-xl transition-all shadow-lg active:scale-95"
-                                    >
-                                      Đọc sách
-                                    </button>
-                                  ) : (
-                                    <>
-                                      <div className="text-[10px] text-red-500/60 font-black tabular-nums">
-                                        -{asset.dailyMaintenanceCost.toLocaleString()}đ / ngày
-                                      </div>
-                                      <div className="text-[9px] text-slate-700 font-bold">Bảo trì</div>
-                                    </>
-                                  )}
+
+                                <div className="space-y-4 mb-8 flex-1">
+                                  <div className="p-4 bg-black/20 rounded-2xl border border-white/5">
+                                    <div className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">Ưu điểm & Lợi ích</div>
+                                    <div className="text-xs text-slate-300 font-medium leading-relaxed">
+                                      {asset.type === 'Apparel_Basic' && "Trang phục cơ bản cho cuộc sống hàng ngày."}
+                                      {asset.type === 'Apparel_Worker' && "Mở khóa các công việc tay chân, bảo trì..."}
+                                      {asset.type === 'Apparel_Office' && "Phù hợp cho công việc văn phòng, bán hàng..."}
+                                      {asset.type === 'Apparel_Formal' && "Yêu cầu cho các vị trí quản lý, tài chính cao cấp."}
+                                      {asset.type === 'Vehicle_Motorbike' && "Mở khóa việc Shipper & tăng tốc độ di chuyển."}
+                                      {asset.type === 'Vehicle_Truck' && "Mở khóa việc tài xế vận tải chuyên nghiệp."}
+                                      {asset.type === 'Vehicle_Car' && "Khẳng định đẳng cấp, cần cho vị trí Giám đốc."}
+                                      {asset.type === 'House' && "Sở hữu không gian riêng, không còn lo tiền thuê nhà hàng tháng."}
+                                      {!asset.type.startsWith('Apparel_') && !asset.type.startsWith('Vehicle_') && asset.type !== 'House' && "Nâng tầm giá trị bản thân."}
+                                    </div>
+                                  </div>
+
+                                  <div className="flex items-center justify-between px-2">
+                                    <div className="flex flex-col">
+                                      <span className="text-[9px] font-black text-slate-600 uppercase tracking-widest">Phí duy trì</span>
+                                      <span className="text-xs font-bold text-red-400">-{asset.dailyMaintenanceCost.toLocaleString()}đ / ngày</span>
+                                    </div>
+                                  </div>
                                 </div>
+
+                                <button
+                                  onClick={() => buyAsset(asset)}
+                                  disabled={isOwned || !canAfford}
+                                  className={`group/btn relative w-full py-5 rounded-2xl font-black text-[11px] uppercase tracking-[0.2em] overflow-hidden transition-all duration-300 ${
+                                    isOwned 
+                                      ? 'bg-emerald-500/10 text-emerald-500 cursor-default border border-emerald-500/20' 
+                                      : canAfford
+                                        ? 'bg-white text-black hover:bg-white/90 shadow-xl active:scale-95'
+                                        : 'bg-white/5 text-slate-700 cursor-not-allowed border border-white/5'
+                                  }`}
+                                >
+                                  <span className="relative z-10 flex items-center justify-center gap-3">
+                                    {isOwned ? (
+                                      <>SỞ HỮU THÀNH CÔNG</>
+                                    ) : (
+                                      <>
+                                        {canAfford ? 'CHỐT ĐƠN NGAY' : `CÒN THIẾU ${(asset.price - life.money).toLocaleString()}đ`}
+                                        <Play className="w-3 h-3 fill-current group-hover/btn:translate-x-1 transition-transform" />
+                                      </>
+                                    )}
+                                  </span>
+                                </button>
                               </motion.div>
-                            ))}
+                            );
+                          })}
+                        </div>
+
+                        {/* Inventory Section */}
+                        <div className="mt-12 pt-12 border-t border-white/5">
+                          <div className="flex items-center justify-between mb-8 px-2">
+                            <div className="flex flex-col gap-1">
+                              <h3 className="text-2xl font-black text-white tracking-tight">Kho lưu trữ cá nhân</h3>
+                              <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Bộ sưu tập tài sản đang sở hữu ({life.assets.length})</p>
+                            </div>
+                            <div className="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center">
+                              <ShoppingBag className="w-6 h-6 text-slate-500" />
+                            </div>
                           </div>
-                        )}
+
+                          {life.assets.length === 0 ? (
+                            <div className="p-16 border border-dashed border-white/10 rounded-[40px] text-center bg-white/[0.01]">
+                              <div className="w-20 h-20 rounded-3xl bg-white/5 flex items-center justify-center mx-auto mb-6">
+                                <ShoppingBag className="w-10 h-10 text-slate-700" />
+                              </div>
+                              <p className="text-slate-500 font-bold italic text-sm">Chưa có tài sản nào trong bộ sưu tập.</p>
+                              <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="text-[10px] text-blue-500/50 uppercase font-black mt-6 hover:text-blue-400 transition-colors">Bắt đầu mua sắm &rarr;</button>
+                            </div>
+                          ) : (
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                              {life.assets.map((asset, i) => (
+                                <motion.div
+                                  key={i}
+                                  initial={{ opacity: 0, scale: 0.95 }}
+                                  animate={{ opacity: 1, scale: 1 }}
+                                  transition={{ delay: i * 0.03 }}
+                                  className="flex items-center justify-between p-5 bg-white/[0.02] border border-white/5 rounded-[24px] group hover:border-white/20 transition-all hover:bg-white/[0.04]"
+                                >
+                                  <div className="flex items-center gap-4">
+                                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center shadow-inner ${
+                                      asset.type === 'House' ? 'bg-blue-500/10 text-blue-400' :
+                                      asset.type.startsWith('Vehicle_') ? 'bg-emerald-500/10 text-emerald-400' :
+                                      'bg-purple-500/10 text-purple-400'
+                                    }`}>
+                                      {asset.type === 'House' ? <Home className="w-6 h-6" /> :
+                                        asset.type === 'Vehicle_Truck' ? <Truck className="w-6 h-6" /> :
+                                        asset.type.startsWith('Vehicle_') ? <CarIcon className="w-6 h-6" /> :
+                                        <Shirt className="w-6 h-6" />}
+                                    </div>
+                                    <div>
+                                      <span className="text-white font-black text-sm tracking-tight block">{asset.name}</span>
+                                      <span className="text-[9px] text-slate-600 font-bold uppercase tracking-widest">{getAssetTypeLabel(asset.type)}</span>
+                                    </div>
+                                  </div>
+                                  <div className="text-right">
+                                    <div className="text-[10px] text-red-500/60 font-black tabular-nums">
+                                      -{asset.dailyMaintenanceCost.toLocaleString()}đ / ngày
+                                    </div>
+                                    <div className="text-[9px] text-slate-700 font-bold uppercase tracking-tighter">Bảo trì</div>
+                                  </div>
+                                </motion.div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </motion.div>
@@ -4003,7 +4019,6 @@ export default function App() {
                   { id: 'career', label: 'Nghề', icon: Briefcase },
                   { id: 'library', label: 'Sách', icon: Sparkles },
                   { id: 'assets', label: 'Tài sản', icon: ShoppingBag },
-                  { id: 'realestate', label: 'BĐS', icon: Building2 },
                   { id: 'wiki', label: 'Wiki', icon: BookOpen },
                 ].map(tab => (
                   <button
