@@ -11,7 +11,7 @@ export interface Career {
   salary: number;
   requiredEducation: EducationLevel;
   requiredSkill?: string;
-  requiredAssetTypes?: ('House' | 'Car' | 'Apparel')[];
+  requiredAssetTypes?: string[];
   applicationFee?: number;
 }
 
@@ -20,7 +20,7 @@ export interface LifeAsset {
   name: string;
   price: number;
   monthlyCost: number;
-  type: 'House' | 'Car' | 'Apparel' | 'Tool' | 'Other';
+  type: string;
 }
 
 export interface ActiveEducation {
@@ -30,6 +30,8 @@ export interface ActiveEducation {
   duration: number; // in days
   majorId?: string;
   status?: 'studying' | 'ready_for_exam' | 'failed_exam';
+  isPaused?: boolean;
+  totalDaysStudied?: number;
 }
 
 export interface PartTimeJob {
@@ -39,7 +41,7 @@ export interface PartTimeJob {
   duration: number; // in days
   startTime?: number;
   requiredSkill?: string;
-  requiredAssetTypes?: ('House' | 'Car' | 'Apparel')[];
+  requiredAssetTypes?: string[];
 }
 
 export interface Skill {
@@ -61,7 +63,8 @@ export interface JobApplication {
   jobId: string;
   applyTime: number;
   waitDuration: number;
-  status?: 'pending' | 'rejected';
+  status: 'pending' | 'interview_ready' | 'interview_failed' | 'accepted' | 'rejected';
+  scheduledStartTime?: number;
 }
 
 export interface LifeState {
@@ -78,6 +81,7 @@ export interface LifeState {
   assets: LifeAsset[];
   history: string[];
   passedGrades: number[];
+  jobRejections: Record<string, number>; // jobId -> time
   lifestyle: {
     foodLevel: number;
     rentLevel: number;
@@ -90,5 +94,11 @@ export interface LifeState {
     strikes: number;
     semesterToRepeat: number | null; // If failed, marked here
     grade?: number;
+  } | null;
+  interviewState: {
+    jobId: string;
+    isInterviewing: boolean;
+    currentQuestionIndex: number;
+    strikes: number;
   } | null;
 }
