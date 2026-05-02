@@ -134,4 +134,5 @@ export interface LifeState {
   motivations: string[];
   oneTimeEventsTriggered: string[];
   isGameOver: boolean;
+  readBookNames: string[];
 }
