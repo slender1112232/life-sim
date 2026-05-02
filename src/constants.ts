@@ -6,18 +6,89 @@
 import { Career, LifeAsset, PartTimeJob, Skill } from './types';
 
 export const INITIAL_LIFE_STATE = {
-  time: 0,
-  money: 0, 
+  time: 1,
+  money: 50000, 
   education: 'JuniorHigh' as const,
-  activeEducation: null,
+  activeEducation: {
+    level: 'Highschool' as const,
+    type: 'Public' as const,
+    startTime: 1,
+    duration: 30 * 12 * 3
+  },
   currentJob: null,
+  pendingJobApplication: null,
   currentPartTime: null,
   availablePartTimeJobs: [],
   skills: [],
   activeLearning: null,
   assets: [],
-  history: ['Chào mừng bạn đến với mô phỏng cuộc sống! Bạn đang là học sinh Trung học cơ sở (Lớp 9). Hãy tận dụng 1 năm này để chuẩn bị hành trang cho tương lai.'],
+  history: ['[Ngày 1] Chào mừng bạn đến với Lớp 10! Hành trình Cấp 3 chính thức bắt đầu. Hãy cố gắng học tập và vượt qua các kỳ thi nhé.'],
+  passedGrades: [],
+  lifestyle: {
+    foodLevel: 0, // Cơm gia đình
+    rentLevel: 0,
+    transportLevel: 0,
+    hasBeenKickedOut: false,
+  },
+  examState: null
 };
+
+export const EXAM_QUESTIONS_G10 = [
+  { 
+    question: "Số nào là số hữu tỉ?", 
+    options: ["Căn bậc 2 của 2", "Số Pi", "0.75", "Căn bậc 2 của 3"], 
+    correct: 2 
+  },
+  { 
+    question: "Nguyên tố hóa học nào có ký hiệu là O?", 
+    options: ["Sắt", "Vàng", "Oxy", "Đồng"], 
+    correct: 2 
+  },
+  { 
+    question: "Trong bài thơ 'Đoàn thuyền đánh cá', tác giả sử dụng hình ảnh nào để tả mặt trời?", 
+    options: ["Hòn lửa", "Chiếc mâm quạt", "Cái gương", "Quả cầu lửa"], 
+    correct: 0 
+  }
+];
+
+export const EXAM_QUESTIONS_G11 = [
+  { 
+    question: "Đạo hàm của x^2 là gì?", 
+    options: ["x", "2x", "2", "x^3"], 
+    correct: 1 
+  },
+  { 
+    question: "Định luật I Newton còn được gọi là gì?", 
+    options: ["Định luật bảo toàn năng lượng", "Định luật vạn vật hấp dẫn", "Định luật quán tính", "Định luật phản lực"], 
+    correct: 2 
+  },
+  { 
+    question: "Nhà thơ Xuân Diệu được mệnh danh là gì?", 
+    options: ["Ông hoàng thơ tình", "Nhà thơ của nông dân", "Thi sĩ của đồng quê", "Nhà thơ cách mạng"], 
+    correct: 0 
+  }
+];
+
+export const EXAM_QUESTIONS_G12 = [
+  { 
+    question: "Nguyên hàm của hàm số f(x) = cos(x) là?", 
+    options: ["sin(x) + C", "-sin(x) + C", "tan(x) + C", "cos(x) + C"], 
+    correct: 0 
+  },
+  { 
+    question: "Chiến dịch Điện Biên Phủ kết thúc vào năm nào?", 
+    options: ["1945", "1954", "1968", "1975"], 
+    correct: 1 
+  },
+  { 
+    question: "Ai là tác giả của tác phẩm 'Vợ chồng A Phủ'?", 
+    options: ["Nam Cao", "Tô Hoài", "Kim Lân", "Nguyễn Minh Châu"], 
+    correct: 1 
+  }
+];
+
+export const EXAM_QUESTIONS = EXAM_QUESTIONS_G10;
+
 
 export const EDUCATION_TYPES = {
   'JuniorHigh': { 
@@ -27,6 +98,10 @@ export const EDUCATION_TYPES = {
   'Highschool': { 
     Public: { cost: 10000000, duration: 30 * 12 * 3 }, // 3 năm cấp 3
     Private: { cost: 200000000, duration: 30 * 12 * 3 } 
+  },
+  'Vocational': { 
+    Public: { cost: 40000000, duration: 30 * 12 * 2 }, // 2 năm nghề
+    Private: { cost: 120000000, duration: 30 * 12 * 2 } 
   },
   'University': { 
     Public: { cost: 100000000, duration: 30 * 12 * 4 }, 
@@ -38,19 +113,63 @@ export const EDUCATION_TYPES = {
   },
 };
 
+export const MAJORS = {
+  Vocational: [
+    { id: 'voc_electric', name: 'Sửa chữa điện lạnh', skillEarned: 'electric_repair' },
+    { id: 'voc_auto', name: 'Cơ khí ô tô', skillEarned: 'auto_mechanic' },
+    { id: 'voc_chef', name: 'Bếp trưởng nhà hàng', skillEarned: 'professional_chef' },
+    { id: 'voc_tailor', name: 'Thiết kế thời trang & May mặc', skillEarned: 'tailoring' },
+    { id: 'voc_beauty', name: 'Chăm sóc sắc đẹp (Spa)', skillEarned: 'beauty_spa' },
+  ],
+  University: [
+    { id: 'uni_cs', name: 'Khoa học máy tính', skillEarned: 'coding_basic' },
+    { id: 'uni_finance', name: 'Tài chính ngân hàng', skillEarned: 'finance_mgmt' },
+    { id: 'uni_marketing', name: 'Marketing & Truyền thông', skillEarned: 'marketing_digital' },
+    { id: 'uni_law', name: 'Luật kinh tế', skillEarned: 'legal_advice' },
+    { id: 'uni_med', name: 'Y đa khoa', skillEarned: 'medical_basic' },
+    { id: 'uni_arch', name: 'Kiến trúc & Quy hoạch', skillEarned: 'arch_design' },
+  ]
+};
+
 export const SKILLS: Skill[] = [
-  { id: 'reading_books', name: 'Đọc sách & Tư duy', cost: 500000, duration: 30 },
-  { id: 'singing_skill', name: 'Ca hát & Nghệ thuật', cost: 2000000, duration: 60 },
-  { id: 'office_pro', name: 'Tin học văn phòng (MOS)', cost: 3000000, duration: 30 },
-  { id: 'english_comm', name: 'Tiếng Anh giao tiếp', cost: 10000000, duration: 120 },
-  { id: 'english_ielts', name: 'Tiếng Anh IELTS 7.0+', cost: 45000000, duration: 240 },
-  { id: 'design_graphic', name: 'Thiết kế đồ họa chuyên nghiệp', cost: 25000000, duration: 180 },
-  { id: 'marketing_digital', name: 'Digital Marketing & AI', cost: 15000000, duration: 90 },
-  { id: 'coding_basic', name: 'Lập trình cơ bản (Logic)', cost: 12000000, duration: 90 },
-  { id: 'coding_fullstack', name: 'Lập trình Fullstack (React/Node)', cost: 40000000, duration: 240 },
-  { id: 'driving_b2', name: 'Bằng lái ô tô B2', cost: 20000000, duration: 120 }, 
-  { id: 'management_mba', name: 'Thạc sĩ Quản trị (MBA)', cost: 250000000, duration: 730 }, 
-  { id: 'medical_license', name: 'Chứng chỉ hành nghề Y', cost: 150000000, duration: 540 }, 
+  // --- General & soft skills ---
+  { id: 'reading_books', name: 'Kỹ năng Đọc & Tư duy Phản biện', cost: 500000, duration: 30 },
+  { id: 'singing_skill', name: 'Thanh nhạc & Biểu diễn cơ bản', cost: 2000000, duration: 60 },
+  { id: 'driving_b2', name: 'Bằng lái ô tô (Hạng B2)', cost: 20000000, duration: 120 },
+
+  // --- English Tree ---
+  { id: 'english_basic', name: 'Tiếng Anh Căn bản (A1/A2)', cost: 5000000, duration: 60 },
+  { id: 'english_comm', name: 'Tiếng Anh Giao tiếp (B1/B2)', cost: 12000000, duration: 120, prerequisiteSkillId: 'english_basic' },
+  { id: 'english_ielts', name: 'Chứng chỉ IELTS 7.0+', cost: 45000000, duration: 240, prerequisiteSkillId: 'english_comm' },
+
+  // --- Office & Management Tree ---
+  { id: 'office_basic', name: 'Tin học Văn phòng Căn bản', cost: 2000000, duration: 30 },
+  { id: 'office_pro', name: 'Chứng chỉ MOS (Office Professional)', cost: 5000000, duration: 60, prerequisiteSkillId: 'office_basic' },
+  { id: 'management_mba', name: 'Quản trị Kinh doanh (Cấp độ MBA)', cost: 250000000, duration: 730, prerequisiteSkillId: 'office_pro' },
+
+  // --- Creative & Marketing Tree ---
+  { id: 'design_basic', name: 'Nguyên lý Thiết kế & Phối màu', cost: 3000000, duration: 45 },
+  { id: 'design_graphic', name: 'Thiết kế Đồ họa (PS/AI/Figma)', cost: 25000000, duration: 180, prerequisiteSkillId: 'design_basic' },
+  { id: 'marketing_digital', name: 'Digital Marketing & Content AI', cost: 15000000, duration: 90, prerequisiteSkillId: 'office_pro' },
+
+  // --- Tech & IT Tree ---
+  { id: 'coding_logic', name: 'Tư duy Thuật toán & Logic', cost: 5000000, duration: 45 },
+  { id: 'coding_basic', name: 'Lập trình Cơ bản (Python/C++)', cost: 12000000, duration: 90, prerequisiteSkillId: 'coding_logic' },
+  { id: 'coding_fullstack', name: 'Lập trình Web Fullstack (JS/TS)', cost: 50000000, duration: 240, prerequisiteSkillId: 'coding_basic' },
+
+  // --- Specialized / Licensed (Earned via Education) ---
+  { id: 'medical_license', name: 'Chứng chỉ hành nghề Y tế', cost: 150000000, duration: 540, prerequisiteSkillId: 'medical_basic' },
+  
+  // Skilled derived from vocational/uni
+  { id: 'electric_repair', name: 'Kỹ thuật Điện lạnh cơ bản', cost: 0, duration: 0 },
+  { id: 'auto_mechanic', name: 'Kỹ thuật Cơ khí ô tô', cost: 0, duration: 0 },
+  { id: 'professional_chef', name: 'Kỹ thuật Chế biến món ăn', cost: 0, duration: 0 },
+  { id: 'tailoring', name: 'Kỹ thuật May mặc & Thiết kế phục trang', cost: 0, duration: 0 },
+  { id: 'beauty_spa', name: 'Kỹ thuật viên Spa chuyên nghiệp', cost: 0, duration: 0 },
+  { id: 'finance_mgmt', name: 'Chứng chỉ Phân tích Tài chính', cost: 0, duration: 0 },
+  { id: 'legal_advice', name: 'Tư vấn Pháp luật chuyên sâu', cost: 0, duration: 0 },
+  { id: 'medical_basic', name: 'Kiến thức Y khoa tổng quát', cost: 0, duration: 0 },
+  { id: 'arch_design', name: 'Kỹ thuật Thiết kế Kiến trúc', cost: 0, duration: 0 },
 ];
 
 export const PART_TIME_JOBS_POOL: Omit<PartTimeJob, 'id'>[] = [
@@ -61,30 +180,21 @@ export const PART_TIME_JOBS_POOL: Omit<PartTimeJob, 'id'>[] = [
   { name: 'Bốc xếp kho bãi', salary: 300000, duration: 60 },
   { name: 'Trông trẻ theo giờ', salary: 250000, duration: 45 },
   { name: 'Dịch thuật tài liệu đơn giản', salary: 350000, duration: 60 },
+  { name: 'Giao cơm hộp', salary: 220000, duration: 30 },
+  { name: 'Dọn dẹp nhà cửa', salary: 280000, duration: 15 },
+  { name: 'Trực fanpage bán hàng', salary: 320000, duration: 45 },
   
-  // Skilled jobs (Requires specific skills)
-  { name: 'Tài xế công nghệ', salary: 450000, duration: 90, requiredSkill: 'driving_b2' },
-  { name: 'Gia sư luyện thi IELTS', salary: 850000, duration: 120, requiredSkill: 'english_ielts' },
-  { name: 'Freelance Design', salary: 1000000, duration: 60, requiredSkill: 'design_graphic' }, 
-  { name: 'Content Creator', salary: 650000, duration: 90, requiredSkill: 'marketing_digital' },
-  { name: 'Cộng tác viên Code', salary: 950000, duration: 60, requiredSkill: 'coding_basic' },
+  // Skilled jobs
+  { name: 'Tài xế công nghệ (GrabCar)', salary: 550000, duration: 90, requiredSkill: 'driving_b2' },
+  { name: 'Gia sư Tiếng Anh (IELTS)', salary: 950000, duration: 120, requiredSkill: 'english_ielts' },
+  { name: 'Gia sư Tiếng Anh cơ bản', salary: 450000, duration: 60, requiredSkill: 'english_comm' },
+  { name: 'Freelance Designer (UI/UX)', salary: 1300000, duration: 60, requiredSkill: 'design_graphic' }, 
+  { name: 'Content Creator (Tiếng Anh)', salary: 850000, duration: 90, requiredSkill: 'english_comm' },
+  { name: 'Cộng tác viên Code (Junior)', salary: 1150000, duration: 60, requiredSkill: 'coding_basic' },
+  { name: 'Quản trị trang Web (Hành chính)', salary: 650000, duration: 45, requiredSkill: 'office_pro' },
 ];
 
 export const BROKER_FEE = 1500000;
-
-export const JOBS: Career[] = [
-  { id: 'labor', name: 'Công nhân nhà máy', salary: 300000, requiredEducation: 'JuniorHigh', requiredAssetTypes: ['Apparel'] },
-  { id: 'shipper', name: 'Shipper chuyên nghiệp', salary: 500000, requiredEducation: 'Highschool', requiredSkill: 'driving_b2', requiredAssetTypes: ['Car', 'Apparel'] },
-  { id: 'office', name: 'Nhân viên hành chính', salary: 550000, requiredEducation: 'University', requiredSkill: 'office_pro', requiredAssetTypes: ['Apparel'] },
-  { id: 'intern', name: 'Thực tập sinh Công nghệ', salary: 350000, requiredEducation: 'University', requiredSkill: 'coding_basic', requiredAssetTypes: ['Apparel'] },
-  { id: 'marketer', name: 'Chuyên viên Marketing', salary: 900000, requiredEducation: 'University', requiredSkill: 'marketing_digital', requiredAssetTypes: ['Apparel'] },
-  { id: 'dev', name: 'Lập trình viên Senior', salary: 2200000, requiredEducation: 'University', requiredSkill: 'coding_fullstack', requiredAssetTypes: ['Apparel'] },
-  { id: 'designer', name: 'Nhà thiết kế UI/UX', salary: 1200000, requiredEducation: 'University', requiredSkill: 'design_graphic', requiredAssetTypes: ['Apparel'] },
-  { id: 'data_analyst', name: 'Chuyên gia Phân tích Dữ liệu', salary: 1800000, requiredEducation: 'University', requiredSkill: 'coding_basic', requiredAssetTypes: ['Apparel'] },
-  { id: 'doctor', name: 'Bác sĩ bệnh viện QT', salary: 4500000, requiredEducation: 'PHD', requiredSkill: 'medical_license', requiredAssetTypes: ['Apparel'] },
-  { id: 'manager', name: 'Quản lý cấp cao', salary: 3500000, requiredEducation: 'University', requiredSkill: 'management_mba', requiredAssetTypes: ['Apparel', 'Car'] },
-  { id: 'ceo', name: 'Giám đốc Điều hành', salary: 15000000, requiredEducation: 'PHD', requiredSkill: 'management_mba', requiredAssetTypes: ['Apparel', 'Car', 'House'] },
-];
 
 export const DAILY_CONSUMPTION = {
   clothes_maint: 10000,
@@ -93,7 +203,7 @@ export const DAILY_CONSUMPTION = {
 };
 
 export const FOOD_LEVELS = [
-  { name: 'Ăn sáng + Cơm gia đình', cost: 10000, requiredKickedOut: false },
+  { name: 'Ăn cùng gia đình', cost: 0, requiredKickedOut: false },
   { name: 'Ăn sáng (THCS)', cost: 10000, requiredKickedOut: false },
   { name: 'Cơm bụi / Mì gói', cost: 60000, requiredKickedOut: true },
   { name: 'Cơm văn phòng', cost: 120000, requiredKickedOut: true },
@@ -101,23 +211,83 @@ export const FOOD_LEVELS = [
   { name: 'Đầu bếp riêng', cost: 2000000, requiredKickedOut: true },
 ];
 
+export const RENT_LEVELS = [
+  { name: 'Ở với phụ huynh', cost: 0, requiredKickedOut: false },
+  { name: 'Phòng trọ sinh viên', cost: 50000, requiredKickedOut: true },
+  { name: 'Căn hộ chung cư', cost: 150000, requiredKickedOut: true },
+  { name: 'Căn hộ cao cấp', cost: 500000, requiredKickedOut: true },
+  { name: 'Penthouse', cost: 3000000, requiredKickedOut: true },
+];
+
+export const TRANSPORT_LEVELS = [
+  { name: 'Đi bộ', cost: 0 },
+  { name: 'Xe đạp', cost: 2000 },
+  { name: 'Xe buýt công cộng', cost: 14000 },
+  { name: 'Xe ôm / Grab', cost: 40000 },
+  { name: 'Taxi / Xe hơi riêng', cost: 200000 },
+  { name: 'Dịch vụ xe đưa đón', cost: 1000000 },
+];
+
 export const KICK_OUT_TIME = 365 * 4; // Bị đuổi khỏi nhà sau 4 năm (1440 ngày)
 
 export const TICK_INTERVAL = 1000; // 1 giây mỗi tick
 
 export const ASSETS_MARKET: LifeAsset[] = [
-  // Apparel
-  { id: 'basic_clothes', name: 'Quần áo phổ thông', price: 1000000, monthlyCost: 0, type: 'Apparel' },
-  { id: 'office_suit', name: 'Bộ Vest công sở', price: 5000000, monthlyCost: 0, type: 'Apparel' },
+  // Apparel (Quần áo)
+  { id: 'basic_clothes', name: 'Quần áo phổ thông', price: 500000, monthlyCost: 1000, type: 'Apparel' },
+  { id: 'uniform_basic', name: 'Đồng phục công nhân', price: 1000000, monthlyCost: 2000, type: 'Apparel' },
+  { id: 'office_outfit', name: 'Sơ mi & Quần tây', price: 3000000, monthlyCost: 5000, type: 'Apparel' },
+  { id: 'office_suit', name: 'Bộ Vest công sở cao cấp', price: 15000000, monthlyCost: 20000, type: 'Apparel' },
+  { id: 'luxury_suit', name: 'Âu phục Bespoke', price: 80000000, monthlyCost: 100000, type: 'Apparel' },
   
-  // Vehicles
-  { id: 'bike', name: 'Xe đạp cũ', price: 2000000, monthlyCost: 0, type: 'Car' },
-  { id: 'moto', name: 'Xe máy tay ga', price: 40000000, monthlyCost: 15000, type: 'Car' },
-  { id: 'car', name: 'Ô tô Sedan', price: 600000000, monthlyCost: 150000, type: 'Car' },
+  // Vehicles (Phương tiện)
+  { id: 'old_bicycle', name: 'Xe đạp cũ', price: 1500000, monthlyCost: 500, type: 'Car' },
+  { id: 'new_bicycle', name: 'Xe đạp thể thao', price: 8000000, monthlyCost: 2000, type: 'Car' },
+  { id: 'electric_scooter', name: 'Xe đạp điện', price: 15000000, monthlyCost: 5000, type: 'Car' },
+  { id: 'old_motorbike', name: 'Xe máy cũ (Dream)', price: 12000000, monthlyCost: 10000, type: 'Car' },
+  { id: 'modern_motorbike', name: 'Xe tay ga hiện đại', price: 45000000, monthlyCost: 25000, type: 'Car' },
+  { id: 'delivery_truck', name: 'Xe tải nhẹ 1.5 tấn', price: 350000000, monthlyCost: 150000, type: 'Car' },
+  { id: 'sedan_basic', name: 'Ô tô Sedan phổ thông', price: 600000000, monthlyCost: 250000, type: 'Car' },
+  { id: 'luxury_car', name: 'Xe sang (Mercedes/BMW)', price: 2500000000, monthlyCost: 1000000, type: 'Car' },
+  { id: 'super_car', name: 'Siêu xe (Ferrari/Lambo)', price: 15000000000, monthlyCost: 5000000, type: 'Car' },
   
-  // Housing
-  { id: 'apartment', name: 'Chung cư mini', price: 1500000000, monthlyCost: 30000, type: 'House' },
-  { id: 'villa', name: 'Biệt thự sân vườn', price: 10000000000, monthlyCost: 300000, type: 'House' },
+  // Real Estate (Bất động sản)
+  { id: 'studio_apt', name: 'Căn hộ Studio mini', price: 800000000, monthlyCost: 40000, type: 'House' },
+  { id: 'basic_apt', name: 'Chung cư 2 phòng ngủ', price: 2500000000, monthlyCost: 100000, type: 'House' },
+  { id: 'garden_house', name: 'Nhà có sân vườn', price: 8500000000, monthlyCost: 350000, type: 'House' },
+  { id: 'villa_resort', name: 'Biệt thự nghỉ dưỡng', price: 35000000000, monthlyCost: 2000000, type: 'House' },
+  { id: 'luxury_mansion', name: 'Dinh thự sang trọng', price: 150000000000, monthlyCost: 10000000, type: 'House' },
+];
+
+export const JOBS: Career[] = [
+  // Entry Level
+  { id: 'labor', name: 'Công nhân nhà máy', salary: 300000, requiredEducation: 'JuniorHigh', requiredAssetTypes: ['Apparel'], applicationFee: 500000 },
+  { id: 'security', name: 'Nhân viên bảo vệ', salary: 350000, requiredEducation: 'JuniorHigh', requiredAssetTypes: ['Apparel'], applicationFee: 600000 },
+  { id: 'salesman', name: 'Nhân viên bán hàng', salary: 400000, requiredEducation: 'Highschool', requiredAssetTypes: ['Apparel'], applicationFee: 1000000 },
+  { id: 'shipper', name: 'Shipper chuyên nghiệp', salary: 500000, requiredEducation: 'Highschool', requiredSkill: 'driving_b2', requiredAssetTypes: ['Car', 'Apparel'], applicationFee: 1500000 },
+  { id: 'delivery_van', name: 'Tài xế tải nhẹ', salary: 750000, requiredEducation: 'Highschool', requiredSkill: 'driving_b2', requiredAssetTypes: ['Car', 'Apparel'], applicationFee: 2500000 },
+  { id: 'customer_service', name: 'CSKH (Tổng đài viên)', salary: 450000, requiredEducation: 'Highschool', requiredSkill: 'office_basic', requiredAssetTypes: ['Apparel'], applicationFee: 1200000 },
+  { id: 'barista', name: 'Barista (Pha chế)', salary: 420000, requiredEducation: 'Highschool', requiredAssetTypes: ['Apparel'], applicationFee: 1000000 },
+  
+  // Vocational Jobs
+  { id: 'telecom_tech', name: 'Kỹ thuật viên Viễn thông', salary: 1000000, requiredEducation: 'Vocational', requiredSkill: 'electric_repair', requiredAssetTypes: ['Apparel', 'Car'], applicationFee: 3000000 },
+  { id: 'mechanic', name: 'Kỹ thuật viên ô tô', salary: 900000, requiredEducation: 'Vocational', requiredSkill: 'auto_mechanic', requiredAssetTypes: ['Apparel'], applicationFee: 2500000 },
+  { id: 'chef', name: 'Đầu bếp chính', salary: 1100000, requiredEducation: 'Vocational', requiredSkill: 'professional_chef', requiredAssetTypes: ['Apparel'], applicationFee: 4000000 },
+  { id: 'fashion_designer', name: 'Thợ may cao cấp', salary: 800000, requiredEducation: 'Vocational', requiredSkill: 'tailoring', requiredAssetTypes: ['Apparel'], applicationFee: 2000000 },
+  { id: 'beauty_tech', name: 'Kỹ thuật viên Spa', salary: 700000, requiredEducation: 'Vocational', requiredSkill: 'beauty_spa', requiredAssetTypes: ['Apparel'], applicationFee: 1500000 },
+
+  // University Jobs
+  { id: 'accountant', name: 'Kế toán viên', salary: 850000, requiredEducation: 'University', requiredSkill: 'office_pro', requiredAssetTypes: ['Apparel'], applicationFee: 5000000 },
+  { id: 'banker', name: 'Chuyên viên Ngân hàng', salary: 1300000, requiredEducation: 'University', requiredSkill: 'finance_mgmt', requiredAssetTypes: ['Apparel'], applicationFee: 8000000 },
+  { id: 'lawyer', name: 'Luật sư tập sự', salary: 1400000, requiredEducation: 'University', requiredSkill: 'legal_advice', requiredAssetTypes: ['Apparel'], applicationFee: 10000000 },
+  { id: 'architect', name: 'Kiến trúc sư', salary: 1650000, requiredEducation: 'University', requiredSkill: 'arch_design', requiredAssetTypes: ['Apparel'], applicationFee: 12000000 },
+  { id: 'marketer', name: 'Chuyên viên Marketing', salary: 1150000, requiredEducation: 'University', requiredSkill: 'marketing_digital', requiredAssetTypes: ['Apparel'], applicationFee: 6000000 },
+  { id: 'dev', name: 'Lập trình viên Senior', salary: 3500000, requiredEducation: 'University', requiredSkill: 'coding_fullstack', requiredAssetTypes: ['Apparel'], applicationFee: 15000000 },
+  
+  // Specialized / High Level
+  { id: 'doctor', name: 'Bác sĩ bệnh viện QT', salary: 7500000, requiredEducation: 'PHD', requiredSkill: 'medical_license', requiredAssetTypes: ['Apparel', 'Car'], applicationFee: 50000000 },
+  { id: 'manager', name: 'Giám đốc Marketing', salary: 6500000, requiredEducation: 'University', requiredSkill: 'management_mba', requiredAssetTypes: ['Apparel', 'Car'], applicationFee: 40000000 },
+  { id: 'ceo', name: 'Giám đốc Điều hành', salary: 35000000, requiredEducation: 'PHD', requiredSkill: 'management_mba', requiredAssetTypes: ['Apparel', 'Car', 'House'], applicationFee: 150000000 },
 ];
 
 export const EDUCATION_COSTS = {

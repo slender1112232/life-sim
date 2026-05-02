@@ -17,7 +17,18 @@ import {
   ArrowUpRight,
   ArrowDownRight,
   TrendingUp,
-  Heart
+  Heart,
+  Pizza,
+  Zap,
+  Shirt,
+  Car as CarIcon,
+  ShoppingBag,
+  Building2,
+  Package,
+  Coins,
+  Globe,
+  Code,
+  Palette
 } from 'lucide-react';
 import { 
   LifeState, 
@@ -40,8 +51,17 @@ import {
   BROKER_FEE,
   DAILY_CONSUMPTION,
   FOOD_LEVELS,
-  KICK_OUT_TIME
+  RENT_LEVELS,
+  TRANSPORT_LEVELS,
+  KICK_OUT_TIME,
+  MAJORS,
+  EXAM_QUESTIONS,
+  EXAM_QUESTIONS_G10,
+  EXAM_QUESTIONS_G11,
+  EXAM_QUESTIONS_G12
 } from './constants';
+
+const RETAKE_FEE = 500000;
 
 export default function App() {
   const [life, setLife] = useState<LifeState>(() => {
@@ -60,18 +80,30 @@ export default function App() {
       ...INITIAL_LIFE_STATE,
       availablePartTimeJobs: initialJobs,
       lifestyle: {
-        foodLevel: 1, // Mặc định THCS (20k/ngày)
-        hasBeenKickedOut: false
+        ...INITIAL_LIFE_STATE.lifestyle
       }
     };
   });
-  const [activeTab, setActiveTab] = useState<'overview' | 'career' | 'assets' | 'activities'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'career' | 'activities' | 'assets' | 'realestate'>('overview');
+  const [jobSort, setJobSort] = useState<'salary' | 'fee' | 'education'>('salary');
+  const [jobEduFilter, setJobEduFilter] = useState<EducationLevel | 'All'>('All');
   const [notification, setNotification] = useState<string | null>(null);
   const prevPartTimeRef = useRef(life.currentPartTime);
+
+  const isHighSchool = life.activeEducation?.level === 'Highschool' || life.education === 'Highschool';
 
   const showNotification = (msg: string) => {
     setNotification(msg);
     setTimeout(() => setNotification(null), 3000);
+  };
+
+  const formatSemester = (days: number) => {
+    // 180 days per semester
+    const grade = Math.floor((days - 1) / 360) + 10;
+    const semester = Math.floor(((days - 1) % 360) / 180) + 1;
+    
+    if (grade > 12) return "Đã tốt nghiệp THPT";
+    return `Lớp ${grade} - Kỳ ${semester}`;
   };
 
   // Monitor Freelance completion
@@ -107,14 +139,15 @@ export default function App() {
     
     const assetMaintenance = life.assets.reduce((acc, a) => acc + a.monthlyCost, 0);
     const hasHouse = life.assets.some(a => a.type === 'House');
-    const hasCar = life.assets.some(a => a.type === 'Car');
     
     const foodCost = FOOD_LEVELS[life.lifestyle.foodLevel].cost;
-    const rentCost = (life.lifestyle.hasBeenKickedOut && !hasHouse) ? DAILY_CONSUMPTION.rent : 0;
-    const transportCost = (life.time < 360 || hasCar) ? 0 : DAILY_CONSUMPTION.transport;
+    const rentLevel = life.lifestyle.rentLevel;
+    const rentCost = hasHouse ? 0 : RENT_LEVELS[rentLevel].cost;
+    const transportCost = TRANSPORT_LEVELS[life.lifestyle.transportLevel].cost;
+    const clothesCost = life.time < 360 ? 0 : DAILY_CONSUMPTION.clothes_maint;
 
     const consumption = foodCost + 
-                        DAILY_CONSUMPTION.clothes_maint + 
+                        clothesCost + 
                         rentCost + 
                         transportCost;
 
@@ -122,20 +155,71 @@ export default function App() {
     return { income, expenses, balance: income - expenses, consumption };
   }, [life.currentJob, life.currentPartTime, life.assets, life.time, life.lifestyle]);
 
+  const netWorth = useMemo(() => {
+    const assetsValue = life.assets.reduce((acc, a) => acc + a.price, 0);
+    return life.money + assetsValue;
+  }, [life.assets, life.money]);
+
+  const filteredMarket = useMemo(() => {
+    return ASSETS_MARKET
+      .filter(a => {
+        if (activeTab === 'assets') return a.type === 'Apparel' || a.type === 'Car';
+        if (activeTab === 'realestate') return a.type === 'House';
+        return false;
+      })
+      .sort((a, b) => a.price - b.price);
+  }, [activeTab]);
+
+  const sortedJobs = useMemo(() => {
+    let result = [...JOBS];
+    
+    // Filter by education
+    if (jobEduFilter !== 'All') {
+      result = result.filter(j => j.requiredEducation === jobEduFilter);
+    }
+    
+    // Sort
+    const eduRanks: Record<EducationLevel, number> = { 'JuniorHigh': 0, 'Highschool': 1, 'Vocational': 2, 'University': 3, 'PHD': 4 };
+    result.sort((a, b) => {
+      if (jobSort === 'salary') return b.salary - a.salary;
+      if (jobSort === 'fee') return (a.applicationFee || 0) - (b.applicationFee || 0);
+      if (jobSort === 'education') return eduRanks[b.requiredEducation] - eduRanks[a.requiredEducation];
+      return 0;
+    });
+    
+    return result;
+  }, [jobEduFilter, jobSort]);
+
   // Game Loop - Real Time
   useEffect(() => {
-    // Initial jobs
-    setLife(prev => {
-      if (prev.availablePartTimeJobs.length === 0) {
-        return { ...prev, availablePartTimeJobs: generateRandomJobs() };
-      }
-      return prev;
-    });
-
     const interval = setInterval(() => {
       setLife(prev => {
+        // Nếu đang trong kỳ thi, dừng thời gian
+        if (prev.examState?.isExamining) return prev;
+
         const newTime = prev.time + 1;
         
+        // --- LOGIC KỲ THI ---
+        let newExamState = prev.examState;
+        const isHighSchool = prev.activeEducation?.level === 'Highschool';
+        const hsElapsed = isHighSchool ? (newTime - prev.activeEducation!.startTime) : 0;
+        
+        // Trigger thi vào cuối lớp 10 (360n), lớp 11 (720n) và lớp 12 (1080n)
+        const targetGrade = hsElapsed >= 1080 ? 12 : hsElapsed >= 720 ? 11 : hsElapsed >= 360 ? 10 : 0;
+        
+        const canTriggerHSExam = isHighSchool && targetGrade > 0 && !prev.passedGrades.includes(targetGrade) && !prev.examState && prev.activeEducation?.status !== 'failed_exam';
+
+        if (canTriggerHSExam) {
+          newExamState = {
+            isExamining: true,
+            currentExamQuestionIndex: 0,
+            strikes: 0,
+            semesterToRepeat: null,
+            grade: targetGrade
+          };
+        }
+        // ---------------------
+
         // Thu nhập
         const jobIncome = prev.currentJob ? prev.currentJob.salary : 0;
         const ptIncome = prev.currentPartTime ? prev.currentPartTime.salary : 0;
@@ -145,23 +229,26 @@ export default function App() {
         // Chi phí
         const assetMaintenance = prev.assets.reduce((acc, a) => acc + a.monthlyCost, 0);
         const hasHouse = prev.assets.some(a => a.type === 'House');
-        const hasCar = prev.assets.some(a => a.type === 'Car');
         
         let hasBeenKickedOut = prev.lifestyle.hasBeenKickedOut;
         let foodLevel = prev.lifestyle.foodLevel;
+        let rentLevel = prev.lifestyle.rentLevel;
+        let transportLevel = prev.lifestyle.transportLevel;
 
         if (!hasBeenKickedOut && newTime >= KICK_OUT_TIME) {
           hasBeenKickedOut = true;
-          foodLevel = 1; // Bắt đầu phải tự ăn cơm bụi
-          showNotification("Bố mẹ đã 'tiễn' bạn ra khỏi nhà! Hãy tự lo cho bản thân.");
+          if (foodLevel < 2) foodLevel = 2; // Buộc phải ăn cơm bụi nếu chưa nâng cấp cao hơn
+          if (rentLevel === 0 && !hasHouse) rentLevel = 1; // Buộc phải thuê trọ nếu không có nhà
+          showNotification("Bố mẹ đã 'tiễn' bạn ra khỏi nhà! Bạn phải tự thuê phòng và ăn ngoài.");
         }
 
         const foodCost = FOOD_LEVELS[foodLevel].cost;
-        const rentCost = (hasBeenKickedOut && !hasHouse) ? DAILY_CONSUMPTION.rent : 0;
-        const transportCost = (newTime < 360 || hasCar) ? 0 : DAILY_CONSUMPTION.transport;
+        const rentCost = hasHouse ? 0 : RENT_LEVELS[rentLevel].cost;
+        const transportCost = TRANSPORT_LEVELS[transportLevel].cost;
+        const clothesCost = newTime < 360 ? 0 : DAILY_CONSUMPTION.clothes_maint;
 
         const consumption = foodCost + 
-                            DAILY_CONSUMPTION.clothes_maint + 
+                            clothesCost + 
                             rentCost + 
                             transportCost;
 
@@ -172,24 +259,19 @@ export default function App() {
           ...prev, 
           time: newTime, 
           money: newMoney,
+          examState: newExamState,
           lifestyle: {
             ...prev.lifestyle,
             hasBeenKickedOut,
-            foodLevel
+            foodLevel,
+            rentLevel,
+            transportLevel
           }
         };
 
         // 1. Refresh available jobs every 30 days
         if (newTime % 30 === 0) {
           newState.availablePartTimeJobs = generateRandomJobs();
-        }
-
-        // Tốt nghiệp THCS và vào cấp 3 sau 360 ngày
-        if (newTime === 360) {
-          newState.education = 'Highschool';
-          newState.lifestyle.foodLevel = 0; // Trở về cơm gia đình (10k)
-          newState.history = [...prev.history, `[Ngày ${newTime}] Chúc mừng! Bạn đã tốt nghiệp Trung học cơ sở và vào học cấp 3.`].slice(-50);
-          showNotification("Chúc mừng! Bạn đã tốt nghiệp Trung học cơ sở và vào cấp 3.");
         }
 
         // 2. Check current part time expiration
@@ -202,25 +284,48 @@ export default function App() {
         }
 
         // 3. Kiểm tra hoàn thành giáo dục
-        if (prev.activeEducation) {
+        if (prev.activeEducation && (!prev.activeEducation.status || prev.activeEducation.status === 'studying')) {
           const elapsed = newTime - prev.activeEducation.startTime;
           if (elapsed >= prev.activeEducation.duration) {
-            newState.education = prev.activeEducation.level;
-            newState.activeEducation = null;
-            newState.history = [...prev.history, `[Ngày ${newTime}] Chúc mừng! Bạn đã tốt nghiệp cấp ${prev.activeEducation.level}.`].slice(-50);
+            newState.activeEducation = { ...prev.activeEducation, status: 'ready_for_exam' };
+            newState.history = [...prev.history, `[Ngày ${newTime}] Bạn đã hoàn thành chương trình học ${prev.activeEducation.level}. Hãy tham gia kỳ thi tốt nghiệp!`].slice(-50);
+            showNotification(`Bạn đã hoàn thành chương trình học ${prev.activeEducation.level}!`);
           }
         }
 
         // 4. Kiểm tra hoàn thành học kỹ năng
-        if (prev.activeLearning) {
+        if (prev.activeLearning && (!prev.activeLearning.status || prev.activeLearning.status === 'studying')) {
           const elapsed = newTime - prev.activeLearning.startTime;
           if (elapsed >= prev.activeLearning.duration) {
-            const skill = SKILLS.find(s => s.id === prev.activeLearning?.skillId);
-            if (skill) {
-              newState.skills = [...prev.skills, skill.id];
-              newState.history = [...prev.history, `[Ngày ${newTime}] Bạn đã thành thạo kỹ năng: ${skill.name}.`].slice(-50);
-            }
-            newState.activeLearning = null;
+            newState.activeLearning = { ...prev.activeLearning, status: 'ready_for_exam' };
+            newState.history = [...prev.history, `[Ngày ${newTime}] Đã hoàn thành khóa học kỹ năng. Hãy thực hiện bài kiểm tra cuối khóa!`].slice(-50);
+            showNotification("Bạn đã hoàn thành khóa học kỹ năng!");
+          }
+        }
+
+        // 5. Kiểm tra đơn ứng tuyển việc làm
+        if (prev.pendingJobApplication && (!prev.pendingJobApplication.status || prev.pendingJobApplication.status === 'pending') && newTime >= prev.pendingJobApplication.applyTime + prev.pendingJobApplication.waitDuration) {
+          const app = prev.pendingJobApplication;
+          const job = JOBS.find(j => j.id === app.jobId);
+          if (job) {
+             let chance = 0.6; // Base 60%
+             if (prev.skills.includes('office_pro')) chance += 0.15;
+             if (prev.skills.includes('english_comm')) chance += 0.1;
+             if (prev.skills.includes('english_ielts')) chance += 0.1;
+             
+             const success = Math.random() < chance;
+             if (success) {
+               newState.currentJob = job;
+               newState.activeEducation = null;
+               newState.activeLearning = null;
+               newState.history = [...prev.history, `[Ngày ${newTime}] Chúc mừng! Đơn ứng tuyển "${job.name}" đã được chấp thuận.`].slice(-50);
+               showNotification(`Bạn đã được nhận vào làm: ${job.name}!`);
+               newState.pendingJobApplication = null;
+             } else {
+               newState.pendingJobApplication = { ...app, status: 'rejected' };
+               newState.history = [...prev.history, `[Ngày ${newTime}] Đơn ứng tuyển tại "${job.name}" đã bị từ chối. Bạn có thể nộp 500.000đ để thi lại.`].slice(-50);
+               showNotification(`Đơn ứng tuyển ${job.name} bị từ chối.`);
+             }
           }
         }
 
@@ -231,17 +336,73 @@ export default function App() {
     return () => clearInterval(interval);
   }, []);
 
-  const startEducation = (type: 'Public' | 'Private') => {
+  const getCurrentQuestions = (grade?: number) => {
+    if (grade === 10) return EXAM_QUESTIONS_G10;
+    if (grade === 11) return EXAM_QUESTIONS_G11;
+    if (grade === 12) return EXAM_QUESTIONS_G12;
+    return EXAM_QUESTIONS;
+  };
+
+  const submitExamAnswer = (answerIdx: number) => {
+    const questions = getCurrentQuestions(life.examState?.grade);
+    const question = questions[life.examState!.currentExamQuestionIndex];
+    const isCorrect = answerIdx === question.correct;
+
+    if (isCorrect) {
+      if (life.examState!.currentExamQuestionIndex >= 2) {
+        // Đã hoàn thành 3 câu hỏi -> Qua môn
+        const currentGrade = life.examState!.grade || 10;
+        setLife(prev => ({
+          ...prev,
+          examState: null,
+          passedGrades: [...prev.passedGrades, currentGrade],
+          history: [...prev.history, `[Ngày ${prev.time}] Chúc mừng! Bạn đã vượt qua kỳ thi Lớp ${currentGrade}.`].slice(-50)
+        }));
+        showNotification(`Chúc mừng! Bạn đã vượt qua kỳ thi Lớp ${currentGrade}!`);
+      } else {
+        setLife(prev => ({
+          ...prev,
+          examState: prev.examState ? {
+            ...prev.examState,
+            currentExamQuestionIndex: prev.examState.currentExamQuestionIndex + 1
+          } : null
+        }));
+      }
+    } else {
+      const newStrikes = life.examState!.strikes + 1;
+      if (newStrikes >= 3) {
+        // Trượt
+        setLife(prev => {
+          if (!prev.activeEducation) return prev;
+          
+          return {
+            ...prev,
+            examState: null,
+            activeEducation: {
+              ...prev.activeEducation,
+              status: 'failed_exam'
+            },
+            history: [...prev.history, `[Ngày ${prev.time}] Bạn đã TRƯỢT kỳ thi! Cần nộp ${RETAKE_FEE.toLocaleString()}đ để thi lại.`].slice(-50)
+          };
+        });
+        showNotification("Bạn đã TRƯỢT kỳ thi! Cần nộp tiền thi lại.");
+      } else {
+        setLife(prev => ({
+          ...prev,
+          examState: prev.examState ? {
+            ...prev.examState,
+            strikes: newStrikes
+          } : null
+        }));
+        showNotification("Sai rồi! Cẩn thận nhé.");
+      }
+    }
+  };
+
+  const startEducation = (level: EducationLevel, type: 'Public' | 'Private', majorId?: string) => {
     if (life.activeEducation) return;
     
-    let nextEdu: EducationLevel = 'Highschool';
-    if (life.education === 'JuniorHigh') nextEdu = 'Highschool';
-    else if (life.education === 'Highschool') nextEdu = 'University';
-    else if (life.education === 'University') nextEdu = 'PHD';
-
-    if (life.education === 'PHD') return;
-    
-    const eduInfo = EDUCATION_TYPES[nextEdu][type];
+    const eduInfo = EDUCATION_TYPES[level][type];
     if (life.money < eduInfo.cost) {
       showNotification('Số dư không đủ để bắt đầu khóa học này!');
       return;
@@ -251,12 +412,13 @@ export default function App() {
       ...prev,
       money: prev.money - eduInfo.cost,
       activeEducation: {
-        level: nextEdu,
-        type: type,
+        level,
+        type,
         startTime: prev.time,
-        duration: eduInfo.duration
+        duration: eduInfo.duration,
+        majorId
       },
-      history: [...prev.history, `[Ngày ${prev.time}] Bắt đầu học ${nextEdu} (${type === 'Public' ? 'Công lập' : 'Dân lập'}).`].slice(-50)
+      history: [...prev.history, `[Ngày ${prev.time}] Bắt đầu học ${level}${majorId ? ` ngành ${[...MAJORS.Vocational, ...MAJORS.University].find(m => m.id === majorId)?.name}` : ''} (${type === 'Public' ? 'Công lập' : 'Dân lập'}).`].slice(-50)
     }));
   };
 
@@ -264,11 +426,19 @@ export default function App() {
     // Check required skill
     if (job.requiredSkill && !life.skills.includes(job.requiredSkill)) return;
 
+    // Global requirement: must have any transport
+    const hasTransport = life.lifestyle.transportLevel > 0 || life.assets.some(a => a.type === 'Car');
+    if (!hasTransport) {
+      showNotification("Bạn cần có phương tiện di chuyển (xe đạp, xe buýt...) để đi làm!");
+      return;
+    }
+
     // Check required assets
     if (job.requiredAssetTypes) {
       for (const type of job.requiredAssetTypes) {
         if (!life.assets.some(a => a.type === type)) {
-          showNotification(`Cần có ${type === 'Apparel' ? 'Trang phục' : type === 'Car' ? 'Phương tiện' : 'Chỗ ở'} phù hợp!`);
+          const typeLabel = type === 'Apparel' ? 'Quần áo' : type === 'Car' ? 'Phương tiện' : 'Bất động sản';
+          showNotification(`Cần sở hữu ít nhất một loại ${typeLabel} phù hợp!`);
           return;
         }
       }
@@ -303,18 +473,36 @@ export default function App() {
   };
 
   const applyJob = (job: Career) => {
+    if (life.pendingJobApplication) {
+      showNotification("Bạn đang nộp đơn cho một công việc khác!");
+      return;
+    }
+
+    const fee = job.applicationFee || 0;
+    if (life.money < fee) {
+      showNotification(`Không đủ tiền nộp lệ phí ứng tuyển (${fee.toLocaleString()}đ)!`);
+      return;
+    }
+
     // Kiểm tra cấp độ giáo dục
-    const eduRanks: Record<EducationLevel, number> = { 'JuniorHigh': 0, 'Highschool': 1, 'University': 2, 'PHD': 3 };
-    if (eduRanks[life.education] < eduRanks[job.requiredEducation]) return;
+    const eduRanks: Record<EducationLevel, number> = { 'JuniorHigh': 0, 'Highschool': 1, 'Vocational': 2, 'University': 3, 'PHD': 4 };
+    if (eduRanks[life.education] < eduRanks[job.requiredEducation]) {
+      showNotification("Bằng cấp của bạn không đáp ứng yêu cầu của vị trí này!");
+      return;
+    }
 
     // Kiểm tra kỹ năng yêu cầu
-    if (job.requiredSkill && !life.skills.includes(job.requiredSkill)) return;
+    if (job.requiredSkill && !life.skills.includes(job.requiredSkill)) {
+      showNotification("Bạn thiếu kỹ năng chuyên môn yêu cầu cho công việc này!");
+      return;
+    }
 
     // Kiểm tra tài sản yêu cầu
     if (job.requiredAssetTypes) {
       for (const type of job.requiredAssetTypes) {
         if (!life.assets.some(a => a.type === type)) {
-          showNotification(`Cần có ${type === 'Apparel' ? 'Trang phục' : type === 'Car' ? 'Phương tiện' : 'Chỗ ở'} để đi làm!`);
+          const typeLabel = type === 'Apparel' ? 'Quần áo' : type === 'Car' ? 'Phương tiện' : 'Bất động sản';
+          showNotification(`Cần sở hữu ít nhất một loại ${typeLabel} để làm công việc này!`);
           return;
         }
       }
@@ -322,13 +510,26 @@ export default function App() {
 
     setLife(prev => ({
       ...prev,
-      currentJob: job,
-      history: [...prev.history, `[Ngày ${prev.time}] Bắt đầu làm: ${job.name}.`]
+      money: prev.money - fee,
+      pendingJobApplication: {
+        jobId: job.id,
+        applyTime: prev.time,
+        waitDuration: Math.floor(Math.random() * 5) + 3 // 3-7 ngày
+      },
+      history: [...prev.history, `[Ngày ${prev.time}] Đã nộp đơn ứng tuyển: ${job.name}. Đang chờ phản hồi (3-7 ngày). Lệ phí hồ sơ: ${fee.toLocaleString()}đ.`].slice(-50)
     }));
   };
 
   const startLearningSkill = (skill: Skill) => {
     if (life.activeLearning || life.skills.includes(skill.id)) return;
+    
+    // Check prerequisite
+    if (skill.prerequisiteSkillId && !life.skills.includes(skill.prerequisiteSkillId)) {
+      const prereq = SKILLS.find(s => s.id === skill.prerequisiteSkillId);
+      showNotification(`Bạn cần hoàn thành ${prereq?.name || 'kỹ năng tiền đề'} trước!`);
+      return;
+    }
+
     if (life.money < skill.cost) {
       showNotification('Số dư không đủ để học kỹ năng này!');
       return;
@@ -359,6 +560,123 @@ export default function App() {
     }));
   };
 
+  const takeEducationExam = () => {
+    if (!life.activeEducation || life.activeEducation.status !== 'ready_for_exam') return;
+    
+    // Chance of success depends on education level. Higher level = harder.
+    const eduRanks: Record<EducationLevel, number> = { 'JuniorHigh': 0, 'Highschool': 1, 'Vocational': 2, 'University': 3, 'PHD': 4 };
+    const difficulty = eduRanks[life.activeEducation.level] * 0.05;
+    const successChance = 0.85 - difficulty;
+    
+    const success = Math.random() < successChance;
+    if (success) {
+      setLife(prev => {
+        const newState = { ...prev };
+        newState.education = prev.activeEducation!.level;
+        
+        if (prev.activeEducation!.level === 'Highschool') {
+          newState.lifestyle.foodLevel = 0;
+        }
+
+        newState.history = [...prev.history, `[Ngày ${prev.time}] Chúc mừng! Bạn đã thi đỗ tốt nghiệp ${prev.activeEducation!.level}.`].slice(-50);
+        
+        if (prev.activeEducation!.majorId) {
+          const allMajors = [...MAJORS.Vocational, ...MAJORS.University];
+          const major = allMajors.find(m => m.id === prev.activeEducation?.majorId);
+          if (major && major.skillEarned && !newState.skills.includes(major.skillEarned)) {
+            newState.skills = [...newState.skills, major.skillEarned];
+          }
+        }
+        
+        newState.activeEducation = null;
+        return newState;
+      });
+      showNotification(`Chúc mừng! Bạn đã tốt nghiệp ${life.activeEducation.level}!`);
+    } else {
+      setLife(prev => ({
+        ...prev,
+        activeEducation: { ...prev.activeEducation!, status: 'failed_exam' },
+        history: [...prev.history, `[Ngày ${prev.time}] Bạn đã thi trượt kỳ thi ${prev.activeEducation!.level}. Cần nộp ${RETAKE_FEE.toLocaleString()}đ để thi lại.`].slice(-50)
+      }));
+      showNotification(`Bạn đã thi trượt kỳ thi ${life.activeEducation.level}!`);
+    }
+  };
+
+  const retakeEducationExam = () => {
+    if (!life.activeEducation || life.activeEducation.status !== 'failed_exam') return;
+    if (life.money < RETAKE_FEE) {
+      showNotification(`Không đủ tiền để nộp lệ phí thi lại (${RETAKE_FEE.toLocaleString()}đ)!`);
+      return;
+    }
+    
+    setLife(prev => ({
+      ...prev,
+      money: prev.money - RETAKE_FEE,
+      activeEducation: { 
+        ...prev.activeEducation!, 
+        status: prev.activeEducation!.level === 'Highschool' ? 'studying' : 'ready_for_exam' 
+      },
+      history: [...prev.history, `[Ngày ${prev.time}] Đã nộp ${RETAKE_FEE.toLocaleString()}đ lệ phí thi lại tốt nghiệp.`].slice(-50)
+    }));
+  };
+
+  const takeSkillExam = () => {
+    if (!life.activeLearning || life.activeLearning.status !== 'ready_for_exam') return;
+    
+    const success = Math.random() < 0.8;
+    if (success) {
+      const skill = SKILLS.find(s => s.id === life.activeLearning!.skillId);
+      setLife(prev => ({
+        ...prev,
+        skills: [...prev.skills, skill!.id],
+        activeLearning: null,
+        history: [...prev.history, `[Ngày ${prev.time}] Chúc mừng! Bạn đã vượt qua bài kiểm tra kỹ năng: ${skill!.name}.`].slice(-50)
+      }));
+      showNotification(`Chúc mừng! Bạn đã thành thạo kỹ năng: ${skill!.name}!`);
+    } else {
+      setLife(prev => ({
+        ...prev,
+        activeLearning: { ...prev.activeLearning!, status: 'failed_exam' },
+        history: [...prev.history, `[Ngày ${prev.time}] Bạn đã trượt bài kiểm tra kỹ năng. Cần nộp ${RETAKE_FEE.toLocaleString()}đ để thi lại.`].slice(-50)
+      }));
+      showNotification("Bạn đã trượt bài kiểm tra kỹ năng!");
+    }
+  };
+
+  const retakeSkillExam = () => {
+    if (!life.activeLearning || life.activeLearning.status !== 'failed_exam') return;
+    if (life.money < RETAKE_FEE) {
+      showNotification(`Không đủ tiền để nộp lệ phí thi lại (${RETAKE_FEE.toLocaleString()}đ)!`);
+      return;
+    }
+    setLife(prev => ({
+      ...prev,
+      money: prev.money - RETAKE_FEE,
+      activeLearning: { ...prev.activeLearning!, status: 'ready_for_exam' },
+      history: [...prev.history, `[Ngày ${prev.time}] Đã nộp ${RETAKE_FEE.toLocaleString()}đ lệ phí thi lại kỹ năng.`].slice(-50)
+    }));
+  };
+
+  const retakeJobInterview = () => {
+    if (!life.pendingJobApplication || life.pendingJobApplication.status !== 'rejected') return;
+    if (life.money < RETAKE_FEE) {
+      showNotification(`Không đủ tiền để nộp lệ phí thi lại (${RETAKE_FEE.toLocaleString()}đ)!`);
+      return;
+    }
+    
+    setLife(prev => ({
+      ...prev,
+      money: prev.money - RETAKE_FEE,
+      pendingJobApplication: {
+        ...prev.pendingJobApplication!,
+        status: 'pending',
+        applyTime: prev.time,
+        waitDuration: Math.floor(Math.random() * 3) + 2 
+      },
+      history: [...prev.history, `[Ngày ${prev.time}] Đã nộp ${RETAKE_FEE.toLocaleString()}đ để thi lại phỏng vấn.`].slice(-50)
+    }));
+  };
+
   const formatFullDate = (totalDays: number) => {
     const startDate = new Date(2026, 4, 1); // Start T5/2026
     const currentDate = new Date(startDate.getTime() + totalDays * 24 * 60 * 60 * 1000);
@@ -371,7 +689,60 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-slate-200 font-sans p-4 md:p-8">
+    <div className="min-h-screen bg-[#050505] text-slate-200 font-sans p-4 md:p-8 selection:bg-primary-500 selection:text-white">
+      {/* Exam Overlay */}
+      <AnimatePresence>
+        {life.examState?.isExamining && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex items-center justify-center p-6"
+          >
+            <motion.div 
+              initial={{ scale: 0.9, y: 20 }}
+              animate={{ scale: 1, y: 0 }}
+              className="max-w-md w-full bg-zinc-900 border border-white/10 p-8 rounded-3xl shadow-2xl relative"
+            >
+              <div className="text-center mb-8">
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-red-500/10 border border-red-500/20 rounded-full text-red-400 text-[10px] font-black uppercase tracking-widest mb-4">
+                  <Sparkles className="w-3 h-3" />
+                  Kỳ thi quan trọng
+                </div>
+                <h2 className="text-2xl font-display font-black text-white">Câu hỏi {life.examState.currentExamQuestionIndex + 1}/3</h2>
+                <div className="flex justify-center gap-2 mt-4">
+                  {[...Array(3)].map((_, i) => (
+                    <div 
+                      key={i} 
+                      className={`w-10 h-1.5 rounded-full transition-colors duration-500 ${i < (3 - life.examState!.strikes) ? 'bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.4)]' : 'bg-red-500/20'}`} 
+                    />
+                  ))}
+                </div>
+                <p className="text-[10px] text-slate-400 mt-2 font-bold uppercase tracking-tight">Số lần sai cho phép còn lại: {3 - life.examState.strikes}</p>
+              </div>
+
+              <div className="space-y-6">
+                <div className="p-6 bg-white/5 rounded-2xl border border-white/5 text-lg font-bold text-center text-white italic leading-relaxed">
+                   "{getCurrentQuestions(life.examState.grade)[life.examState.currentExamQuestionIndex].question}"
+                </div>
+
+                <div className="grid grid-cols-1 gap-3">
+                  {getCurrentQuestions(life.examState.grade)[life.examState.currentExamQuestionIndex].options.map((option, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => submitExamAnswer(idx)}
+                      className="w-full p-4 bg-white/5 border border-white/10 hover:bg-white/20 hover:border-primary-500/50 rounded-xl text-left text-sm font-bold transition-all group flex items-center justify-between text-slate-200"
+                    >
+                      {option}
+                      <ArrowUpRight className="w-4 h-4 text-slate-500 group-hover:text-primary-400 transition-colors" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       {/* Notification */}
       <AnimatePresence>
         {notification && (
@@ -389,38 +760,38 @@ export default function App() {
       <div className="max-w-4xl mx-auto space-y-6">
         
         {/* Sticky Header & Nav Section */}
-        <div className="sticky top-0 z-40 bg-[#0a0a0a]/90 backdrop-blur-md -mx-4 px-4 py-3 space-y-3 md:-mx-8 md:px-8 border-b border-white/5 transition-all">
+        <div className="sticky top-0 z-40 bg-[#050505]/95 backdrop-blur-md -mx-4 px-4 py-3 space-y-3 md:-mx-8 md:px-8 border-b border-white/5 transition-all">
           {/* Header Stats - Compact Version */}
-          <header className="bg-zinc-900 border border-white/5 rounded-2xl p-4 flex items-center justify-between shadow-2xl relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-32 h-32 bg-emerald-500/5 rounded-full blur-2xl -ml-16 -mt-16" />
+          <header className="bg-zinc-900 border border-white/10 rounded-2xl p-4 flex items-center justify-between shadow-2xl relative overflow-hidden group">
+            <div className="absolute top-0 left-0 w-32 h-32 bg-primary-500/10 rounded-full blur-3xl -ml-16 -mt-16 group-hover:bg-primary-500/20 transition-all duration-700" />
             
             <div className="flex flex-col gap-1 relative z-10">
               <div className="flex items-center gap-2">
-                <div className="w-5 h-5 rounded bg-emerald-500/10 flex items-center justify-center">
-                  <Wallet className="w-3 h-3 text-emerald-400" />
+                <div className="w-5 h-5 rounded bg-primary-500/10 flex items-center justify-center">
+                  <Wallet className="w-3 h-3 text-primary-400" />
                 </div>
-                <div className="text-[9px] uppercase tracking-[0.2em] text-slate-500 font-bold">Số dư</div>
+                <div className="text-[10px] uppercase font-black tracking-[0.1em] text-slate-400">Số dư hiện tại</div>
               </div>
               <div className="flex items-baseline gap-2">
-                <h1 className="text-2xl font-black text-white font-mono tracking-tighter">
+                <h1 className="text-3xl font-display font-black text-white tracking-tight">
                   {life.money.toLocaleString()}
                 </h1>
-                <span className="text-emerald-500/40 font-black uppercase text-[8px] tracking-widest">VND</span>
+                <span className="text-primary-500/60 font-black uppercase text-[8px] tracking-[0.2em] self-end mb-1">VND</span>
               </div>
             </div>
 
             <div className="flex flex-col items-end gap-2 relative z-10 text-right">
               {/* Compact Date */}
-              <div className="flex items-center gap-1.5 px-2 py-0.5 bg-white/5 border border-white/5 rounded-lg">
-                <Clock className="w-3 h-3 text-slate-500" />
-                <span className="text-[9px] font-bold text-slate-400 tabular-nums">
+              <div className="flex items-center gap-1.5 px-2 py-0.5 bg-white/5 border border-white/10 rounded-lg">
+                <Clock className="w-3 h-3 text-slate-400" />
+                <span className="text-[10px] font-bold text-slate-200 tabular-nums font-mono">
                   {formatFullDate(life.time)}
                 </span>
               </div>
               {/* Cash Flow */}
-              <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[9px] font-bold uppercase tracking-wider ${dailyStats.balance >= 0 ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-red-500/10 text-red-400 border border-red-500/20'}`}>
-                {dailyStats.balance >= 0 ? <ArrowUpRight className="w-2.5 h-2.5" /> : <ArrowDownRight className="w-2.5 h-2.5" />}
-                {Math.abs(dailyStats.balance).toLocaleString()} / ngày
+              <div className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-wider ${dailyStats.balance >= 0 ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-red-500/10 text-red-400 border border-red-500/20'}`}>
+                {dailyStats.balance >= 0 ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
+                {Math.abs(dailyStats.balance).toLocaleString()} / NGÀY
               </div>
             </div>
           </header>
@@ -429,17 +800,18 @@ export default function App() {
           <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-hide">
             {[
               { id: 'overview', label: 'Tổng quan', icon: User },
-              { id: 'career', label: 'Công việc', icon: Briefcase },
-              { id: 'assets', label: 'Tài sản', icon: Home },
-              { id: 'activities', label: 'Khác', icon: Sparkles },
+              { id: 'activities', label: 'Học tập', icon: GraduationCap },
+              { id: 'career', label: 'Sự nghiệp', icon: Briefcase },
+              { id: 'assets', label: 'Tài sản', icon: ShoppingBag },
+              { id: 'realestate', label: 'BĐS', icon: Building2 },
             ].map(tab => (
               <button 
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as any)}
-                className={`flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap border ${
+                className={`flex items-center gap-2 px-6 py-2.5 rounded-2xl text-[11px] font-black uppercase tracking-widest transition-all whitespace-nowrap border ${
                   activeTab === tab.id 
-                  ? 'bg-white text-black border-white shadow-lg' 
-                  : 'bg-zinc-900 text-slate-400 border-white/5 hover:bg-white/5'
+                  ? 'bg-white text-black border-white shadow-xl shadow-white/5 scale-105 z-10' 
+                  : 'bg-zinc-900/50 text-slate-400 border-white/5 hover:bg-white/5 hover:text-slate-200'
                 }`}
               >
                 <tab.icon className="w-3.5 h-3.5" />
@@ -459,184 +831,214 @@ export default function App() {
               exit={{ opacity: 0, scale: 0.98 }} 
               className="space-y-6"
             >
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Job Summary */}
-                <div className="bg-zinc-900 border border-white/5 p-8 rounded-3xl relative overflow-hidden">
-                  <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-6">Trạng thái công việc</h3>
-                  
-                  {!life.currentJob && !life.currentPartTime && (
-                    <div className="text-slate-500 text-sm italic py-4">Hiện tại bạn đang thất nghiệp.</div>
-                  )}
-
+              {/* Top Stats Overview */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {/* Education Card */}
+                <div className="bg-zinc-900 border border-white/10 p-6 rounded-3xl relative overflow-hidden group hover:border-blue-500/30 transition-all">
+                  <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                    <GraduationCap className="w-16 h-16 text-blue-400" />
+                  </div>
+                  <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4">Trình độ học vấn</h3>
                   <div className="space-y-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-12 h-12 rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-400 shadow-inner">
+                        <GraduationCap className="w-6 h-6" />
+                      </div>
+                      <div>
+                        <div className="font-bold text-white text-base font-display">
+                          {isHighSchool ? formatSemester(life.time) : 
+                           (life.education === 'JuniorHigh' ? 'Đã tốt nghiệp THCS' : 
+                            life.education === 'Highschool' ? 'Đã tốt nghiệp THPT' : 
+                            life.education === 'University' ? 'Đã tốt nghiệp Đại học' : 'Học vị Tiến sĩ')}
+                        </div>
+                        <div className="text-[10px] text-primary-400/80 font-black uppercase tracking-widest mt-0.5">
+                          {life.activeEducation ? (life.activeEducation.level === 'University' ? 'Sinh viên Đại học' : 'Học sinh THPT') : 'Bằng cấp hiện tại'}
+                        </div>
+                      </div>
+                    </div>
+                    {life.activeEducation && (
+                      <div className="space-y-2 pt-2">
+                        <div className="flex justify-between text-[10px] font-black text-slate-400 uppercase tracking-tight">
+                          <span>{life.activeEducation.status === 'failed_exam' ? 'Cần thi lại' : 'Tiến trình học'}</span>
+                          <span className="font-mono">{Math.round(((life.time - life.activeEducation.startTime) / life.activeEducation.duration) * 100)}%</span>
+                        </div>
+                        <div className="bg-white/5 h-1.5 rounded-full overflow-hidden">
+                          <motion.div 
+                            className={`h-full ${life.activeEducation.status === 'failed_exam' ? 'bg-red-500' : 'bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.4)]'}`}
+                            initial={{ width: 0 }}
+                            animate={{ width: `${Math.min(100, ((life.time - life.activeEducation.startTime) / life.activeEducation.duration) * 100)}%` }}
+                          />
+                        </div>
+                        {life.activeEducation.status === 'failed_exam' && (
+                          <button 
+                            onClick={retakeEducationExam}
+                            className="w-full mt-3 py-2.5 bg-red-500 hover:bg-red-400 text-white text-[10px] font-black uppercase tracking-widest rounded-xl shadow-lg transition-all active:scale-95"
+                          >
+                            Dự thi lại ({RETAKE_FEE.toLocaleString()}đ)
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Job Card */}
+                <div className="bg-zinc-900 border border-white/10 p-6 rounded-3xl relative overflow-hidden group hover:border-emerald-500/30 transition-all">
+                  <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                    <Briefcase className="w-16 h-16 text-emerald-400" />
+                  </div>
+                  <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4">Việc làm hiện tại</h3>
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-3">
+                      <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shadow-inner ${life.currentJob ? 'bg-emerald-500/10 text-emerald-400' : 'bg-white/5 text-slate-600'}`}>
+                        <Briefcase className="w-6 h-6" />
+                      </div>
+                      <div>
+                        <div className="font-bold text-white text-base font-display leading-tight">{life.currentJob?.name || 'Chưa có việc làm'}</div>
+                        <div className="text-[10px] text-emerald-400/80 font-black uppercase tracking-widest mt-0.5">
+                          {life.currentJob ? 'Chính thức' : life.currentPartTime ? 'Freelance' : 'Thất nghiệp'}
+                        </div>
+                      </div>
+                    </div>
                     {life.currentJob && (
-                      <div className="flex items-center gap-4">
-                         <div className="p-3 rounded-2xl bg-white/5 text-white">
-                            <Briefcase className="w-6 h-6" />
-                         </div>
-                         <div>
-                            <div className="font-bold text-white text-lg">{life.currentJob.name}</div>
-                            <div className="text-[10px] text-emerald-400 font-bold uppercase tracking-widest">
-                               Lương chính: {life.currentJob.salary.toLocaleString()}đ / ngày
-                            </div>
-                         </div>
+                      <div className="pt-2">
+                        <div className="text-sm text-emerald-400 font-black font-mono">
+                          +{life.currentJob.salary.toLocaleString()} <span className="text-[9px] opacity-60 uppercase">VND / ngày</span>
+                        </div>
                       </div>
-                    )}
-                    
-                    {life.currentPartTime && (
-                       <div className={`flex items-center gap-4 ${life.currentJob ? 'pt-4 border-t border-white/5' : ''}`}>
-                          <div className="p-3 rounded-2xl bg-orange-500/10 text-orange-400">
-                             <Sparkles className="w-6 h-6" />
-                          </div>
-                          <div>
-                             <div className="font-bold text-white text-sm">Freelance: {life.currentPartTime.name}</div>
-                             <div className="text-[10px] text-orange-400 font-bold uppercase tracking-widest">
-                                Thu nhập: {life.currentPartTime.salary.toLocaleString()}đ / ngày
-                             </div>
-                          </div>
-                       </div>
-                    )}
-
-                    {life.time < 360 && (
-                       <div className={`flex items-center gap-4 ${(life.currentJob || life.currentPartTime) ? 'pt-4 border-t border-white/5' : ''}`}>
-                          <div className="p-3 rounded-2xl bg-blue-500/10 text-blue-400">
-                             <Heart className="w-6 h-6" />
-                          </div>
-                          <div>
-                             <div className="font-bold text-white text-sm">Trợ cấp gia đình</div>
-                             <div className="text-[10px] text-blue-400 font-bold uppercase tracking-widest">
-                                Thu nhập: 20,000đ / ngày
-                             </div>
-                          </div>
-                       </div>
                     )}
                   </div>
                 </div>
 
-                {/* Education Summary */}
-                <div className="bg-zinc-900 border border-white/5 p-8 rounded-3xl relative overflow-hidden">
-                  <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-6">Đang học tập</h3>
-                  <div className="space-y-6">
-                    {life.activeEducation ? (
-                      <div className="flex items-center gap-4">
-                        <div className="p-3 rounded-2xl bg-blue-500/10 text-blue-400">
-                           <GraduationCap className="w-6 h-6" />
+                {/* Cashflow Card */}
+                <div className="bg-zinc-900 border border-white/10 p-6 rounded-3xl relative overflow-hidden group hover:border-primary-500/30 transition-all">
+                  <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                    <TrendingUp className="w-16 h-16 text-primary-400" />
+                  </div>
+                  <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4">Thống kê tài chính</h3>
+                  <div className="space-y-3">
+                    <div className="flex justify-between items-center">
+                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Thu nhập</span>
+                      <span className="text-xs font-bold text-emerald-400 tabular-nums font-mono">+{dailyStats.income.toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Chi phí</span>
+                      <span className="text-xs font-bold text-red-400 tabular-nums font-mono">-{dailyStats.consumption.toLocaleString()}</span>
+                    </div>
+                    <div className="pt-3 mt-1 border-t border-white/10 flex justify-between items-center">
+                      <span className="text-[10px] font-black text-white uppercase tracking-widest">Thặng dư</span>
+                      <span className={`text-base font-black tabular-nums font-mono ${dailyStats.balance >= 0 ? 'text-emerald-500' : 'text-red-500'}`}>
+                        {dailyStats.balance >= 0 ? '+' : ''}{dailyStats.balance.toLocaleString()}đ
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                {/* Journal - Primary Content */}
+                <div className="lg:col-span-2 bg-zinc-900 border border-white/5 p-8 rounded-3xl relative overflow-hidden flex flex-col min-h-[400px]">
+                  <div className="flex justify-between items-center mb-8">
+                    <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">Nhật ký hành trình</h3>
+                    <div className="flex items-center gap-2 px-3 py-1 bg-white/5 rounded-full border border-white/5">
+                      <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
+                      <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Đang cập nhật</span>
+                    </div>
+                  </div>
+                  <div className="flex-1 space-y-4 overflow-y-auto pr-4 scrollbar-hide">
+                    {life.history.slice().reverse().map((log, i) => (
+                      <motion.div 
+                        key={i} 
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: i * 0.05 }}
+                        className={`group relative pl-6 pb-2 border-l-2 ${i === 0 ? 'border-emerald-500/50' : 'border-white/5'}`}
+                      >
+                        <div className={`absolute left-[-5px] top-0 w-2 h-2 rounded-full ${i === 0 ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]' : 'bg-zinc-700'}`}></div>
+                        <div className={`p-4 rounded-2xl transition-all ${i === 0 ? 'bg-white/10 text-white shadow-xl shadow-black/20 ring-1 ring-white/10' : 'bg-white/5 text-slate-400 group-hover:bg-white/8'}`}>
+                          <div className="text-[11px] font-medium leading-relaxed italic">
+                            {log}
+                          </div>
                         </div>
-                        <div>
-                          <div className="text-[10px] text-blue-400 font-black uppercase mb-1">Đang học cấp bậc</div>
-                          <div className="font-bold text-white text-sm">{life.activeEducation.level}</div>
-                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-6">
+                  {/* Lifestyle Summary */}
+                  <div className="bg-zinc-900 border border-white/5 p-6 rounded-3xl">
+                    <div className="flex justify-between items-center mb-4">
+                      <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">Lối sống hiện tại</h3>
+                      <button onClick={() => setActiveTab('assets')} className="text-[9px] font-black uppercase text-blue-400 hover:underline">Chi tiết &rarr;</button>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="flex items-center gap-2 p-2 bg-white/2 rounded-xl border border-white/5">
+                        <Pizza className="w-3.5 h-3.5 text-orange-400" />
+                        <span className="text-[10px] text-white font-bold">{FOOD_LEVELS[life.lifestyle.foodLevel].name}</span>
                       </div>
-                    ) : null}
-                    
+                      <div className="flex items-center gap-2 p-2 bg-white/2 rounded-xl border border-white/5">
+                        <Home className="w-3.5 h-3.5 text-blue-400" />
+                        <span className="text-[10px] text-white font-bold truncate">
+                          {life.assets.some(a => a.type === 'House') ? 'Sở hữu nhà' : RENT_LEVELS[life.lifestyle.rentLevel].name}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Skills Management */}
+                  <div className="bg-zinc-900 border border-white/5 p-6 rounded-3xl">
+                    <div className="flex justify-between items-center mb-6">
+                      <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">Kho kỹ năng</h3>
+                      <div className="text-[10px] text-emerald-400 font-black tracking-widest bg-emerald-500/10 px-2 py-0.5 rounded-full">
+                        {life.skills.length}
+                      </div>
+                    </div>
+
                     {life.activeLearning ? (
-                      <div className="flex items-center gap-4">
-                        <div className="p-3 rounded-2xl bg-emerald-500/10 text-emerald-400">
-                           <TrendingUp className="w-6 h-6" />
+                      <div className="bg-emerald-500/5 border border-emerald-500/20 p-4 rounded-2xl mb-4">
+                        <div className="flex justify-between items-center mb-2">
+                          <div className="text-[10px] font-black text-emerald-400 uppercase tracking-widest truncate">
+                            {SKILLS.find(s => s.id === life.activeLearning?.skillId)?.name}
+                          </div>
+                          <div className="text-[9px] text-slate-500 font-bold tabular-nums">
+                            {life.activeLearning.duration - (life.time - life.activeLearning.startTime)}n
+                          </div>
                         </div>
-                        <div>
-                          <div className="text-[10px] text-emerald-400 font-black uppercase mb-1">Đang học kỹ năng</div>
-                          <div className="font-bold text-white text-sm">{SKILLS.find(s => s.id === life.activeLearning?.skillId)?.name}</div>
+                        <div className="bg-white/5 h-1 rounded-full overflow-hidden">
+                          <motion.div 
+                            className="h-full bg-emerald-500"
+                            initial={{ width: 0 }}
+                            animate={{ width: `${((life.time - life.activeLearning.startTime) / life.activeLearning.duration) * 100}%` }}
+                          />
                         </div>
                       </div>
-                    ) : null}
-
-                    {!life.activeEducation && !life.activeLearning && (
-                      <div className="text-slate-500 text-sm italic py-4">Hiện không tham gia học tập.</div>
+                    ) : (
+                      <div className="grid grid-cols-1 gap-2 max-h-[160px] overflow-y-auto pr-2 scrollbar-hide">
+                        {SKILLS.filter(s => s.cost > 0).map(skill => {
+                          const isLearned = life.skills.includes(skill.id);
+                          return (
+                            <button 
+                              key={skill.id}
+                              onClick={() => startLearningSkill(skill)}
+                              disabled={isLearned}
+                              className={`p-3 rounded-xl border text-left transition-all flex items-center justify-between ${
+                                isLearned ? 'bg-emerald-500/10 border-emerald-500/20 opacity-40' : 'bg-white/5 border-white/5 hover:bg-white/10'
+                              }`}
+                            >
+                              <span className="text-[10px] font-bold text-white truncate mr-2">{skill.name}</span>
+                              {!isLearned && <span className="text-[9px] text-emerald-500/70 font-black">{(skill.cost/1000).toLocaleString()}k</span>}
+                            </button>
+                          );
+                        })}
+                      </div>
                     )}
                   </div>
                 </div>
-
-                {/* Consumption Summary & Lifestyle Upgrades */}
-                <div className="bg-zinc-900 border border-white/5 p-8 rounded-3xl col-span-1 md:col-span-2 space-y-8">
-                  <div>
-                    <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-6">Chi phí sinh hoạt & Đời sống</h3>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                      <div className="p-4 rounded-2xl bg-white/5">
-                        <div className="text-[9px] text-slate-500 font-bold uppercase mb-1">Dịch vụ ăn uống</div>
-                        <div className="text-sm font-bold text-white">{FOOD_LEVELS[life.lifestyle.foodLevel].name}</div>
-                        <div className="text-[10px] text-slate-500">{(FOOD_LEVELS[life.lifestyle.foodLevel].cost).toLocaleString()}đ/ngày</div>
-                      </div>
-                      <div className="p-4 rounded-2xl bg-white/5">
-                        <div className="text-[9px] text-slate-500 font-bold uppercase mb-1">Chỗ ở</div>
-                        <div className="text-sm font-bold text-white">
-                          {life.assets.some(a => a.type === 'House') ? 'Sở hữu nhà' : (life.lifestyle.hasBeenKickedOut ? 'Thuê phòng' : 'Ở với bố mẹ')}
-                        </div>
-                        <div className="text-[10px] text-slate-500">
-                          {life.assets.some(a => a.type === 'House') ? 'Miễn phí' : (life.lifestyle.hasBeenKickedOut ? `${DAILY_CONSUMPTION.rent.toLocaleString()}đ/ngày` : 'Miễn phí')}
-                        </div>
-                      </div>
-                      <div className="p-4 rounded-2xl bg-white/5">
-                        <div className="text-[9px] text-slate-500 font-bold uppercase mb-1">Di chuyển</div>
-                        <div className="text-sm font-bold text-white">
-                          {life.assets.some(a => a.type === 'Car') ? 'Xe riêng' : 'Công cộng'}
-                        </div>
-                        <div className="text-[10px] text-slate-500">
-                          {life.assets.some(a => a.type === 'Car') ? 'Phí bảo trì' : `${DAILY_CONSUMPTION.transport.toLocaleString()}đ/ngày`}
-                        </div>
-                      </div>
-                      <div className="p-4 rounded-2xl bg-white/5">
-                        <div className="text-[9px] text-slate-500 font-bold uppercase mb-1">Quần áo</div>
-                        <div className="text-sm font-bold text-white">
-                          {life.assets.some(a => a.type === 'Apparel') ? 'Có đồ đi làm' : 'Đồ mặc nhà'}
-                        </div>
-                        <div className="text-[10px] text-slate-500">Dòng vốn: 0đ</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pt-6 border-t border-white/5">
-                    <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mb-4">Nâng cấp chất lượng bữa ăn</h4>
-                    <div className="flex gap-3 overflow-x-auto pb-4 scrollbar-hide">
-                      {FOOD_LEVELS.map((level, idx) => (
-                        <button
-                          key={level.name}
-                          onClick={() => {
-                            if (level.requiredKickedOut && !life.lifestyle.hasBeenKickedOut) {
-                              showNotification("Bạn đang ở với bố mẹ, không cần nâng cấp bữa ăn!");
-                              return;
-                            }
-                            setLife(prev => ({
-                              ...prev,
-                              lifestyle: { ...prev.lifestyle, foodLevel: idx }
-                            }));
-                          }}
-                          className={`flex-shrink-0 px-4 py-3 rounded-xl border transition-all text-left min-w-[160px] ${
-                            life.lifestyle.foodLevel === idx
-                            ? 'bg-emerald-500/10 border-emerald-500/50 text-emerald-400'
-                            : 'bg-white/5 border-white/5 text-slate-400 hover:bg-white/10'
-                          }`}
-                        >
-                          <div className="text-xs font-bold mb-1">{level.name}</div>
-                          <div className="text-[10px] opacity-70">{(level.cost).toLocaleString()} VND / ngày</div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="pt-4 border-t border-white/5 flex justify-between items-center text-[10px] font-black uppercase text-slate-400 tracking-widest">
-                    <span>Tổng chi phí cứng:</span>
-                    <span className="text-red-400">{dailyStats.consumption.toLocaleString()} VND / ngày</span>
-                  </div>
-                </div>
               </div>
 
-              {/* Skills Overview */}
-              <div className="bg-zinc-900 border border-white/5 p-8 rounded-3xl">
-                <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-6">Kỹ năng hiện có</h3>
-                <div className="flex flex-wrap gap-2">
-                  {life.skills.length > 0 ? life.skills.map(skillId => {
-                    const skill = SKILLS.find(s => s.id === skillId);
-                    return (
-                      <div key={skillId} className="px-4 py-2 rounded-xl bg-white/5 border border-white/5 text-emerald-400 text-xs font-bold">
-                        {skill?.name}
-                      </div>
-                    )
-                  }) : (
-                    <span className="text-slate-600 text-sm italic">Chưa có kỹ năng chuyên môn.</span>
-                  )}
-                </div>
-              </div>
+              {/* Lifestyle Summary */}
+              {/* Removed redundant block */}
             </motion.div>
           )}
 
@@ -652,34 +1054,81 @@ export default function App() {
                 <div className="flex justify-between items-center mb-8">
                   <h2 className="text-xl font-bold text-white tracking-tight">Trung tâm sự nghiệp</h2>
                   <div className="px-4 py-2 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded-xl text-xs font-black uppercase tracking-wider">
-                    {life.education === 'JuniorHigh' ? 'Học sinh THCS' : 
-                     life.education === 'Highschool' ? 'Cấp 3' : 
-                     life.education === 'University' ? 'Đại học' : 'Tiến sĩ'}
+                     THỊ TRƯỜNG LAO ĐỘNG
                   </div>
                 </div>
 
                 {/* Phần việc làm */}
                 <div className="grid gap-6 mb-10">
-                   {/* Công việc chính */}
-                   <div className="space-y-4">
-                      <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] pl-2">Công việc chính thức</h3>
-                      {life.currentJob ? (
-                        <div className="bg-gradient-to-br from-emerald-500/10 to-blue-500/10 border border-white/10 p-8 rounded-3xl flex flex-wrap justify-between items-center shadow-inner">
-                          <div>
-                            <div className="text-[10px] text-emerald-400 font-black uppercase tracking-widest mb-2">Vị trí hiện tại</div>
-                            <div className="text-3xl font-black text-white tracking-tighter">{life.currentJob.name}</div>
+                    {/* Pending Application Status */}
+                    {life.pendingJobApplication && (
+                      <div className={`border p-6 rounded-3xl relative overflow-hidden transition-all ${
+                        life.pendingJobApplication.status === 'rejected' ? 'bg-red-500/10 border-red-500/30' : 'bg-blue-500/10 border-blue-500/30'
+                      }`}>
+                        <div className="relative z-10 flex items-center justify-between">
+                          <div className="flex items-center gap-4">
+                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                              life.pendingJobApplication.status === 'rejected' ? 'bg-red-500/20 text-red-400' : 'bg-blue-500/20 text-blue-400'
+                            }`}>
+                              {life.pendingJobApplication.status === 'rejected' ? <ArrowDownRight className="w-5 h-5" /> : <Clock className="w-5 h-5 animate-spin-slow" />}
+                            </div>
+                            <div>
+                              <div className={`text-[10px] font-black uppercase tracking-widest leading-none mb-1 ${
+                                life.pendingJobApplication.status === 'rejected' ? 'text-red-400' : 'text-blue-400'
+                              }`}>
+                                {life.pendingJobApplication.status === 'rejected' ? 'Đã bị từ chối' : 'Đang chờ xét duyệt'}
+                              </div>
+                              <div className="text-lg font-black text-white tracking-tight">{JOBS.find(j => j.id === life.pendingJobApplication?.jobId)?.name}</div>
+                            </div>
                           </div>
-                          <div className="text-right">
-                            <div className="text-[10px] text-slate-500 uppercase font-black tracking-widest mb-2">Lương ngày</div>
-                            <div className="text-2xl font-mono font-black text-white">{(life.currentJob.salary).toLocaleString()} <span className="text-xs">VND</span></div>
-                          </div>
+                          
+                          {life.pendingJobApplication.status === 'rejected' ? (
+                            <button 
+                              onClick={retakeJobInterview}
+                              className="px-6 py-2 bg-red-500 hover:bg-red-400 text-white text-[10px] font-black uppercase tracking-widest rounded-xl shadow-lg transition-all active:scale-95"
+                            >
+                              Thi lại ({RETAKE_FEE.toLocaleString()}đ)
+                            </button>
+                          ) : (
+                            <div className="text-right">
+                              <div className="text-[10px] text-slate-500 font-bold uppercase mb-1">Dự kiến phản hồi</div>
+                              <div className="text-sm font-bold text-white tabular-nums">
+                                {life.pendingJobApplication.applyTime + life.pendingJobApplication.waitDuration - life.time} ngày nữa
+                              </div>
+                            </div>
+                          )}
                         </div>
-                      ) : (
-                        <div className="bg-white/5 border border-dashed border-white/10 p-8 rounded-3xl text-center">
-                          <p className="text-slate-500 font-medium italic text-sm">Bạn chưa có công việc chính thức.</p>
-                        </div>
-                      )}
-                   </div>
+                      </div>
+                    )}
+
+                    {/* Công việc chính */}
+                    <div className="space-y-4">
+                       <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] pl-2">Vị trí hiện tại</h3>
+                       {life.currentJob ? (
+                         <div className="bg-gradient-to-br from-emerald-500/10 to-blue-500/10 border border-white/10 p-8 rounded-3xl flex flex-wrap justify-between items-center shadow-inner gap-6">
+                           <div>
+                             <div className="text-[10px] text-emerald-400 font-black uppercase tracking-widest mb-2">Đang công tác</div>
+                             <div className="text-3xl font-black text-white tracking-tighter">{life.currentJob.name}</div>
+                           </div>
+                           <div className="flex items-center gap-8">
+                             <div className="text-right">
+                               <div className="text-[10px] text-slate-500 uppercase font-black tracking-widest mb-2">Lương ngày</div>
+                               <div className="text-2xl font-mono font-black text-white">{(life.currentJob.salary).toLocaleString()} <span className="text-xs text-slate-500">VND</span></div>
+                             </div>
+                             <button 
+                               onClick={() => setLife(prev => ({ ...prev, currentJob: null, history: [...prev.history, `[Ngày ${prev.time}] Bạn đã quyết định nghỉ việc tại ${prev.currentJob?.name}.`] }))}
+                               className="px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest bg-red-500/10 text-red-500 border border-red-500/20 hover:bg-red-500 hover:text-white transition-all self-center"
+                             >
+                               Nghỉ việc
+                             </button>
+                           </div>
+                         </div>
+                       ) : (
+                         <div className="bg-white/5 border border-dashed border-white/10 p-8 rounded-3xl text-center">
+                           <p className="text-slate-500 font-medium italic text-sm">Bạn đang thất nghiệp hoặc chỉ làm Freelance.</p>
+                         </div>
+                       )}
+                    </div>
 
                    {/* Công việc Freelancer */}
                    <div className="space-y-4">
@@ -739,14 +1188,26 @@ export default function App() {
                             </div>
                             <button 
                               onClick={() => acceptPartTimeJob(job)}
-                              disabled={life.currentPartTime !== null || (job.requiredSkill ? !life.skills.includes(job.requiredSkill) : false)}
+                              disabled={
+                                life.currentPartTime !== null || 
+                                (job.requiredSkill ? !life.skills.includes(job.requiredSkill) : false) ||
+                                !(life.lifestyle.transportLevel > 0 || life.assets.some(a => a.type === 'Car'))
+                              }
                               className={`px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
-                                (life.currentPartTime || (job.requiredSkill && !life.skills.includes(job.requiredSkill)))
+                                (life.currentPartTime || 
+                                 (job.requiredSkill && !life.skills.includes(job.requiredSkill)) ||
+                                 !(life.lifestyle.transportLevel > 0 || life.assets.some(a => a.type === 'Car')))
                                 ? 'bg-white/5 text-slate-600 cursor-not-allowed' 
                                 : 'bg-white text-black hover:scale-105 active:scale-95'
                               }`}
                             >
-                              {life.currentPartTime ? 'Đang làm việc khác' : (job.requiredSkill && !life.skills.includes(job.requiredSkill)) ? 'Thiếu kỹ năng' : 'Nhận việc'}
+                              {life.currentPartTime 
+                                ? 'Đang làm việc khác' 
+                                : (job.requiredSkill && !life.skills.includes(job.requiredSkill)) 
+                                  ? 'Thiếu kỹ năng' 
+                                  : !(life.lifestyle.transportLevel > 0 || life.assets.some(a => a.type === 'Car'))
+                                    ? 'Thiếu phương tiện'
+                                    : 'Nhận việc'}
                             </button>
                           </div>
                         ))}
@@ -754,235 +1215,297 @@ export default function App() {
                    </div>
                 </div>
 
-                {/* Quản lý kỹ năng */}
-                <div className="mt-12 pt-12 border-t border-white/5 space-y-6">
-                   <div className="flex justify-between items-center mb-6 pl-2">
-                      <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">Kỹ năng chuyên môn</h3>
-                      <div className="text-[10px] text-emerald-400 font-bold uppercase tracking-widest">{life.skills.length} kỹ năng đã học</div>
-                   </div>
-
-                   {/* Đang học kỹ năng */}
-                   {life.activeLearning && (
-                      <div className="bg-emerald-500/5 border border-emerald-500/20 p-8 rounded-3xl mb-6">
-                         <div className="flex justify-between items-center mb-4">
-                            <div>
-                               <div className="text-[10px] text-emerald-400 font-black uppercase tracking-widest mb-1">Đang nghiên cứu</div>
-                               <div className="text-2xl font-black text-white">{SKILLS.find(s => s.id === life.activeLearning?.skillId)?.name}</div>
-                            </div>
-                            <div className="text-right">
-                               <TrendingUp className="w-8 h-8 text-emerald-500 mb-1 ml-auto" />
-                               <div className="text-[10px] text-slate-500 font-bold uppercase">{(life.activeLearning.duration - (life.time - life.activeLearning.startTime))} ngày còn lại</div>
-                            </div>
-                         </div>
-                         <div className="bg-white/5 h-2 rounded-full overflow-hidden">
-                            <motion.div 
-                             className="h-full bg-emerald-500"
-                             initial={{ width: 0 }}
-                             animate={{ width: `${((life.time - life.activeLearning.startTime) / life.activeLearning.duration) * 100}%` }}
-                            />
-                         </div>
-                      </div>
-                   )}
-
-                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                      {SKILLS.map(skill => {
-                        const isLearned = life.skills.includes(skill.id);
-                        const isLearning = life.activeLearning?.skillId === skill.id;
-                        
-                        return (
-                          <button 
-                            key={skill.id}
-                            onClick={() => startLearningSkill(skill)}
-                            disabled={isLearned || life.activeLearning !== null}
-                            className={`p-5 rounded-2xl border text-left transition-all ${
-                              isLearned ? 'bg-emerald-500/10 border-emerald-500/20' : 
-                              isLearning ? 'bg-white/5 border-emerald-500/40' :
-                              'bg-white/5 border-white/5 hover:bg-white/10'
-                            }`}
-                          >
-                             <div className="font-bold text-white text-sm mb-1 flex items-center justify-between">
-                                {skill.name}
-                                {isLearned && <div className="w-2 h-2 rounded-full bg-emerald-500" />}
-                             </div>
-                             <div className="text-[10px] text-slate-500 uppercase font-black tracking-widest">
-                                {isLearned ? 'Đã thành thạo' : `${skill.cost.toLocaleString()} VND • ${skill.duration} ngày`}
-                             </div>
-                          </button>
-                        );
-                      })}
-                   </div>
                 </div>
 
-                {/* Quản lý giáo dục */}
-                <div className="mt-12 pt-12 border-t border-white/5 space-y-6">
-                   <div className="flex justify-between items-center mb-6 pl-2">
-                      <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">Giáo dục & Đào tạo</h3>
-                      <div className="text-[10px] text-blue-400 font-bold uppercase tracking-widest">
-                        {life.education === 'JuniorHigh' ? 'TRUNG HỌC CƠ SỞ' : 
-                         life.education === 'Highschool' ? 'CẤP 3 (THPT)' : 
-                         life.education === 'University' ? 'ĐẠI HỌC' : 'TIẾN SĨ'}
-                      </div>
-                   </div>
-                   
-                   {life.activeEducation ? (
-                     <div className="bg-blue-500/5 border border-blue-500/20 p-8 rounded-3xl">
-                        <div className="flex justify-between items-center mb-4">
-                           <div>
-                              <div className="text-[10px] text-blue-400 font-black uppercase tracking-widest mb-1">Đang theo học</div>
-                              <div className="text-2xl font-black text-white">{life.activeEducation.level} ({life.activeEducation.type === 'Public' ? 'Công lập' : 'Tư thục'})</div>
-                           </div>
-                           <div className="text-right">
-                              <GraduationCap className="w-8 h-8 text-blue-500 mb-1 ml-auto" />
-                              <div className="text-[10px] text-slate-500 font-bold uppercase">{(life.activeEducation.duration - (life.time - life.activeEducation.startTime))} ngày còn lại</div>
-                           </div>
-                        </div>
-                        <div className="bg-white/5 h-2 rounded-full overflow-hidden">
-                           <motion.div 
-                            className="h-full bg-blue-500"
-                            initial={{ width: 0 }}
-                            animate={{ width: `${((life.time - life.activeEducation.startTime) / life.activeEducation.duration) * 100}%` }}
-                           />
-                        </div>
-                     </div>
-                   ) : life.education !== 'PHD' ? (
-                     <div className="grid md:grid-cols-2 gap-4">
-                        <button 
-                          onClick={() => startEducation('Public')}
-                          className="group relative p-6 bg-white/5 border border-white/5 hover:bg-white/10 hover:border-white/10 rounded-3xl text-left transition-all"
-                        >
-                          <div className="flex items-center gap-3 mb-4">
-                            <div className="w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center">
-                              <GraduationCap className="w-6 h-6 text-blue-400" />
-                            </div>
-                            <span className="text-white font-black text-lg">Trường Công</span>
-                          </div>
-                          <div className="text-[10px] text-slate-500 uppercase font-black tracking-widest mb-3">Phí nhập học: {EDUCATION_TYPES[
-                            life.education === 'JuniorHigh' ? 'Highschool' : life.education === 'Highschool' ? 'University' : 'PHD'
-                          ].Public.cost.toLocaleString()} VND</div>
-                          <div className="text-xs text-slate-400 italic">"Học phí thấp, thời gian đào tạo tiêu chuẩn."</div>
-                        </button>
+                <div className="mt-12 pt-12 border-t border-white/5 space-y-8">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 px-2">
+                    <div>
+                      <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-1">Thị trường lao động chính thức</h3>
+                      <p className="text-[10px] text-slate-600 font-bold uppercase tracking-tight">Vươn mình ra biển lớn với các vị trí cao cấp</p>
+                    </div>
+                    
+                    <div className="flex flex-wrap gap-2">
+                      <select 
+                        value={jobEduFilter}
+                        onChange={(e) => setJobEduFilter(e.target.value as any)}
+                        className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-[10px] font-black text-white focus:outline-none focus:border-blue-500 transition-all uppercase tracking-widest cursor-pointer hover:bg-white/10"
+                      >
+                        <option value="All" className="bg-zinc-900">Mọi trình độ</option>
+                        <option value="JuniorHigh" className="bg-zinc-900">Bậc THCS</option>
+                        <option value="Highschool" className="bg-zinc-900">Bậc THPT</option>
+                        <option value="Vocational" className="bg-zinc-900">Trung cấp / Nghề</option>
+                        <option value="University" className="bg-zinc-900">Đại học</option>
+                        <option value="PHD" className="bg-zinc-900">Tiến sĩ / PHD</option>
+                      </select>
 
-                        <button 
-                          onClick={() => startEducation('Private')}
-                          className="group relative p-6 bg-gradient-to-br from-blue-600/20 to-indigo-600/20 border border-blue-500/30 hover:border-blue-500/50 rounded-3xl text-left transition-all"
-                        >
-                          <div className="flex items-center gap-3 mb-4">
-                            <div className="w-10 h-10 rounded-xl bg-blue-500 flex items-center justify-center">
-                              <Sparkles className="w-6 h-6 text-white" />
-                            </div>
-                            <span className="text-white font-black text-lg">Trường Tư</span>
-                          </div>
-                          <div className="text-[10px] text-blue-400 uppercase font-black tracking-widest mb-3">Phí nhập học: {EDUCATION_TYPES[
-                            life.education === 'JuniorHigh' ? 'Highschool' : life.education === 'Highschool' ? 'University' : 'PHD'
-                          ].Private.cost.toLocaleString()} VND</div>
-                          <div className="text-xs text-slate-400 italic">"Môi trường tốt hơn, nhiều đặc quyền."</div>
-                        </button>
-                     </div>
-                   ) : (
-                     <div className="p-8 bg-zinc-800/30 rounded-3xl text-center italic text-slate-500">
-                        Bạn đã đạt trình độ học thuật cao nhất.
-                     </div>
-                   )}
-                </div>
+                      <select 
+                        value={jobSort}
+                        onChange={(e) => setJobSort(e.target.value as any)}
+                        className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-[10px] font-black text-white focus:outline-none focus:border-blue-500 transition-all uppercase tracking-widest cursor-pointer hover:bg-white/10"
+                      >
+                        <option value="salary" className="bg-zinc-900">Lương cao nhất</option>
+                        <option value="fee" className="bg-zinc-900">Lệ phí thấp nhất</option>
+                        <option value="education" className="bg-zinc-900">Yêu cầu cao nhất</option>
+                      </select>
+                    </div>
+                  </div>
 
-                <div className="mt-12 pt-12 border-t border-white/5">
-                  <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-6 pl-2">Thị trường lao động chính thức</h3>
                   <div className="grid gap-4">
-                  {JOBS.map(job => {
-                    const eduRanks: Record<EducationLevel, number> = { 'JuniorHigh': 0, 'Highschool': 1, 'University': 2, 'PHD': 3 };
+                  {sortedJobs.map(job => {
+                    const eduRanks: Record<EducationLevel, number> = { 'JuniorHigh': 0, 'Highschool': 1, 'Vocational': 2, 'University': 3, 'PHD': 4 };
                     const isQualified = eduRanks[life.education] >= eduRanks[job.requiredEducation];
+                    const hasSkill = !job.requiredSkill || life.skills.includes(job.requiredSkill);
+                    const hasAssets = !job.requiredAssetTypes || job.requiredAssetTypes.every(type => life.assets.some(a => a.type === type));
+                    const isFullyQualified = isQualified && hasSkill && hasAssets;
                     const isCurrent = life.currentJob?.id === job.id;
+                    const isPending = life.pendingJobApplication?.jobId === job.id;
 
                     return (
-                      <div key={job.id} className={`group p-6 rounded-3xl border transition-all flex flex-wrap items-center justify-between gap-6 ${
-                        isCurrent ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-white/5 border-white/5 hover:bg-white/10'
+                      <div key={job.id} id={job.id} className={`group p-6 rounded-3xl border transition-all flex flex-wrap items-center justify-between gap-6 ${
+                        isCurrent ? 'bg-emerald-500/10 border-emerald-500/30' : 
+                        isPending ? 'bg-blue-500/5 border-blue-500/20' :
+                        isFullyQualified ? 'bg-white/5 border-white/5 hover:bg-white/10' :
+                        'bg-zinc-900/40 border-white/5 opacity-60 grayscale-[0.5]'
                       }`}>
-                        <div>
-                          <div className={`font-bold text-lg ${isCurrent ? 'text-emerald-400' : 'text-white'}`}>{job.name}</div>
-                          <div className="flex items-center gap-3 mt-1">
-                            <span className={`text-[10px] uppercase font-bold ${isQualified ? 'text-slate-500' : 'text-red-400'}`}>
-                               Yêu cầu: {job.requiredEducation} {job.requiredSkill && ` + ${SKILLS.find(s => s.id === job.requiredSkill)?.name}`}
+                        <div className="flex-1 min-w-[200px]">
+                          <div className="flex items-center gap-2">
+                             <div className={`font-bold text-lg ${isCurrent ? 'text-emerald-400' : isPending ? 'text-blue-400' : isFullyQualified ? 'text-white' : 'text-slate-400'}`}>{job.name}</div>
+                             {isCurrent && <span className="bg-emerald-500 text-white text-[8px] font-black px-2 py-0.5 rounded-full uppercase tracking-widest">Đang làm</span>}
+                             {isPending && <span className="bg-blue-500 text-white text-[8px] font-black px-2 py-0.5 rounded-full uppercase tracking-widest">Đang chờ</span>}
+                             {!isFullyQualified && !isCurrent && !isPending && <div className="p-1 rounded bg-white/5"><Clock className="w-3 h-3 text-slate-500" /></div>}
+                          </div>
+                          
+                          <div className="flex flex-wrap items-center gap-3 mt-1">
+                            <span className={`text-[10px] uppercase font-bold ${isQualified ? 'text-blue-400/60' : 'text-red-400'}`}>
+                               Bậc: {job.requiredEducation}
                             </span>
+                            {job.requiredSkill && (
+                              <span className={`text-[10px] uppercase font-bold ${hasSkill ? 'text-emerald-500/60' : 'text-red-400'}`}>
+                                 + {SKILLS.find(s => s.id === job.requiredSkill)?.name}
+                              </span>
+                            )}
                             {job.requiredAssetTypes?.map(type => (
-                              <span key={type} className={`text-[10px] uppercase font-bold ${life.assets.some(a => a.type === type) ? 'text-slate-500' : 'text-orange-400'}`}>
-                                + {type === 'Apparel' ? 'Trang phục' : type === 'Car' ? 'Xe' : 'Nhà'}
+                              <span key={type} className={`text-[10px] uppercase font-bold ${life.assets.some(a => a.type === type) ? 'text-emerald-500/60' : 'text-orange-400'}`}>
+                                 + {type === 'Apparel' ? 'Trang phục' : type === 'Car' ? 'Xe' : 'BĐS'}
                               </span>
                             ))}
                             <span className="w-1 h-1 rounded-full bg-slate-700" />
-                            <span className="text-[10px] text-emerald-500/70 font-bold">{(job.salary).toLocaleString()} VND / ngày</span>
+                            <span className="text-[10px] text-emerald-500 font-bold">{(job.salary).toLocaleString()} đ/ngày</span>
+                            <span className="text-[10px] text-slate-500 font-medium">Chi phí hồ sơ & di chuyển: {(job.applicationFee || 0).toLocaleString()}đ</span>
                           </div>
                         </div>
                         <button 
                           onClick={() => applyJob(job)}
-                          disabled={isCurrent || !isQualified || (job.requiredSkill ? !life.skills.includes(job.requiredSkill) : false)}
-                          className={`px-8 py-3 rounded-2xl text-xs font-black uppercase tracking-widest transition-all ${
-                            isCurrent ? 'bg-emerald-500 text-black' :
-                            (isQualified && (!job.requiredSkill || life.skills.includes(job.requiredSkill))) ? 'bg-white text-black hover:scale-105 active:scale-95' : 'bg-white/5 text-slate-600 cursor-not-allowed'
+                          disabled={isCurrent || isPending || life.pendingJobApplication !== null || !isFullyQualified}
+                          className={`px-8 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all ${
+                            isCurrent ? 'bg-emerald-500 text-black cursor-default' : 
+                            isPending ? 'bg-blue-500 text-white animate-pulse' :
+                            (isFullyQualified && life.pendingJobApplication === null) 
+                              ? 'bg-white text-black hover:scale-105 active:scale-95 shadow-lg' 
+                              : 'bg-white/5 text-slate-700 cursor-not-allowed'
                           }`}
                         >
-                          {isCurrent ? 'Đang làm' : (isQualified && (!job.requiredSkill || life.skills.includes(job.requiredSkill))) ? 'Ứng tuyển' : !isQualified ? 'Cần bằng' : 'Cần kỹ năng'}
+                          {isCurrent ? 'Đang làm' : isPending ? 'Đang xét' : isFullyQualified ? 'Ứng tuyển' : 'Yếu bằng'}
                         </button>
                       </div>
                     );
                   })}
+                  {sortedJobs.length === 0 && (
+                    <div className="p-12 text-center bg-white/5 rounded-3xl border border-dashed border-white/10">
+                      <p className="text-slate-500 font-medium italic text-sm">Không tìm thấy công việc phù hợp với bộ lọc hiện tại.</p>
+                    </div>
+                  )}
                   </div>
                 </div>
-              </div>
             </motion.div>
           )}
 
-          {activeTab === 'assets' && (
+          {(activeTab === 'assets' || activeTab === 'realestate') && (
             <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98 }} className="space-y-6">
-              <div className="bg-zinc-900 border border-white/5 rounded-3xl p-8">
-                <h2 className="text-xl font-bold text-white mb-8">Danh mục tài sản</h2>
+              {/* Asset Stats Dashboard */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="bg-zinc-900 border border-white/5 p-6 rounded-3xl relative overflow-hidden">
+                  <div className="absolute top-0 right-0 p-4 opacity-5">
+                    <TrendingUp className="w-16 h-16 text-emerald-400" />
+                  </div>
+                  <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-4">Tổng tài sản</h3>
+                  <div className="text-2xl font-black text-white font-mono tracking-tighter truncate">
+                    {netWorth.toLocaleString()} <span className="text-[10px] text-slate-500">VND</span>
+                  </div>
+                  <div className="text-[9px] text-emerald-400 font-bold uppercase mt-1 tracking-widest">
+                    Net Worth
+                  </div>
+                </div>
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {ASSETS_MARKET.map(asset => (
-                    <div key={asset.id} className="bg-white/5 border border-white/5 p-6 rounded-3xl hover:bg-white/10 transition-all border-b-4 border-b-transparent hover:border-b-emerald-500">
-                      <div className="flex justify-between items-start mb-6">
-                        <div>
-                          <div className="font-black text-xl text-white tracking-tighter">{asset.name}</div>
-                          <div className="text-[10px] text-slate-500 uppercase font-black tracking-widest mt-1">{asset.type === 'House' ? 'Bất động sản' : 'Phương tiện'}</div>
+                <div className="bg-zinc-900 border border-white/5 p-6 rounded-3xl relative overflow-hidden">
+                  <div className="absolute top-0 right-0 p-4 opacity-5">
+                    <Package className="w-16 h-16 text-blue-400" />
+                  </div>
+                  <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-4">Vật dụng sở hữu</h3>
+                  <div className="text-2xl font-black text-white font-mono tracking-tighter truncate">
+                    {life.assets.length}
+                  </div>
+                  <div className="text-[9px] text-blue-400 font-bold uppercase mt-1 tracking-widest">
+                    Items
+                  </div>
+                </div>
+
+                <div className="bg-zinc-900 border border-white/5 p-6 rounded-3xl relative overflow-hidden">
+                  <div className="absolute top-0 right-0 p-4 opacity-5">
+                    <Coins className="w-16 h-16 text-orange-400" />
+                  </div>
+                  <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-4">Giá trị ước tính</h3>
+                  <div className="text-2xl font-black text-white font-mono tracking-tighter truncate">
+                    {life.assets.reduce((acc, a) => acc + a.price, 0).toLocaleString()}
+                  </div>
+                  <div className="text-[9px] text-orange-400 font-bold uppercase mt-1 tracking-widest">
+                    Estimated Value
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-zinc-900 border border-white/5 rounded-3xl p-8">
+                <div className="flex items-center gap-3 mb-8">
+                   <div className="w-10 h-10 bg-indigo-500/10 rounded-2xl flex items-center justify-center">
+                      <ShoppingBag className="w-5 h-5 text-indigo-400" />
+                   </div>
+                   <div>
+                      <h2 className="text-xl font-bold text-white tracking-tight">
+                        Thị trường {activeTab === 'assets' ? 'Tài sản & Phương tiện' : 'Bất động sản'}
+                      </h2>
+                      <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-0.5">Sở hữu tài sản để nâng cấp cuộc sống & công việc</p>
+                   </div>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Grouped Asset Market */}
+                  {['Apparel', 'Car', 'House'].map(type => {
+                    const items = filteredMarket.filter(a => a.type === type);
+                    if (items.length === 0) return null;
+
+                    return (
+                      <React.Fragment key={type}>
+                        <div className="col-span-full mt-4 flex items-center gap-2">
+                           <div className="h-px bg-white/5 flex-1" />
+                           <span className="text-[10px] font-black text-slate-600 uppercase tracking-[0.3em]">
+                              {type === 'Apparel' ? 'Thời trang & Trang phục' : type === 'Car' ? 'Phương tiện & Xe cộ' : 'Bất động sản'}
+                           </span>
+                           <div className="h-px bg-white/5 flex-1" />
                         </div>
-                        <div className="text-emerald-400 font-mono font-black text-lg">{asset.price.toLocaleString()}</div>
-                      </div>
-                      <div className="flex items-center justify-between mb-6 text-[10px] font-black uppercase text-slate-500 tracking-wider">
-                        <span>Phí duy trì ngày</span>
-                        <span className="text-red-400">{asset.monthlyCost.toLocaleString()} VND</span>
-                      </div>
-                      <button 
-                        onClick={() => buyAsset(asset)}
-                        disabled={life.money < asset.price}
-                        className={`w-full py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] transition-all ${
-                          life.money >= asset.price 
-                          ? 'bg-emerald-600 text-white hover:bg-emerald-500 shadow-lg shadow-emerald-500/20' 
-                          : 'bg-white/5 text-slate-600 cursor-not-allowed'
-                        }`}
-                      >
-                        Mua sắm
-                      </button>
-                    </div>
-                  ))}
+                        {items.map(asset => {
+                          const isOwned = life.assets.some(a => a.id === asset.id);
+                          const canAfford = life.money >= asset.price;
+                          
+                          return (
+                            <div 
+                              key={asset.id} 
+                              className={`group bg-white/5 border border-white/5 p-6 rounded-3xl transition-all relative overflow-hidden ${
+                                isOwned ? 'opacity-60 border-emerald-500/20' : 'hover:bg-white/10 hover:border-white/10'
+                              }`}
+                            >
+                              <div className="flex justify-between items-start mb-6">
+                                <div className="flex gap-4">
+                                  <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${
+                                    asset.type === 'House' ? 'bg-blue-500/10 text-blue-400' : 
+                                    asset.type === 'Car' ? 'bg-emerald-500/10 text-emerald-400' : 
+                                    'bg-purple-500/10 text-purple-400'
+                                  }`}>
+                                    {asset.type === 'House' ? <Building2 className="w-6 h-6" /> : 
+                                     asset.type === 'Car' ? <CarIcon className="w-6 h-6" /> : 
+                                     <Shirt className="w-6 h-6" />}
+                                  </div>
+                                  <div>
+                                    <div className="font-black text-lg text-white tracking-tighter leading-none">{asset.name}</div>
+                                    <div className="text-[10px] text-slate-500 uppercase font-black tracking-[0.2em] mt-2">
+                                      {asset.type === 'House' ? 'Real Estate' : asset.type === 'Car' ? 'Transport' : 'Luxury'}
+                                    </div>
+                                  </div>
+                                </div>
+                                <div className="text-right">
+                                   <div className="text-emerald-400 font-mono font-black text-lg">{(asset.price / 1000000).toLocaleString()}M</div>
+                                   <div className="text-[9px] text-slate-600 font-bold uppercase">{(asset.price).toLocaleString()}đ</div>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center justify-between mb-6 pt-4 border-t border-white/5">
+                                <div className="flex flex-col">
+                                  <span className="text-[9px] font-black uppercase text-slate-600">Duy trì / ngày</span>
+                                  <span className="text-xs font-bold text-red-400/80">{asset.monthlyCost.toLocaleString()} VND</span>
+                                </div>
+                                {asset.type === 'House' && (
+                                  <div className="flex flex-col text-right">
+                                     <span className="text-[9px] font-black uppercase text-slate-600">Lợi ích</span>
+                                     <span className="text-xs font-bold text-blue-400/80">0đ Thuê</span>
+                                  </div>
+                                )}
+                              </div>
+
+                              <button 
+                                onClick={() => buyAsset(asset)}
+                                disabled={isOwned || !canAfford}
+                                className={`w-full py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.3em] transition-all ${
+                                  isOwned 
+                                  ? 'bg-emerald-500/10 text-emerald-500 cursor-default' 
+                                  : canAfford
+                                    ? 'bg-white text-black hover:scale-[1.02] shadow-lg active:scale-95' 
+                                    : 'bg-white/5 text-slate-700 cursor-not-allowed'
+                                }`}
+                              >
+                                {isOwned ? 'Đã sở hữu' : canAfford ? 'Mua ngay' : `Thiếu ${(asset.price - life.money).toLocaleString()}đ`}
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </React.Fragment>
+                    );
+                  })}
                 </div>
 
                 <div className="mt-12 pt-12 border-t border-white/5">
-                  <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-6 pl-2">Sở hữu cá nhân ({life.assets.length})</h3>
+                  <div className="flex items-center justify-between mb-8 px-2">
+                    <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">Kho lưu trữ cá nhân ({life.assets.length})</h3>
+                    <div className="text-[9px] font-black text-slate-600 uppercase tracking-widest">Hiển thị tất cả tài sản đang có</div>
+                  </div>
+                  
                   {life.assets.length === 0 ? (
-                    <div className="p-10 border border-dashed border-white/5 rounded-3xl text-center text-slate-600 italic text-sm">
-                      Bạn chưa sở hữu tài sản giá trị nào.
+                    <div className="p-16 border border-dashed border-white/5 rounded-4xl text-center">
+                      <div className="w-16 h-16 rounded-3xl bg-white/5 flex items-center justify-center mx-auto mb-6">
+                        <ShoppingBag className="w-8 h-8 text-slate-700" />
+                      </div>
+                      <p className="text-slate-600 font-bold italic text-sm">Chưa có tài sản nào trong bộ sưu tập.</p>
+                      <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="text-[10px] text-blue-500/50 uppercase font-black mt-4 hover:text-blue-500">Bắt đầu mua sắm &rarr;</button>
                     </div>
                   ) : (
-                    <div className="grid gap-3">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {life.assets.map((asset, i) => (
-                      <div key={i} className="flex items-center justify-between p-5 bg-white/5 border border-white/5 rounded-2xl group hover:border-white/20 transition-all">
+                      <motion.div 
+                        key={i} 
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="flex items-center justify-between p-4 bg-white/[0.03] border border-white/5 rounded-2xl group hover:border-white/10 transition-all"
+                      >
                         <div className="flex items-center gap-4">
-                          <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center">
-                            {asset.type === 'House' ? <Home className="w-5 h-5 text-blue-400" /> : <TrendingUp className="w-5 h-5 text-emerald-400" />}
+                          <div className={`w-12 h-12 rounded-xl flex items-center justify-center shadow-inner ${
+                            asset.type === 'House' ? 'bg-blue-500/5 text-blue-400' : 
+                            asset.type === 'Car' ? 'bg-emerald-500/5 text-emerald-400' : 
+                            'bg-purple-500/5 text-purple-400'
+                          }`}>
+                            {asset.type === 'House' ? <Home className="w-6 h-6" /> : 
+                             asset.type === 'Car' ? <CarIcon className="w-6 h-6" /> : 
+                             <Shirt className="w-6 h-6" />}
                           </div>
-                          <span className="text-white font-bold">{asset.name}</span>
+                          <div>
+                            <span className="text-white font-black text-sm tracking-tight block">{asset.name}</span>
+                            <span className="text-[9px] text-slate-600 font-bold uppercase tracking-widest">{asset.type}</span>
+                          </div>
                         </div>
-                        <span className="text-[10px] text-red-400/70 font-black uppercase bg-red-400/5 px-3 py-1.5 rounded-lg">-{asset.monthlyCost.toLocaleString()} VND / ngày</span>
-                      </div>
+                        <div className="text-right">
+                          <div className="text-[10px] text-red-500/60 font-black tabular-nums">
+                            -{asset.monthlyCost.toLocaleString()}đ / ngày
+                          </div>
+                          <div className="text-[9px] text-slate-700 font-bold">Bảo trì</div>
+                        </div>
+                      </motion.div>
                     ))}
                     </div>
                   )}
@@ -991,18 +1514,251 @@ export default function App() {
             </motion.div>
           )}
 
+
           {activeTab === 'activities' && (
             <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98 }} className="space-y-6">
-              <div className="bg-zinc-900 border border-white/5 rounded-3xl p-8 text-center py-20">
-                <Sparkles className="w-16 h-16 text-slate-700 mx-auto mb-6" />
-                <h2 className="text-2xl font-black text-white tracking-tighter mb-2">Nghỉ ngơi & Thư giãn</h2>
-                <p className="text-slate-500 max-w-sm mx-auto text-sm leading-relaxed mb-10">
-                  Phần này đang được thiết kế lại để phù hợp với chế độ thời gian thực. Hãy tập trung xây dựng sự nghiệp và tài sản của bạn!
-                </p>
-                <div className="flex justify-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-white/5 animate-pulse" />
-                  <div className="w-12 h-12 rounded-2xl bg-white/5 animate-pulse delay-75" />
-                  <div className="w-12 h-12 rounded-2xl bg-white/5 animate-pulse delay-150" />
+              {/* Learning Progress (if any) */}
+              {(life.activeEducation || life.activeLearning) && (
+                <div className="bg-zinc-900 border border-white/5 rounded-3xl p-8 mb-6">
+                  <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-6">Tiến độ hiện tại</h3>
+                  <div className="space-y-6">
+                    {life.activeEducation && (
+                      <div className="space-y-3">
+                        <div className="flex justify-between items-center">
+                          <div className="flex items-center gap-3">
+                            <div className="w-8 h-8 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400">
+                              <GraduationCap className="w-4 h-4" />
+                            </div>
+                            <span className="text-sm font-bold text-white">{life.activeEducation.level}</span>
+                          </div>
+                          <span className="text-[10px] font-black text-blue-400">{Math.round(((life.time - life.activeEducation.startTime) / life.activeEducation.duration) * 100)}%</span>
+                        </div>
+                        <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
+                          <motion.div 
+                            className="h-full bg-blue-500"
+                            initial={{ width: 0 }}
+                            animate={{ width: `${Math.min(100, ((life.time - life.activeEducation.startTime) / life.activeEducation.duration) * 100)}%` }}
+                          />
+                        </div>
+                        
+                        {life.activeEducation.status === 'ready_for_exam' && (
+                          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex gap-4 items-center bg-blue-500/10 p-4 rounded-2xl border border-blue-500/20 mt-4">
+                            <div className="text-[10px] text-blue-400 font-black uppercase tracking-wide flex-1">Kết thúc khóa học. Đã sẵn sàng cho kỳ thi tốt nghiệp!</div>
+                            <button 
+                              onClick={takeEducationExam}
+                              className="px-6 py-2 bg-blue-500 hover:bg-blue-400 text-white text-[10px] font-black uppercase tracking-widest rounded-xl shadow-lg transition-all active:scale-95"
+                            >
+                              Dự thi
+                            </button>
+                          </motion.div>
+                        )}
+                        {life.activeEducation.status === 'failed_exam' && (
+                          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex gap-4 items-center bg-red-500/10 p-4 rounded-2xl border border-red-500/20 mt-4">
+                            <div className="text-[10px] text-red-500 font-black uppercase tracking-wide flex-1">Rất tiếc, bạn đã thi trượt kỳ thi tốt nghiệp.</div>
+                            <button 
+                              onClick={retakeEducationExam}
+                              className="px-6 py-2 bg-red-500 hover:bg-red-400 text-white text-[10px] font-black uppercase tracking-widest rounded-xl shadow-lg transition-all active:scale-95"
+                            >
+                              Thi lại ({RETAKE_FEE.toLocaleString()}đ)
+                            </button>
+                          </motion.div>
+                        )}
+                      </div>
+                    )}
+                    {life.activeLearning && (
+                      <div className="space-y-3">
+                        <div className="flex justify-between items-center">
+                          <div className="flex items-center gap-3">
+                            <div className="w-8 h-8 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+                              <Zap className="w-4 h-4" />
+                            </div>
+                            <span className="text-sm font-bold text-white">{SKILLS.find(s => s.id === life.activeLearning?.skillId)?.name}</span>
+                          </div>
+                          <span className="text-[10px] font-black text-emerald-400">{Math.round(((life.time - life.activeLearning.startTime) / life.activeLearning.duration) * 100)}%</span>
+                        </div>
+                        <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
+                          <motion.div 
+                            className="h-full bg-emerald-500"
+                            initial={{ width: 0 }}
+                            animate={{ width: `${Math.min(100, ((life.time - life.activeLearning.startTime) / life.activeLearning.duration) * 100)}%` }}
+                          />
+                        </div>
+
+                        {life.activeLearning.status === 'ready_for_exam' && (
+                          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex gap-4 items-center bg-emerald-500/10 p-4 rounded-2xl border border-emerald-500/20 mt-4">
+                            <div className="text-[10px] text-emerald-400 font-black uppercase tracking-wide flex-1">Khóa học kết thúc. Hãy làm bài kiểm tra sát hạch!</div>
+                            <button 
+                              onClick={takeSkillExam}
+                              className="px-6 py-2 bg-emerald-500 hover:bg-emerald-400 text-white text-[10px] font-black uppercase tracking-widest rounded-xl shadow-lg transition-all active:scale-95"
+                            >
+                              Dự thi
+                            </button>
+                          </motion.div>
+                        )}
+                        {life.activeLearning.status === 'failed_exam' && (
+                          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex gap-4 items-center bg-red-500/10 p-4 rounded-2xl border border-red-500/20 mt-4">
+                            <div className="text-[10px] text-red-500 font-black uppercase tracking-wide flex-1">Bài kiểm tra kỹ năng không đạt yêu cầu.</div>
+                            <button 
+                              onClick={retakeSkillExam}
+                              className="px-6 py-2 bg-red-500 hover:bg-red-400 text-white text-[10px] font-black uppercase tracking-widest rounded-xl shadow-lg transition-all active:scale-95"
+                            >
+                              Thi lại ({RETAKE_FEE.toLocaleString()}đ)
+                            </button>
+                          </motion.div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Education Enrollment */}
+              <div className="bg-zinc-900 border border-white/5 rounded-3xl p-8">
+                <div className="flex items-center gap-3 mb-8">
+                  <div className="w-10 h-10 bg-blue-500/10 rounded-2xl flex items-center justify-center text-blue-400">
+                    <GraduationCap className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-white tracking-tight">Hệ thống Giáo dục</h2>
+                    <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-0.5">Nâng cao bằng cấp để mở khóa công việc tốt hơn</p>
+                  </div>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {Object.entries(EDUCATION_TYPES).map(([level, types]) => {
+                    const currentEduRank = { 'JuniorHigh': 0, 'Highschool': 1, 'Vocational': 2, 'University': 3, 'PHD': 4 }[life.education];
+                    const targetEduRank = { 'JuniorHigh': 0, 'Highschool': 1, 'Vocational': 2, 'University': 3, 'PHD': 4 }[level as EducationLevel];
+                    
+                    // Show only next education levels
+                    if (targetEduRank <= currentEduRank || targetEduRank > currentEduRank + 1) return null;
+
+                    return Object.entries(types).map(([type, info]) => (
+                      <div key={`${level}-${type}`} className="bg-white/5 border border-white/5 p-6 rounded-3xl hover:bg-white/10 transition-all border-b-4 border-b-transparent hover:border-b-blue-500">
+                        <div className="flex justify-between items-start mb-4">
+                          <div>
+                            <div className="font-black text-lg text-white tracking-tighter">{level}</div>
+                            <div className="text-[10px] text-blue-400 uppercase font-black tracking-widest mt-1">{type === 'Public' ? 'Công lập' : 'Dân lập'}</div>
+                          </div>
+                          <div className="text-emerald-400 font-mono font-black text-lg">{(info.cost / 1000000).toLocaleString()}M</div>
+                        </div>
+                        <div className="flex items-center justify-between mb-6 text-[10px] font-black uppercase text-slate-500 tracking-wider">
+                          <span>Thời gian học</span>
+                          <span className="text-white">{info.duration} ngày</span>
+                        </div>
+                        
+                        {(level === 'University' || level === 'Vocational') ? (
+                          <div className="space-y-2">
+                             <div className="text-[9px] font-black text-slate-500 uppercase mb-2">Chọn chuyên ngành:</div>
+                             {(level === 'Vocational' ? MAJORS.Vocational : MAJORS.University).map(major => (
+                                <button 
+                                  key={major.id}
+                                  onClick={() => startEducation(level as EducationLevel, type as any, major.id)}
+                                  disabled={!!life.activeEducation || life.money < info.cost}
+                                  className={`w-full py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all mb-1 border border-white/5 hover:border-blue-500/30 ${
+                                    life.money >= info.cost && !life.activeEducation ? 'bg-white/5 text-white hover:bg-white/10' : 'bg-transparent text-slate-700 cursor-not-allowed'
+                                  }`}
+                                >
+                                  {major.name}
+                                </button>
+                             ))}
+                          </div>
+                        ) : (
+                          <button 
+                            onClick={() => startEducation(level as EducationLevel, type as any)}
+                            disabled={!!life.activeEducation || life.money < info.cost}
+                            className={`w-full py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] transition-all ${
+                              life.money >= info.cost && !life.activeEducation 
+                              ? 'bg-blue-600 text-white hover:bg-blue-500' 
+                              : 'bg-white/5 text-slate-700 cursor-not-allowed'
+                            }`}
+                          >
+                            Nhập học ngay
+                          </button>
+                        )}
+                      </div>
+                    ));
+                  })}
+                </div>
+              </div>
+
+              {/* Skills Marketplace */}
+              <div className="bg-zinc-900 border border-white/5 rounded-3xl p-8">
+                <div className="flex items-center gap-3 mb-8">
+                  <div className="w-10 h-10 bg-emerald-500/10 rounded-2xl flex items-center justify-center text-emerald-400">
+                    <Zap className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-white tracking-tight">Kỹ năng bổ trợ</h2>
+                    <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-0.5">Học kỹ năng ngắn hạn để tăng thu nhập</p>
+                  </div>
+                </div>
+
+                <div className="space-y-12">
+                  {[
+                    { title: 'Ngoại ngữ & Hội nhập', icon: <Globe className="w-4 h-4" />, baseIds: ['english_basic', 'english_comm', 'english_ielts'] },
+                    { id: 'office', title: 'Văn phòng & Quản trị', icon: <Briefcase className="w-4 h-4" />, baseIds: ['office_basic', 'office_pro', 'management_mba'] },
+                    { id: 'it', title: 'Công nghệ & Lập trình', icon: <Code className="w-4 h-4" />, baseIds: ['coding_logic', 'coding_basic', 'coding_fullstack'] },
+                    { id: 'creative', title: 'Sáng tạo & Marketing', icon: <Palette className="w-4 h-4" />, baseIds: ['design_basic', 'design_graphic', 'marketing_digital'] },
+                    { id: 'general', title: 'Kỹ năng Tổng hợp', icon: <Zap className="w-4 h-4" />, baseIds: ['reading_books', 'singing_skill', 'driving_b2'] },
+                  ].map(group => (
+                    <div key={group.title} className="space-y-6">
+                      <div className="flex items-center gap-3 px-2">
+                        <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-slate-400 shadow-inner group-hover:text-primary-400 transition-colors">
+                          {group.icon}
+                        </div>
+                        <h3 className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em] font-display">{group.title}</h3>
+                      </div>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {group.baseIds.map(skillId => {
+                          const skill = SKILLS.find(s => s.id === skillId);
+                          if (!skill) return null;
+                          
+                          const isLearned = life.skills.includes(skill.id);
+                          const isLearning = life.activeLearning?.skillId === skill.id;
+                          const prereqMet = !skill.prerequisiteSkillId || life.skills.includes(skill.prerequisiteSkillId);
+                          const canAfford = life.money >= skill.cost;
+                          const prereqSkill = skill.prerequisiteSkillId ? SKILLS.find(s => s.id === skill.prerequisiteSkillId) : null;
+                          
+                          return (
+                            <div key={skill.id} className={`p-6 rounded-3xl border transition-all flex flex-col justify-between ${
+                              isLearned ? 'bg-emerald-500/5 border-emerald-500/20 opacity-60' : 
+                              !prereqMet ? 'bg-zinc-900/40 border-white/5 grayscale pointer-events-none' :
+                              'bg-white/5 border-white/5 hover:bg-white/10'
+                            }`}>
+                              <div className="mb-6">
+                                <div className="flex justify-between items-start mb-2">
+                                  <div className="font-bold text-white text-base leading-tight">{skill.name}</div>
+                                  {!isLearned && <div className="text-emerald-400 font-mono font-bold text-xs">{(skill.cost / 1000).toLocaleString()}k</div>}
+                                </div>
+                                <div className="text-[10px] text-slate-500 font-black uppercase tracking-widest">{skill.duration} ngày học</div>
+                                
+                                {!prereqMet && prereqSkill && (
+                                  <div className="mt-4 p-3 bg-red-500/5 rounded-xl border border-red-500/10">
+                                    <div className="text-[8px] text-red-400 font-black uppercase tracking-widest mb-1">Yêu cầu tiền đề:</div>
+                                    <div className="text-[10px] text-slate-400 font-bold">{prereqSkill.name}</div>
+                                  </div>
+                                )}
+                              </div>
+
+                              <button 
+                                onClick={() => startLearningSkill(skill)}
+                                disabled={isLearned || isLearning || !canAfford || !!life.activeLearning || !prereqMet}
+                                className={`w-full py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
+                                  isLearned ? 'bg-emerald-500/20 text-emerald-500 cursor-default' :
+                                  isLearning ? 'bg-blue-500/20 text-blue-400 animate-pulse' :
+                                  (!prereqMet) ? 'bg-white/5 text-slate-800' :
+                                  (canAfford && !life.activeLearning) ? 'bg-white text-black hover:scale-105 active:scale-95 shadow-lg' : 'bg-white/5 text-slate-700 cursor-not-allowed'
+                                }`}
+                              >
+                                {isLearned ? 'Đã thành thạo' : isLearning ? 'Đang học...' : !prereqMet ? 'Đang khóa' : 'Đăng ký học'}
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             </motion.div>
