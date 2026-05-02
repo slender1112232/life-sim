@@ -137,6 +137,11 @@ export default function App() {
   const [jobSort, setJobSort] = useState<'salary' | 'fee' | 'education'>('salary');
   const [jobEduFilter, setJobEduFilter] = useState<EducationLevel | 'All'>('All');
   const [notification, setNotification] = useState<string | null>(null);
+  const [confirmDialog, setConfirmDialog] = useState<{
+    title: string;
+    message: React.ReactNode;
+    onConfirm: () => void;
+  } | null>(null);
   const prevPartTimeRef = useRef(life.currentPartTime);
 
   const isHighSchool = life.activeEducation?.level === 'Highschool' || life.education === 'Highschool';
@@ -846,22 +851,62 @@ export default function App() {
       return;
     }
 
-    const hasEdu = life.activeEducation !== null;
-    const confirmMsg = `Xác nhận ứng tuyển vào vị trí ${job.name}?\n\n- Lệ phí hồ sơ: ${fee.toLocaleString()} VND\n- Yêu cầu bằng: ${job.requiredEducation === 'JuniorHigh' ? 'Cấp 2' : job.requiredEducation === 'Highschool' ? 'Cấp 3' : job.requiredEducation === 'Vocational' ? 'Trung cấp' : job.requiredEducation === 'University' ? 'Đại học' : 'Tiến sĩ'}\n${job.requiredSkill ? `- Kỹ năng: ${SKILLS.find(s => s.id === job.requiredSkill)?.name}\n` : ""}\n${hasEdu ? "LƯU Ý: Bạn đã bảo lưu chương trình học để ứng tuyển." : ""}`;
-    
-    if (window.confirm(confirmMsg)) {
-      setLife(prev => ({
-        ...prev,
-        money: prev.money - fee,
-        pendingJobApplication: {
-          jobId: job.id,
-          applyTime: prev.time,
-          waitDuration: Math.max(1, (Math.floor(Math.random() * 4) + 3) - transportWaitReduction), // 3-7 ngày trừ đi buff
-          status: 'pending'
-        },
-        history: [...prev.history, `[Ngày ${prev.time}] Đã nộp đơn ứng tuyển: ${job.name}. Lệ phí hồ sơ: ${fee.toLocaleString()}đ.`].slice(-50)
-      }));
-    }
+    const content = (
+      <div className="space-y-4">
+        <div className="p-4 bg-white/5 border border-white/10 rounded-2xl space-y-3">
+          <div className="flex justify-between text-[11px]">
+            <span className="text-slate-400">Vị trí:</span>
+            <span className="text-white font-bold">{job.name}</span>
+          </div>
+          <div className="flex justify-between text-[11px]">
+            <span className="text-slate-400">Lệ phí hồ sơ:</span>
+            <span className="text-primary-400 font-black">{fee.toLocaleString()}đ</span>
+          </div>
+          <div className="flex justify-between text-[11px]">
+            <span className="text-slate-400">Yêu cầu bằng cấp:</span>
+            <span className="text-white font-bold">
+              {job.requiredEducation === 'JuniorHigh' ? 'Cấp 2' : 
+               job.requiredEducation === 'Highschool' ? 'Cấp 3' : 
+               job.requiredEducation === 'Vocational' ? 'Trung cấp' : 
+               job.requiredEducation === 'University' ? 'Đại học' : 'Tiến sĩ'}
+            </span>
+          </div>
+          {job.requiredSkill && (
+            <div className="flex justify-between text-[11px]">
+              <span className="text-slate-400">Kỹ năng yêu cầu:</span>
+              <span className="text-blue-400 font-bold">{SKILLS.find(s => s.id === job.requiredSkill)?.name}</span>
+            </div>
+          )}
+        </div>
+        {hasEdu && (
+          <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl flex items-start gap-3">
+            <AlertCircle className="w-4 h-4 text-amber-500 shrink-0" />
+            <p className="text-[10px] text-amber-200/80 font-medium leading-relaxed">
+              LƯU Ý: Bạn đã bảo lưu chương trình học để ứng tuyển công việc này.
+            </p>
+          </div>
+        )}
+      </div>
+    );
+
+    setConfirmDialog({
+      title: "Xác nhận ứng tuyển",
+      message: content,
+      onConfirm: () => {
+        setLife(prev => ({
+          ...prev,
+          money: prev.money - fee,
+          pendingJobApplication: {
+            jobId: job.id,
+            applyTime: prev.time,
+            waitDuration: Math.max(1, (Math.floor(Math.random() * 4) + 3) - transportWaitReduction),
+            status: 'pending'
+          },
+          history: [...prev.history, `[Ngày ${prev.time}] Đã nộp đơn ứng tuyển: ${job.name}. Lệ phí hồ sơ: ${fee.toLocaleString()}đ.`].slice(-50)
+        }));
+        setConfirmDialog(null);
+      }
+    });
   };
 
   const startInterview = () => {
@@ -1342,6 +1387,54 @@ export default function App() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Custom Confirm Dialog */}
+      <AnimatePresence>
+        {confirmDialog && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm flex items-center justify-center p-6"
+          >
+            <motion.div 
+              initial={{ scale: 0.9, y: 20 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.9, y: 20 }}
+              className="max-w-sm w-full bg-zinc-900 border border-white/10 rounded-[32px] overflow-hidden shadow-2xl"
+            >
+              <div className="p-8 space-y-6">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-2xl bg-primary-500/10 flex items-center justify-center">
+                    <Briefcase className="w-5 h-5 text-primary-400" />
+                  </div>
+                  <h3 className="text-xl font-bold text-white tracking-tight">{confirmDialog.title}</h3>
+                </div>
+                
+                <div className="text-slate-300">
+                  {confirmDialog.message}
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 pt-2">
+                  <button 
+                    onClick={() => setConfirmDialog(null)}
+                    className="py-4 bg-white/5 hover:bg-white/10 border border-white/5 rounded-2xl text-[11px] font-black uppercase tracking-widest text-slate-400 transition-all"
+                  >
+                    Hủy bỏ
+                  </button>
+                  <button 
+                    onClick={confirmDialog.onConfirm}
+                    className="py-4 bg-primary-500 hover:bg-primary-400 text-white rounded-2xl text-[11px] font-black uppercase tracking-widest shadow-lg shadow-primary-500/20 transition-all"
+                  >
+                    Xác nhận
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Notification */}
       <AnimatePresence>
         {notification && (
