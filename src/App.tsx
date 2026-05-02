@@ -130,6 +130,10 @@ export default function App() {
     };
   });
   const [activeTab, setActiveTab] = useState<'overview' | 'career' | 'activities' | 'library' | 'assets' | 'realestate' | 'wiki'>('overview');
+  const [gamePhase, setGamePhase] = useState<'menu' | 'playing'>('menu');
+  const [menuStep, setMenuStep] = useState<number>(0); // 0: Name, 1: Quiz
+  const [currentQuizIndex, setCurrentQuizIndex] = useState<number>(0);
+  const [tempName, setTempName] = useState<string>('');
   const [jobSort, setJobSort] = useState<'salary' | 'fee' | 'education'>('salary');
   const [jobEduFilter, setJobEduFilter] = useState<EducationLevel | 'All'>('All');
   const [notification, setNotification] = useState<string | null>(null);
@@ -137,9 +141,50 @@ export default function App() {
 
   const isHighSchool = life.activeEducation?.level === 'Highschool' || life.education === 'Highschool';
 
+  const QUIZ_QUESTIONS = [
+    { q: "Bạn coi trọng điều gì nhất trong cuộc sống?", a: ["Tiền bạc & Danh vọng", "Kiến thức & Trí tuệ", "Gia đình & Hạnh phúc", "Sự tự do & Trải nghiệm"] },
+    { q: "Khi gặp một vấn đề khó, bạn thường làm gì?", a: ["Tìm kiếm sự giúp đỡ", "Tự mình nghiên cứu", "Bỏ qua và làm việc khác", "Thử sai nhiều lần"] },
+    { q: "Bạn muốn mình trở thành ai trong 10 năm tới?", a: ["Tỷ phú công nghệ", "Nhà khoa học lỗi lạc", "Người bình thường hạnh phúc", "Kẻ lãng du khắp thế giới"] }
+  ];
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [activeTab]);
+  }, [activeTab, gamePhase]);
+
+  const startGame = () => {
+    if (!tempName.trim()) return;
+    const randomIQ = Math.floor(Math.random() * (100 - 75 + 1)) + 75;
+    const randomEQ = Math.floor(Math.random() * (100 - 80 + 1)) + 80;
+    
+    setLife(prev => ({
+      ...prev,
+      playerName: tempName,
+      iq: randomIQ,
+      eq: randomEQ,
+      history: [
+        `[Ngày 1] Chào mừng ${tempName}! Bạn vừa chính thức bước vào lớp 10.`,
+        `Hoàn cảnh: Đang ở cùng bố mẹ, mỗi ngày được cho 20,000đ tiền tiêu vặt.`,
+        `Mục tiêu: Tốt nghiệp THPT và tìm kiếm cơ hội đổi đời.`
+      ].slice(-50)
+    }));
+    setGamePhase('playing');
+    setTimeout(() => {
+      showNotification("Chào mừng! Bố mẹ đã nạp cho bạn 20k tiền tiêu vặt ngày đầu tiên.");
+    }, 1000);
+  };
+
+  const nextMenuStep = () => {
+    if (menuStep === 0 && !tempName.trim()) return;
+    setMenuStep(prev => prev + 1);
+  };
+
+  const handleQuizAnswer = () => {
+    if (currentQuizIndex < QUIZ_QUESTIONS.length - 1) {
+      setCurrentQuizIndex(prev => prev + 1);
+    } else {
+      startGame();
+    }
+  };
 
   const showNotification = (msg: string) => {
     setNotification(msg);
@@ -336,7 +381,7 @@ export default function App() {
         // Thu nhập
         const jobGross = prev.currentJob ? prev.currentJob.salary : 0;
         const ptIncome = prev.currentPartTime ? prev.currentPartTime.salary : 0;
-        const allowance = prev.time < 360 ? 20000 : 0;
+        const allowance = (prev.time < 360 && !prev.lifestyle.hasBeenKickedOut) ? 20000 : 0;
         
         // Thuế TNCN lũy tiến:
         let jobTax = 0;
@@ -421,14 +466,17 @@ export default function App() {
 
         // 1.1 Random Events logic (mỗi 30 ngày có 40% xảy ra)
         if (newTime % 30 === 0 && Math.random() < 0.4) {
-          const event = RANDOM_EVENTS[Math.floor(Math.random() * RANDOM_EVENTS.length)];
-          newState.money += event.impact;
-          newState.transactions = [
-            ...newState.transactions,
-            { time: newTime, amount: event.impact, description: event.name, type: event.impact >= 0 ? 'income' : 'expense' }
-          ].slice(-30);
-          newState.history = [...newState.history, `[Ngày ${newTime}] SỰ KIỆN: ${event.name}. ${event.description}`].slice(-50);
-          showNotification(`Sự kiện: ${event.name}`);
+          const possibleEvents = RANDOM_EVENTS.filter(e => !e.requiresJob || prev.currentJob);
+          if (possibleEvents.length > 0) {
+            const event = possibleEvents[Math.floor(Math.random() * possibleEvents.length)];
+            newState.money += event.impact;
+            newState.transactions = [
+              ...newState.transactions,
+              { time: newTime, amount: event.impact, description: event.name, type: event.impact >= 0 ? 'income' : 'expense' }
+            ].slice(-30);
+            newState.history = [...newState.history, `[Ngày ${newTime}] SỰ KIỆN: ${event.name}. ${event.description}`].slice(-50);
+            showNotification(`Sự kiện: ${event.name}`);
+          }
         }
 
         // 2. Check current part time expiration
@@ -1308,7 +1356,133 @@ export default function App() {
           </motion.div>
         )}
       </AnimatePresence>
-      <div className="max-w-4xl mx-auto space-y-6">
+      <AnimatePresence mode="wait">
+        {gamePhase === 'menu' && (
+          <motion.div 
+            key="start-menu"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, scale: 1.1, filter: 'blur(10px)' }}
+            className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-black"
+          >
+            {/* Background Decorative Elements */}
+            <div className="absolute inset-0 overflow-hidden pointer-events-none">
+              <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-600/10 rounded-full blur-[120px] animate-pulse" />
+              <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-purple-600/10 rounded-full blur-[150px] animate-pulse" style={{ animationDelay: '2s' }} />
+              <div className="absolute top-1/4 right-1/4 w-px h-64 bg-gradient-to-b from-transparent via-white/10 to-transparent" />
+              <div className="absolute bottom-1/4 left-1/4 w-px h-64 bg-gradient-to-b from-transparent via-white/10 to-transparent" />
+            </div>
+
+            <div className="relative w-full max-w-lg px-6">
+              <div className="text-center mb-16">
+                <motion.div 
+                  initial={{ y: -20, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ delay: 0.2 }}
+                  className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/5 border border-white/10 rounded-full text-[9px] font-black text-blue-400 uppercase tracking-[0.4em] mb-8"
+                >
+                  <Sparkles className="w-3 h-3" /> Đang khởi tạo hệ thống...
+                </motion.div>
+                
+                <motion.div
+                  initial={{ scale: 0.8, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ type: 'spring', damping: 12, delay: 0.3 }}
+                  className="relative inline-block"
+                >
+                  <h1 className="text-6xl md:text-7xl font-black text-white tracking-tighter leading-none select-none">
+                    RENAI<span className="text-transparent bg-clip-text bg-gradient-to-b from-white to-white/10">SSANCE</span>
+                  </h1>
+                  <div className="absolute -bottom-2 right-0 text-[10px] font-black text-blue-500 uppercase tracking-[0.8em] bg-black px-2">
+                    REBORN
+                  </div>
+                </motion.div>
+              </div>
+
+              <motion.div 
+                initial={{ y: 40, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.5 }}
+                className="bg-zinc-900/40 backdrop-blur-3xl border border-white/5 p-1 pt-12 rounded-[48px] shadow-[0_40px_100px_rgba(0,0,0,0.8)] relative"
+              >
+                <div className="absolute -top-6 left-1/2 -translate-x-1/2 w-12 h-12 bg-zinc-900 border border-white/10 rounded-2xl flex items-center justify-center shadow-xl">
+                  {menuStep === 0 ? <User className="w-6 h-6 text-white" /> : <Sparkles className="w-6 h-6 text-blue-400" />}
+                </div>
+
+                <div className="px-8 pb-10">
+                  {menuStep === 0 ? (
+                    <div className="space-y-8">
+                      <div className="text-center space-y-2 mb-8">
+                        <h2 className="text-xl font-bold text-white tracking-tight">Xác nhận danh tính</h2>
+                        <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Vui lòng nhập tên để bắt đầu cuộc đời mới</p>
+                      </div>
+
+                      <div className="relative overflow-hidden rounded-2xl group-focus-within:animate-bio transition-all">
+                        <div className="scanline z-20" />
+                        <label className="absolute top-2 left-4 px-2 text-[9px] font-black text-blue-500/50 uppercase tracking-[0.3em] z-10 group-focus-within:text-blue-400 transition-colors">Họ và tên của bạn</label>
+                        <input 
+                          type="text" 
+                          value={tempName}
+                          onChange={(e) => setTempName(e.target.value)}
+                          autoFocus
+                          placeholder="NHẬP TÊN TẠI ĐÂY..."
+                          className="w-full bg-black/60 border-b-2 border-white/5 p-8 pt-10 text-center text-2xl font-black text-white focus:border-blue-500 transition-all outline-none placeholder:text-white/5 uppercase tracking-tighter"
+                        />
+                      </div>
+
+                      <button 
+                        onClick={nextMenuStep}
+                        disabled={!tempName.trim()}
+                        className="group relative w-full overflow-hidden py-6 bg-white rounded-2xl transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-10 disabled:grayscale"
+                      >
+                        <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity" />
+                        <span className="relative z-10 text-black group-hover:text-white font-black uppercase tracking-[0.4em] text-xs transition-colors">Bắt đầu ngay</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="space-y-8">
+                      <div className="text-center space-y-2 mb-8">
+                        <div className="flex justify-center gap-1 mb-4">
+                          {QUIZ_QUESTIONS.map((_, i) => (
+                            <div key={i} className={`w-8 h-1 rounded-full transition-all ${i <= currentQuizIndex ? 'bg-blue-500' : 'bg-white/5'}`} />
+                          ))}
+                        </div>
+                        <h2 className="text-xl font-bold text-white tracking-tight">Thiết lập nhân vật</h2>
+                        <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Câu hỏi {currentQuizIndex + 1} / {QUIZ_QUESTIONS.length}</p>
+                      </div>
+
+                      <div className="p-8 bg-white/[0.03] border border-white/5 rounded-3xl text-center text-base font-bold text-white italic leading-relaxed shadow-inner">
+                        "{QUIZ_QUESTIONS[currentQuizIndex].q}"
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-3">
+                        {QUIZ_QUESTIONS[currentQuizIndex].a.map((ans, idx) => (
+                          <button 
+                            key={idx}
+                            onClick={handleQuizAnswer}
+                            className="w-full p-5 bg-white/5 border border-white/5 hover:bg-white/10 hover:border-blue-500/30 rounded-2xl text-left text-xs font-black text-slate-400 transition-all group flex items-center justify-between active:scale-95"
+                          >
+                            <span className="group-hover:text-white transition-colors">{ans}</span>
+                            <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all transform translate-x-4 group-hover:translate-x-0">
+                              <ArrowUpRight className="w-4 h-4 text-blue-400" />
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+              
+              <div className="mt-12 text-center">
+                <p className="text-[8px] text-slate-700 font-black uppercase tracking-[0.8em]">Mô phỏng thực tại • Neural Link v2.0</p>
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        {gamePhase === 'playing' && (
+          <div className="max-w-4xl mx-auto space-y-6">
         
         {/* Sticky Header & Nav Section */}
         <div className="sticky top-0 z-40 bg-[#050505]/95 backdrop-blur-md -mx-4 px-4 py-3 space-y-3 md:-mx-8 md:px-8 border-b border-white/5 transition-all">
@@ -1317,6 +1491,13 @@ export default function App() {
             <div className="absolute top-0 left-0 w-32 h-32 bg-primary-500/10 rounded-full blur-3xl -ml-16 -mt-16 group-hover:bg-primary-500/20 transition-all duration-700" />
             
             <div className="flex flex-col gap-1 relative z-10">
+              <div className="flex items-center gap-2 mb-1">
+                <span className="text-[10px] font-black text-white bg-primary-500 px-2 py-0.5 rounded-md uppercase tracking-widest">{life.playerName}</span>
+                <div className="flex gap-2">
+                  <span className="text-[9px] font-bold text-slate-500 uppercase tracking-tighter">IQ: <span className="text-blue-400">{life.iq}</span></span>
+                  <span className="text-[9px] font-bold text-slate-500 uppercase tracking-tighter">EQ: <span className="text-pink-400">{life.eq}</span></span>
+                </div>
+              </div>
               <div className="flex items-center gap-2">
                 <div className="w-5 h-5 rounded bg-primary-500/10 flex items-center justify-center">
                   <Wallet className="w-3 h-3 text-primary-400" />
@@ -3075,7 +3256,9 @@ export default function App() {
                <div className="w-1 h-1 rounded-full bg-slate-500" />
             </div>
         </footer>
-      </div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

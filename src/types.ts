@@ -77,7 +77,16 @@ export interface JobApplication {
   scheduledStartTime?: number;
 }
 
+export interface RandomEvent {
+  id: string;
+  name: string;
+  impact: number;
+  description: string;
+  requiresJob?: boolean;
+}
+
 export interface LifeState {
+  playerName: string;
   time: number;
   money: number;
   education: EducationLevel;

@@ -70,3 +70,25 @@
   scrollbar-color: rgba(255, 255, 255, 0.05) transparent;
 }
 
+@keyframes bio-pulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.2); }
+  50% { box-shadow: 0 0 40px rgba(59, 130, 246, 0.4); }
+}
+
+.animate-bio {
+  animation: bio-pulse 3s ease-in-out infinite;
+}
+
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100%); }
+}
+
+.scanline {
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(to right, transparent, rgba(59, 130, 246, 0.5), transparent);
+  opacity: 0.3;
+  position: absolute;
+  animation: scanline 4s linear infinite;
+}
