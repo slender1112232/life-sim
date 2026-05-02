@@ -25,6 +25,9 @@ export const INITIAL_LIFE_STATE = {
   history: ['[Ngày 1] Chào mừng bạn đến với Lớp 10! Hành trình Cấp 3 chính thức bắt đầu. Hãy cố gắng học tập và vượt qua các kỳ thi nhé.'],
   passedGrades: [],
   jobRejections: {},
+  iq: 100,
+  eq: 100,
+  jobExperience: {},
   lifestyle: {
     foodLevel: 0, // Cơm gia đình
     rentLevel: 0,
@@ -137,6 +140,14 @@ export const INTERVIEW_QUESTIONS: Record<string, { question: string; options: st
 };
 
 
+export const EDUCATION_LABELS: Record<EducationLevel, string> = {
+  'JuniorHigh': 'THCS (Cấp 2)',
+  'Highschool': 'THPT (Cấp 3)',
+  'Vocational': 'Trung cấp/Nghề',
+  'University': 'Đại học',
+  'PHD': 'Tiến sĩ/PHD'
+};
+
 export const EDUCATION_TYPES = {
   'JuniorHigh': { 
     Public: { cost: 0, duration: 360 }, 
@@ -226,19 +237,17 @@ export const PART_TIME_JOBS_POOL: Omit<PartTimeJob, 'id'>[] = [
   { name: 'Rửa bát thuê', salary: 200000, duration: 10 },
   { name: 'Bốc xếp kho bãi', salary: 450000, duration: 5 },
   { name: 'Trông trẻ theo giờ', salary: 300000, duration: 7 },
-  { name: 'Dịch thuật tài liệu đơn giản', salary: 500000, duration: 7 },
   { name: 'Giao cơm hộp', salary: 220000, duration: 14 },
   { name: 'Dọn dẹp nhà cửa', salary: 350000, duration: 1 },
-  { name: 'Trực fanpage bán hàng', salary: 320000, duration: 30 },
-  
-  // Skilled jobs
+  { name: 'Dịch thuật tài liệu đơn giản', salary: 500000, duration: 7, requiredSkill: 'english_basic' },
+  { name: 'Trực fanpage bán hàng', salary: 320000, duration: 30, requiredSkill: 'office_basic', rewardSkill: 'marketing_digital', daysToReward: 30 },
   { name: 'Tài xế công nghệ (GrabCar)', salary: 650000, duration: 30, requiredSkill: 'driving_b2', requiredAssetTypes: ['Vehicle_Car'] },
   { name: 'Gia sư Tiếng Anh (IELTS)', salary: 1200000, duration: 30, requiredSkill: 'english_ielts', requiredAssetTypes: ['Apparel_Office'] },
   { name: 'Gia sư Tiếng Anh cơ bản', salary: 550000, duration: 20, requiredSkill: 'english_comm', requiredAssetTypes: ['Apparel_Basic'] },
   { name: 'Freelance Designer (UI/UX)', salary: 1800000, duration: 21, requiredSkill: 'design_graphic' }, 
   { name: 'Content Creator (Tiếng Anh)', salary: 950000, duration: 30, requiredSkill: 'english_comm' },
   { name: 'Cộng tác viên Code (Junior)', salary: 1550000, duration: 45, requiredSkill: 'coding_basic' },
-  { name: 'Quản trị trang Web (Hành chính)', salary: 750000, duration: 30, requiredSkill: 'office_pro' },
+  { name: 'Quản trị trang Web (Hành chính)', salary: 750000, duration: 30, requiredSkill: 'office_pro', rewardSkill: 'coding_basic', daysToReward: 30 },
 ];
 
 export const BROKER_FEE = 1500000;
@@ -304,17 +313,23 @@ export const ASSETS_MARKET: LifeAsset[] = [
   { id: 'garden_house', name: 'Nhà phố trung tâm', price: 8500000000, dailyMaintenanceCost: 350000, type: 'House' },
   { id: 'villa_resort', name: 'Biệt thự sân vườn', price: 35000000000, dailyMaintenanceCost: 2000000, type: 'House' },
   { id: 'luxury_mansion', name: 'Dinh thự siêu sang', price: 150000000000, dailyMaintenanceCost: 10000000, type: 'House' },
+  
+  // Books (Sách tăng chỉ số)
+  { id: 'book_iq_1', name: 'Sách rèn luyện Tư duy Logic', price: 2000000, dailyMaintenanceCost: 0, type: 'Book_IQ' },
+  { id: 'book_iq_2', name: 'Toán học cao cấp & Vật lý lý thuyết', price: 15000000, dailyMaintenanceCost: 0, type: 'Book_IQ' },
+  { id: 'book_eq_1', name: 'Sách Đắc Nhân Tâm (Giao tiếp)', price: 1500000, dailyMaintenanceCost: 0, type: 'Book_EQ' },
+  { id: 'book_eq_2', name: 'Tâm lý học hành vi & Thao túng', price: 12000000, dailyMaintenanceCost: 0, type: 'Book_EQ' },
 ];
 
 export const JOBS: Career[] = [
   // Entry Level
   { id: 'labor', name: 'Công nhân nhà máy', salary: 300000, requiredEducation: 'JuniorHigh', requiredAssetTypes: ['Apparel_Worker'], applicationFee: 500000 },
   { id: 'security', name: 'Nhân viên bảo vệ', salary: 350000, requiredEducation: 'JuniorHigh', requiredAssetTypes: ['Apparel_Worker'], applicationFee: 600000 },
-  { id: 'salesman', name: 'Nhân viên bán hàng', salary: 400000, requiredEducation: 'Highschool', requiredAssetTypes: ['Apparel_Office'], applicationFee: 1000000 },
-  { id: 'shipper', name: 'Shipper chuyên nghiệp', salary: 500000, requiredEducation: 'Highschool', requiredAssetTypes: ['Vehicle_Motorbike', 'Apparel_Basic'], applicationFee: 1500000 },
-  { id: 'delivery_van', name: 'Tài xế tải nhẹ', salary: 750000, requiredEducation: 'Highschool', requiredSkill: 'driving_b2', requiredAssetTypes: ['Vehicle_Truck', 'Apparel_Basic'], applicationFee: 2500000 },
-  { id: 'customer_service', name: 'CSKH (Tổng đài viên)', salary: 450000, requiredEducation: 'Highschool', requiredSkill: 'office_basic', requiredAssetTypes: ['Apparel_Office'], applicationFee: 1200000 },
-  { id: 'barista', name: 'Barista (Pha chế)', salary: 420000, requiredEducation: 'Highschool', requiredAssetTypes: ['Apparel_Basic'], applicationFee: 1000000 },
+  { id: 'salesman', name: 'Nhân viên bán hàng', salary: 400000, requiredEducation: 'Highschool', requiredAssetTypes: ['Apparel_Office'], applicationFee: 1000000, rewardSkill: 'office_basic', daysToReward: 30 },
+  { id: 'shipper', name: 'Shipper chuyên nghiệp', salary: 500000, requiredEducation: 'Highschool', requiredAssetTypes: ['Vehicle_Motorbike', 'Apparel_Basic'], applicationFee: 1500000, rewardSkill: 'driving_b2', daysToReward: 60 },
+  { id: 'delivery_van', name: 'Tài xế tải nhẹ', salary: 750000, requiredEducation: 'Highschool', requiredSkill: 'driving_b2', requiredAssetTypes: ['Vehicle_Truck', 'Apparel_Basic'], applicationFee: 2500000, rewardSkill: 'auto_mechanic', daysToReward: 90 },
+  { id: 'customer_service', name: 'CSKH (Tổng đài viên)', salary: 450000, requiredEducation: 'Highschool', requiredSkill: 'office_basic', requiredAssetTypes: ['Apparel_Office'], applicationFee: 1200000, rewardSkill: 'english_comm', daysToReward: 45 },
+  { id: 'barista', name: 'Barista (Pha chế)', salary: 420000, requiredEducation: 'Highschool', requiredAssetTypes: ['Apparel_Basic'], applicationFee: 1000000, rewardSkill: 'professional_chef', daysToReward: 60 },
   
   // Vocational Jobs
   { id: 'telecom_tech', name: 'Kỹ thuật viên Viễn thông', salary: 1000000, requiredEducation: 'Vocational', requiredSkill: 'electric_repair', requiredAssetTypes: ['Apparel_Worker', 'Vehicle_Motorbike'], applicationFee: 3000000 },

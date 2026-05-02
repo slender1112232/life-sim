@@ -13,6 +13,8 @@ export interface Career {
   requiredSkill?: string;
   requiredAssetTypes?: string[];
   applicationFee?: number;
+  rewardSkill?: string;
+  daysToReward?: number;
 }
 
 export interface LifeAsset {
@@ -42,6 +44,8 @@ export interface PartTimeJob {
   startTime?: number;
   requiredSkill?: string;
   requiredAssetTypes?: string[];
+  rewardSkill?: string;
+  daysToReward?: number;
 }
 
 export interface Skill {
@@ -82,6 +86,9 @@ export interface LifeState {
   history: string[];
   passedGrades: number[];
   jobRejections: Record<string, number>; // jobId -> time
+  iq: number;
+  eq: number;
+  jobExperience: Record<string, number>; // jobId or partTimeJobName -> days worked
   lifestyle: {
     foodLevel: number;
     rentLevel: number;
