@@ -289,7 +289,7 @@ export const RENT_LEVELS = [
   { name: 'Phòng trọ sinh viên', cost: 100000, availability: 'independent_only', buffDesc: '+5% Tỷ lệ đỗ, +10% tốc độ học' },
   { name: 'Căn hộ chung cư', cost: 250000, availability: 'independent_only', buffDesc: '+10% Tỷ lệ đỗ, +20% tốc độ học, +1 lần sai PV' },
   { name: 'Căn hộ cao cấp', cost: 700000, availability: 'independent_only', buffDesc: '+15% Tỷ lệ đỗ, +35% tốc độ học, +2 lần sai PV' },
-  { name: 'Penthouse / Biệt thự', cost: 3000000, availability: 'always', buffDesc: '+25% Tỷ lệ đỗ, +50% tốc độ học, +3 lần sai PV' },
+  { name: 'Penthouse / Biệt thự', cost: 3000000, availability: 'independent_only', buffDesc: '+25% Tỷ lệ đỗ, +50% tốc độ học, +3 lần sai PV' },
 ];
 
 export const TRANSPORT_LEVELS = [
