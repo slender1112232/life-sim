@@ -1834,16 +1834,20 @@ export default function App() {
                         !life.activeEducation ? 'bg-white/5 border-white/5 text-slate-600' :
                         (life.activeEducation.status === 'ready_for_exam' || life.activeEducation.status === 'failed_exam') ? 'bg-red-500/20 border-red-500/40 text-red-400 animate-pulse' :
                         life.activeEducation.isPaused ? 'bg-slate-500/10 border-white/5 text-slate-500' :
+                        life.activeEducation.isIntensive ? 'bg-purple-500/20 border-purple-500/40 text-purple-400 shadow-[0_0_15px_rgba(168,85,247,0.2)]' :
                         'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
-                      }`} title={!life.activeEducation ? "Chưa đăng ký học" : "Trạng thái học tập"}>
+                      }`} title={!life.activeEducation ? "Chưa đăng ký học" : life.activeEducation.isIntensive ? "Học tăng cường (BOOST x2)" : "Trạng thái học tập"}>
                         {life.activeEducation && !life.activeEducation.isPaused && life.activeEducation.status === 'studying' && (
                           <motion.div 
                             initial={{ width: 0 }}
                             animate={{ width: `${Math.min(100, ((life.activeEducation.totalDaysStudied || 0) / life.activeEducation.duration) * 100)}%` }}
-                            className="absolute bottom-0 left-0 h-[1.5px] bg-emerald-500/50"
+                            className={`absolute bottom-0 left-0 h-[1.5px] ${life.activeEducation.isIntensive ? 'bg-purple-500' : 'bg-emerald-500/50'}`}
                           />
                         )}
-                        <GraduationCap className={`w-3 h-3 ${life.activeEducation && !life.activeEducation.isPaused && life.activeEducation.status === 'studying' ? 'animate-bounce' : ''}`} />
+                        <GraduationCap className={`w-3 h-3 ${life.activeEducation && !life.activeEducation.isPaused && life.activeEducation.status === 'studying' ? (life.activeEducation.isIntensive ? 'animate-bounce' : 'animate-bounce') : ''}`} />
+                        {life.activeEducation?.isIntensive && (
+                          <Sparkles className="w-2.5 h-2.5 text-purple-400 animate-pulse" />
+                        )}
                         {life.activeEducation && (
                           <span className="text-[7px] font-black uppercase">
                             {life.activeEducation.level === 'Highschool' ? 'C3' : 
@@ -2145,58 +2149,6 @@ export default function App() {
                           )}
                         </div>
                       </div>
-
-                      {/* New Skill Learning Card in Overview */}
-                      {life.activeLearning && (
-                        <div className="bg-zinc-900 border border-purple-500/20 p-3 sm:p-6 rounded-xl sm:rounded-3xl relative overflow-hidden group hover:border-purple-500/50 transition-all">
-                          <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity text-purple-400">
-                             <BookOpen className="w-16 h-16" />
-                          </div>
-                          <h3 className="text-[9px] font-black text-purple-400 uppercase tracking-[0.15em] mb-4">Khóa học hiện tại</h3>
-                          <div className="space-y-4">
-                             <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-400 shadow-inner">
-                                   <BookOpen className="w-5 h-5" />
-                                </div>
-                                <div>
-                                   <div className="font-bold text-white text-sm leading-tight">{SKILLS.find(s => s.id === life.activeLearning?.skillId)?.name}</div>
-                                   <div className="text-[10px] text-purple-400/80 font-black uppercase tracking-widest mt-0.5">
-                                      {life.activeLearning.status === 'ready_for_exam' ? 'Sẵn sàng kiểm tra' : 
-                                       life.activeLearning.status === 'failed_exam' ? 'Cần ôn luyện lại' : 'Đang nghiên cứu'}
-                                   </div>
-                                </div>
-                             </div>
-
-                             <div className="space-y-1.5">
-                                <div className="flex justify-between items-end">
-                                   <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Tiến độ</span>
-                                   <span className="text-[10px] font-black text-white font-mono">
-                                      {Math.round(((life.activeLearning.progress || 0) / life.activeLearning.duration) * 100)}%
-                                   </span>
-                                </div>
-                                <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
-                                   <motion.div 
-                                      initial={{ width: 0 }}
-                                      animate={{ width: `${((life.activeLearning.progress || 0) / life.activeLearning.duration) * 100}%` }}
-                                      className="h-full bg-purple-500 shadow-[0_0_10px_rgba(168,85,247,0.3)]"
-                                   />
-                                </div>
-                                <div className="text-[8px] text-slate-500 font-bold uppercase text-right">
-                                   Còn {Math.max(0, Math.ceil(life.activeLearning.duration - (life.activeLearning.progress || 0)))} ngày
-                                </div>
-                             </div>
-
-                             {life.activeLearning.status === 'ready_for_exam' && (
-                                <button 
-                                   onClick={takeSkillExam}
-                                   className="w-full py-2 bg-purple-600 hover:bg-purple-500 text-white text-[10px] font-black uppercase tracking-widest rounded-xl shadow-lg transition-all animate-pulse"
-                                >
-                                   Làm bài kiểm tra
-                                </button>
-                             )}
-                          </div>
-                        </div>
-                      )}
 
                       {/* Cashflow Card - Chi tiết */}
                       <div className="bg-zinc-900 border border-white/10 p-3 sm:p-6 rounded-xl sm:rounded-3xl relative overflow-hidden group hover:border-primary-500/30 transition-all">
