@@ -573,19 +573,30 @@ export default function App() {
         if (newTime % 50 === 0 && Math.random() < 0.3) {
           const possibleEvents = RANDOM_EVENTS.filter(e => {
             const meetsJobReq = !e.requiresJob || prev.currentJob;
-            const notTriggeredBefore = !e.oneTime || !prev.oneTimeEventsTriggered.includes(e.id);
+            // Mọi sự kiện đều chỉ xuất hiện 1 lần duy nhất trong đời
+            const notTriggeredBefore = !prev.oneTimeEventsTriggered.includes(e.id);
             return meetsJobReq && notTriggeredBefore;
           });
 
           if (possibleEvents.length > 0) {
-            const event = possibleEvents[Math.floor(Math.random() * possibleEvents.length)];
+            // Tăng tỷ lệ xuất hiện cho các sự kiện Easter Egg (gấp 15 lần)
+            const specialIds = ['event_lake_encounter', 'event_acceptance_mirror', 'event_kind_neighbor', 'event_broken_bike_help'];
+            const weightedPool: RandomEvent[] = [];
+            
+            possibleEvents.forEach(e => {
+              const weight = specialIds.includes(e.id) ? 15 : 1;
+              for (let i = 0; i < weight; i++) {
+                weightedPool.push(e);
+              }
+            });
+
+            const event = weightedPool[Math.floor(Math.random() * weightedPool.length)];
             
             // New logic: Trigger Modal
             newState.activeEvent = event;
             
-            if (event.oneTime) {
-              newState.oneTimeEventsTriggered = [...prev.oneTimeEventsTriggered, event.id];
-            }
+            // Lưu lại ID để không lặp lại nữa
+            newState.oneTimeEventsTriggered = [...prev.oneTimeEventsTriggered, event.id];
           }
         }
 

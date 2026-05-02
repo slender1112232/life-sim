@@ -566,6 +566,7 @@ export const RANDOM_EVENTS: RandomEvent[] = [
     id: 'event_lake_encounter',
     name: 'Cuộc Gặp Gỡ Ở Bờ Hồ',
     description: 'Bạn đang đi dạo quanh hồ thì bắt gặp một thanh niên trẻ tuổi (nhìn mặt non choẹt, chắc kém tầm 4 tuổi). Cậu ta cứ đứng nhìn bạn rồi cười mỉm một cách khó hiểu.',
+    oneTime: true,
     options: [
       { text: 'Lại gần làm quen và xin số Zalo', eqImpact: 20, resultMessage: 'Cậu ta nháy mắt: "Em chờ chị ở đây từ kiếp trước rồi". Bạn thấy vừa buồn cười vừa có chút gì đó... định mệnh. 😂' },
       { text: 'Nhìn cái gì mà nhìn, đồ biến thái!', eqImpact: -5, resultMessage: 'Cậu ta cười một cách biến thái "Muahahahahha" rồi bỏ đi. 🙄' },
@@ -577,6 +578,7 @@ export const RANDOM_EVENTS: RandomEvent[] = [
     id: 'event_acceptance_mirror',
     name: 'Chiếc Gương Không Phán Xét',
     description: 'Bạn đang rơi vào vòng lặp tự trách và nghĩ mình "tệ hại" vì những vết xước trong quá khứ. Một người bạn bỗng nhìn thẳng vào mắt bạn, điềm tĩnh bảo: "Tôi không thấy sự điên rồ nào cả, tôi chỉ thấy một tâm hồn đã chiến đấu quá kiên cường để tồn tại. Đối với tôi, em hoàn toàn bình thường, thậm chí là rất đáng yêu"',
+    oneTime: true,
     options: [
       { text: '"Sao anh lại kiên nhẫn với em thế?"', eqImpact: 30, resultMessage: '"Rảnh rỗi sinh nông nỗi, chỉ bận mỗi việc đợi em khoẻ mạnh lại thôi". Bỗng dưng bạn thấy nhẹ lòng lạ thường. 😂' },
       { text: '"Em thấy ổn hơn rồi, mình đi ăn nhé"', eqImpact: 20, resultMessage: '"Được chứ, sẵn sàng hộ tống người đẹp". Một bữa cơm ấm áp giúp bạn thấy mình được trân trọng. 🍲' },
@@ -588,6 +590,7 @@ export const RANDOM_EVENTS: RandomEvent[] = [
     id: 'event_kind_neighbor',
     name: 'Bát Canh Cua Nghĩa Tình',
     description: 'Tối muộn đi làm về đói mèm, bác hàng xóm bỗng gõ cửa mang sang bát canh cua cà pháo: "Thấy cháu cày cuốc khuya quá, ăn đi cho mát bụng".',
+    oneTime: true,
     options: [
       { text: 'Cảm ơn và biếu bác túi hoa quả', impact: -100000, eqImpact: 20, resultMessage: 'Tình làng nghĩa xóm thêm bền chặt. Bát canh ngon nhất bạn từng ăn! 🍲' },
       { text: 'Nhận canh và gửi lời cảm ơn chân thành', eqImpact: 10, resultMessage: 'Lòng bạn thấy ấm áp lạ thường giữa thủ đô xô bồ. ❤️' }
