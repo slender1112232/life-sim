@@ -35,6 +35,7 @@ export interface ActiveEducation {
   status?: 'studying' | 'ready_for_exam' | 'failed_exam';
   isPaused?: boolean;
   totalDaysStudied?: number;
+  isIntensive?: boolean;
 }
 
 export interface PartTimeJob {

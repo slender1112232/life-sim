@@ -268,32 +268,35 @@ export default function App() {
         // --- LOGIC KỲ THI ---
         let newExamState = prev.examState;
         const isHighSchool = prev.activeEducation?.level === 'Highschool';
-        const isStudyingHS = isHighSchool && !prev.activeEducation?.isPaused && (!prev.activeEducation?.status || prev.activeEducation?.status === 'studying');
-        
-        // Update days studied if not paused
         let updatedActiveEducation = prev.activeEducation;
+        let intensiveStudyCost = 0;
+
         if (updatedActiveEducation && !updatedActiveEducation.isPaused && (!updatedActiveEducation.status || updatedActiveEducation.status === 'studying')) {
+          const studySpeed = updatedActiveEducation.isIntensive ? 2 : 1;
+          intensiveStudyCost = updatedActiveEducation.isIntensive ? 50000 : 0; // Học tăng cường tốn 50k/ngày
+
           updatedActiveEducation = {
             ...updatedActiveEducation,
-            totalDaysStudied: (updatedActiveEducation.totalDaysStudied || 0) + 1
+            totalDaysStudied: (updatedActiveEducation.totalDaysStudied || 0) + studySpeed
           };
         }
 
         const hsElapsed = updatedActiveEducation?.level === 'Highschool' ? (updatedActiveEducation.totalDaysStudied || 0) : 0;
         
-        // Trigger thi vào cuối lớp 10 (360n), lớp 11 (720n) và lớp 12 (1080n)
-        const targetGrade = hsElapsed >= 1080 ? 12 : hsElapsed >= 720 ? 11 : hsElapsed >= 360 ? 10 : 0;
+        // Trigger thi vào cuối lớp 10 (120n), lớp 11 (240n) và lớp 12 (360n)
+        const targetGrade = hsElapsed >= 360 ? 12 : hsElapsed >= 240 ? 11 : hsElapsed >= 120 ? 10 : 0;
         
         const canTriggerHSExam = isHighSchool && targetGrade > 0 && !prev.passedGrades.includes(targetGrade) && !prev.examState && updatedActiveEducation?.status !== 'failed_exam' && !updatedActiveEducation?.isPaused;
 
         if (canTriggerHSExam) {
           newExamState = {
-            isExamining: true,
+            isExamining: false,
             currentExamQuestionIndex: 0,
             strikes: 0,
             semesterToRepeat: null,
             grade: targetGrade
           };
+          showNotification(`Bạn có kỳ thi cuối năm Lớp ${targetGrade}! Hãy vào tab Học tập để dự thi.`);
         }
         // ---------------------
 
@@ -301,8 +304,17 @@ export default function App() {
         const jobIncome = prev.currentJob ? prev.currentJob.salary : 0;
         const ptIncome = prev.currentPartTime ? prev.currentPartTime.salary : 0;
         const allowance = prev.time < 360 ? 20000 : 0;
-        // Thuế TNCN + BHXH: 20% lương việc làm chính thức
-        const jobTax = Math.floor(jobIncome * 0.2);
+        
+        // Thuế TNCN lũy tiến:
+        let jobTax = 0;
+        const monthlyJobIncome = jobIncome * 30; // Giả định tính thuế theo tháng để logic hơn
+        if (monthlyJobIncome > 30000000) {
+          jobTax = Math.floor(jobIncome * 0.2); // Lương cao: 20%
+        } else if (monthlyJobIncome > 10000000) {
+          jobTax = Math.floor(jobIncome * 0.1); // Lương trung bình: 10%
+        }
+        // Lương dưới 10tr: 0% thuế
+
         const dailyIncome = (jobIncome - jobTax) + ptIncome + allowance;
         
         // Chi phí
@@ -337,8 +349,8 @@ export default function App() {
         const hasFinanceBuff = prev.skills.includes('finance_mindset');
         const finalConsumption = hasFinanceBuff ? (consumption + livingAloneCost) * 0.9 : (consumption + livingAloneCost);
 
-        const dailyExpenses = assetMaintenance + finalConsumption + (newTime > 5400 ? 166666 : 0);
-        const newMoney = prev.money + dailyIncome - dailyExpenses;
+        const dailyExpenses = assetMaintenance + finalConsumption + intensiveStudyCost + (newTime > 5400 ? 166666 : 0);
+        let newMoney = prev.money + dailyIncome - dailyExpenses;
         
         let isGameOver = prev.isGameOver;
         if (newMoney <= -5000000) {
@@ -362,9 +374,17 @@ export default function App() {
           }
         };
 
-        // 1. Refresh available jobs every 90 days (3 months)
-        if (newTime % 90 === 0) {
+        // 1. Refresh available jobs every 60 days (2 months)
+        if (newTime % 60 === 0) {
           newState.availablePartTimeJobs = generateRandomJobs();
+        }
+
+        // 1.1 Random Events logic (mỗi 30 ngày có 40% xảy ra)
+        if (newTime % 30 === 0 && Math.random() < 0.4) {
+          const event = RANDOM_EVENTS[Math.floor(Math.random() * RANDOM_EVENTS.length)];
+          newState.money += event.impact;
+          newState.history = [...newState.history, `[Ngày ${newTime}] SỰ KIỆN: ${event.name}. ${event.description}`].slice(-50);
+          showNotification(`Sự kiện: ${event.name}`);
         }
 
         // 2. Check current part time expiration
@@ -411,15 +431,15 @@ export default function App() {
             // Accepted -> Working
             if (app.status === 'accepted' && newTime >= (app.scheduledStartTime || 0)) {
               newState.currentJob = job;
-              newState.activeEducation = null; // Quit school when job starts
+              // Không xóa activeEducation nữa, vì đã bắt buộc bảo lưu trước khi xin việc
               
-              // Đi làm = Tự lập: buộc ra ở riêng và nâng mức sống tối thiểu
+              // Đi làm = Tự lập: buộc ra ở riêng (nếu đang ở mức gia đình thì chuyển sang mức sinh tồn)
               newState.lifestyle = {
                 ...newState.lifestyle,
                 hasBeenKickedOut: true,
-                foodLevel: Math.max(newState.lifestyle.foodLevel, 2),
-                rentLevel: (!hasHouse && newState.lifestyle.rentLevel < 1) ? 1 : newState.lifestyle.rentLevel,
-                transportLevel: Math.max(newState.lifestyle.transportLevel, 2)
+                foodLevel: newState.lifestyle.foodLevel === 0 ? 1 : newState.lifestyle.foodLevel,
+                rentLevel: (!hasHouse && newState.lifestyle.rentLevel === 0) ? 2 : newState.lifestyle.rentLevel,
+                // Transport không ép buộc
               };
               
               newState.history = [...prev.history, `[Ngày ${newTime}] Chính thức bắt đầu công việc: ${job.name}. Bạn đã chuyển ra ở riêng và tự lo sinh hoạt.`].slice(-50);
@@ -585,6 +605,10 @@ export default function App() {
   };
 
   const toggleEducationPause = () => {
+    if (life.currentJob && life.activeEducation?.isPaused) {
+      showNotification("Bạn đang đi làm toàn thời gian. Vui lòng nghỉ việc trước khi đi học lại!");
+      return;
+    }
     setLife(prev => {
       if (!prev.activeEducation) return prev;
       const isPaused = !prev.activeEducation.isPaused;
@@ -595,6 +619,21 @@ export default function App() {
           isPaused
         },
         history: [...prev.history, `[Ngày ${prev.time}] ${isPaused ? 'Tạm dừng' : 'Tiếp tục'} chương trình học ${EDUCATION_LABELS[prev.activeEducation.level]}.`].slice(-50)
+      };
+    });
+  };
+
+  const toggleIntensiveStudy = () => {
+    setLife(prev => {
+      if (!prev.activeEducation) return prev;
+      const isIntensive = !prev.activeEducation.isIntensive;
+      return {
+        ...prev,
+        activeEducation: {
+          ...prev.activeEducation,
+          isIntensive
+        },
+        history: [...prev.history, `[Ngày ${prev.time}] ${isIntensive ? 'Bắt đầu' : 'Dừng'} học tăng cường (x2 tốc độ).`].slice(-50)
       };
     });
   };
@@ -710,8 +749,13 @@ export default function App() {
     }
 
     // Confirmation
+    if (life.activeEducation && !life.activeEducation.isPaused) {
+      showNotification("Bạn đang đi học. Vui lòng Tạm dừng / Bảo lưu chương trình học trước khi ứng tuyển!");
+      return;
+    }
+
     const hasEdu = life.activeEducation !== null;
-    const confirmMsg = `Xác nhận ứng tuyển vào vị trí ${job.name}?\n\n- Lệ phí hồ sơ: ${fee.toLocaleString()} VND\n- Yêu cầu bằng: ${job.requiredEducation === 'JuniorHigh' ? 'Cấp 2' : job.requiredEducation === 'Highschool' ? 'Cấp 3' : job.requiredEducation === 'Vocational' ? 'Trung cấp' : job.requiredEducation === 'University' ? 'Đại học' : 'Tiến sĩ'}\n${job.requiredSkill ? `- Kỹ năng: ${SKILLS.find(s => s.id === job.requiredSkill)?.name}\n` : ""}\n${hasEdu ? "⚠️ LƯU Ý: Nếu trúng tuyển, bạn sẽ tự động bảo lưu/nghỉ học để đi làm." : ""}`;
+    const confirmMsg = `Xác nhận ứng tuyển vào vị trí ${job.name}?\n\n- Lệ phí hồ sơ: ${fee.toLocaleString()} VND\n- Yêu cầu bằng: ${job.requiredEducation === 'JuniorHigh' ? 'Cấp 2' : job.requiredEducation === 'Highschool' ? 'Cấp 3' : job.requiredEducation === 'Vocational' ? 'Trung cấp' : job.requiredEducation === 'University' ? 'Đại học' : 'Tiến sĩ'}\n${job.requiredSkill ? `- Kỹ năng: ${SKILLS.find(s => s.id === job.requiredSkill)?.name}\n` : ""}\n${hasEdu ? "LƯU Ý: Bạn đã bảo lưu chương trình học để ứng tuyển." : ""}`;
     
     if (window.confirm(confirmMsg)) {
       setLife(prev => ({
@@ -905,17 +949,19 @@ export default function App() {
 
   const calculateExamSuccessChance = (level?: EducationLevel, isSkill = false) => {
     const currentFoodBuff = life.lifestyle.foodLevel >= 5 ? 0.15 : life.lifestyle.foodLevel === 4 ? 0.10 : life.lifestyle.foodLevel === 3 ? 0.05 : 0;
+    const hasHouse = life.assets.some(a => a.type === 'House');
+    const rentDebuff = (!hasHouse && life.lifestyle.rentLevel === 1) ? -0.10 : 0;
     const readingBuff = life.skills.includes('reading_books') ? 0.05 : 0;
     const privateEduBuff = (life.activeEducation?.type === 'Private' && !isSkill) ? 0.15 : 0;
     
     if (isSkill) {
       const eqBonus = (life.eq - 100) * 0.002;
-      return Math.min(0.98, 0.8 + currentFoodBuff + readingBuff + eqBonus);
+      return Math.min(0.98, Math.max(0.01, 0.8 + currentFoodBuff + rentDebuff + readingBuff + eqBonus));
     } else if (level) {
       const eduRanks: Record<EducationLevel, number> = { 'JuniorHigh': 0, 'Highschool': 1, 'Vocational': 2, 'University': 3, 'PHD': 4 };
       const difficulty = eduRanks[level] * 0.05;
       const iqBonus = (life.iq - 100) * 0.002;
-      return Math.min(0.98, 0.85 - difficulty + currentFoodBuff + readingBuff + privateEduBuff + iqBonus);
+      return Math.min(0.98, Math.max(0.01, 0.85 - difficulty + currentFoodBuff + rentDebuff + readingBuff + privateEduBuff + iqBonus));
     }
     return 0;
   };
@@ -1901,7 +1947,7 @@ export default function App() {
                         <div className="flex flex-col items-start gap-1">
                           <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">Cơ hội Freelancer</h3>
                           <div className="text-[9px] font-bold text-emerald-500/60 uppercase tracking-tighter">
-                            Làm mới tự động sau {30 - (life.time % 30)} ngày
+                            Làm mới tự động sau {60 - (life.time % 60)} ngày
                           </div>
                         </div>
                         <button 
@@ -2212,8 +2258,10 @@ export default function App() {
                       <span className="text-xs font-black text-white uppercase tracking-wider">Ăn uống hàng ngày</span>
                     </div>
                     <div className="space-y-2">
-                      {FOOD_LEVELS.map((lvl, idx) => {
-                        const canChoice = !lvl.requiredKickedOut || life.lifestyle.hasBeenKickedOut;
+                      {FOOD_LEVELS.map((lvl: any, idx) => {
+                        const canChoice = lvl.availability === 'always' || 
+                                          (lvl.availability === 'family_only' && !life.lifestyle.hasBeenKickedOut) || 
+                                          (lvl.availability === 'independent_only' && life.lifestyle.hasBeenKickedOut);
                         return (
                           <button
                             key={lvl.name}
@@ -2251,9 +2299,11 @@ export default function App() {
                       <span className="text-xs font-black text-white uppercase tracking-wider">Cư trú</span>
                     </div>
                     <div className="space-y-2">
-                      {RENT_LEVELS.map((lvl, idx) => {
+                      {RENT_LEVELS.map((lvl: any, idx) => {
                          const hasHouse = life.assets.some(a => a.type === 'House');
-                         const canChoice = !lvl.requiredKickedOut || life.lifestyle.hasBeenKickedOut;
+                         const canChoice = lvl.availability === 'always' || 
+                                           (lvl.availability === 'family_only' && !life.lifestyle.hasBeenKickedOut) || 
+                                           (lvl.availability === 'independent_only' && life.lifestyle.hasBeenKickedOut);
                          return (
                           <button
                             key={lvl.name}
@@ -2505,8 +2555,33 @@ export default function App() {
                           >
                             {life.activeEducation.isPaused ? <><Play className="w-3 h-3" /> Quay lại học</> : <><Pause className="w-3 h-3" /> Nghỉ học tạm thời</>}
                           </button>
+                          
+                          <button 
+                            onClick={toggleIntensiveStudy}
+                            disabled={life.activeEducation.isPaused}
+                            className={`flex-1 py-2 px-4 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2 ${
+                              life.activeEducation.isIntensive 
+                              ? 'bg-purple-500 text-white shadow-lg shadow-purple-500/20' 
+                              : 'bg-purple-500/10 text-purple-400 border border-purple-500/20 opacity-60'
+                            }`}
+                          >
+                            <Zap className={`w-3 h-3 ${life.activeEducation.isIntensive ? 'animate-pulse' : ''}`} />
+                            {life.activeEducation.isIntensive ? 'Đang học tăng cường' : 'Học tăng cường (50k/n)'}
+                          </button>
                         </div>
                         
+                        {life.examState && !life.examState.isExamining && (
+                          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex gap-4 items-center bg-purple-500/10 p-4 rounded-2xl border border-purple-500/20 mt-4">
+                            <div className="text-[10px] text-purple-400 font-black uppercase tracking-wide flex-1">Bạn có kỳ thi lên lớp {life.examState.grade}. Hãy bắt đầu làm bài!</div>
+                            <button 
+                              onClick={() => setLife(prev => ({ ...prev, examState: { ...prev.examState!, isExamining: true } }))}
+                              className="px-6 py-2 bg-purple-500 hover:bg-purple-400 text-white text-[10px] font-black uppercase tracking-widest rounded-xl shadow-lg transition-all active:scale-95"
+                            >
+                              Dự thi
+                            </button>
+                          </motion.div>
+                        )}
+
                         {life.activeEducation.status === 'ready_for_exam' && (
                           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex gap-4 items-center bg-blue-500/10 p-4 rounded-2xl border border-blue-500/20 mt-4">
                             <div className="text-[10px] text-blue-400 font-black uppercase tracking-wide flex-1">Kết thúc khóa học. Đã sẵn sàng cho kỳ thi tốt nghiệp!</div>
@@ -2599,8 +2674,8 @@ export default function App() {
                     const currentEduRank = { 'JuniorHigh': 0, 'Highschool': 1, 'Vocational': 2, 'University': 3, 'PHD': 4 }[life.education];
                     const targetEduRank = { 'JuniorHigh': 0, 'Highschool': 1, 'Vocational': 2, 'University': 3, 'PHD': 4 }[level as EducationLevel];
                     
-                    // Show only next education levels
-                    if (targetEduRank <= currentEduRank || targetEduRank > currentEduRank + 1) return null;
+                    // Show future education levels (prerequisites handled inside startEducation)
+                    if (targetEduRank <= currentEduRank) return null;
 
                     return Object.entries(types).map(([type, info]) => (
                       <div key={`${level}-${type}`} className="bg-white/5 border border-white/5 p-6 rounded-3xl hover:bg-white/10 transition-all border-b-4 border-b-transparent hover:border-b-blue-500">

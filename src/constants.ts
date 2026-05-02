@@ -150,24 +150,24 @@ export const EDUCATION_LABELS: Record<EducationLevel, string> = {
 
 export const EDUCATION_TYPES = {
   'JuniorHigh': { 
-    Public: { cost: 0, duration: 360 }, 
-    Private: { cost: 50000000, duration: Math.floor(360 * 0.8) } 
+    Public: { cost: 0, duration: 180 }, 
+    Private: { cost: 50000000, duration: 120 } 
   },
   'Highschool': { 
-    Public: { cost: 10000000, duration: 30 * 12 * 3 }, // 3 năm cấp 3
-    Private: { cost: 200000000, duration: Math.floor(30 * 12 * 3 * 0.8) } 
+    Public: { cost: 10000000, duration: 360 }, // Giảm xuống 6 phút
+    Private: { cost: 200000000, duration: 300 } 
   },
   'Vocational': { 
-    Public: { cost: 40000000, duration: 30 * 12 * 2 }, // 2 năm nghề
-    Private: { cost: 120000000, duration: Math.floor(30 * 12 * 2 * 0.8) } 
+    Public: { cost: 40000000, duration: 300 }, 
+    Private: { cost: 120000000, duration: 240 } 
   },
   'University': { 
-    Public: { cost: 100000000, duration: 30 * 12 * 4 }, 
-    Private: { cost: 400000000, duration: Math.floor(30 * 12 * 4 * 0.8) } 
+    Public: { cost: 100000000, duration: 600 }, // Giảm xuống 10 phút
+    Private: { cost: 400000000, duration: 480 } 
   },
   'PHD': { 
-    Public: { cost: 150000000, duration: 30 * 12 * 3 }, 
-    Private: { cost: 600000000, duration: Math.floor(30 * 12 * 3 * 0.8) } 
+    Public: { cost: 150000000, duration: 450 }, 
+    Private: { cost: 600000000, duration: 360 } 
   },
 };
 
@@ -238,12 +238,12 @@ export const SKILLS: Skill[] = [
 export const PART_TIME_JOBS_POOL: Omit<PartTimeJob, 'id'>[] = [
   // Entry level (No skills required)
   { name: 'Phục vụ quán cafe', salary: 180000, duration: 20 },
-  { name: 'Phát tờ rơi', salary: 250000, duration: 2 },
+  { name: 'Phát tờ rơi', salary: 250000, duration: 5 },
   { name: 'Rửa bát thuê', salary: 200000, duration: 10 },
-  { name: 'Bốc xếp kho bãi', salary: 450000, duration: 5 },
+  { name: 'Bốc xếp kho bãi', salary: 450000, duration: 7 },
   { name: 'Trông trẻ theo giờ', salary: 300000, duration: 7 },
   { name: 'Giao cơm hộp', salary: 220000, duration: 14 },
-  { name: 'Dọn dẹp nhà cửa', salary: 350000, duration: 1 },
+  { name: 'Dọn dẹp nhà cửa', salary: 350000, duration: 5 },
   { name: 'Dịch thuật tài liệu đơn giản', salary: 500000, duration: 7, requiredSkill: 'english_basic' },
   { name: 'Trực fanpage bán hàng', salary: 320000, duration: 30, requiredSkill: 'office_basic', rewardSkill: 'marketing_digital', daysToReward: 30 },
   { name: 'Tài xế công nghệ (GrabCar)', salary: 650000, duration: 30, requiredSkill: 'driving_b2', requiredAssetTypes: ['Vehicle_Car'] },
@@ -253,7 +253,7 @@ export const PART_TIME_JOBS_POOL: Omit<PartTimeJob, 'id'>[] = [
   { name: 'Content Creator (Tiếng Anh)', salary: 950000, duration: 30, requiredSkill: 'english_comm' },
   { name: 'Cộng tác viên Code (Junior)', salary: 1550000, duration: 45, requiredSkill: 'coding_basic' },
   { name: 'Quản trị trang Web (Hành chính)', salary: 750000, duration: 30, requiredSkill: 'office_pro', rewardSkill: 'coding_basic', daysToReward: 30 },
-  { name: 'Hát phòng trà cuối tuần', salary: 1500000, duration: 2, requiredSkill: 'singing_skill', requiredAssetTypes: ['Apparel_Office'] },
+  { name: 'Hát phòng trà cuối tuần', salary: 1500000, duration: 5, requiredSkill: 'singing_skill', requiredAssetTypes: ['Apparel_Office'] },
   { name: 'Chơi chứng khoán lướt sóng', salary: 3000000, duration: 7, requiredSkill: 'stock_investment' },
   { name: 'Cố vấn Quỹ đầu tư (Part-time)', salary: 15000000, duration: 15, requiredSkill: 'advanced_finance', requiredAssetTypes: ['Apparel_Formal'] },
 ];
@@ -267,25 +267,27 @@ export const DAILY_CONSUMPTION = {
 };
 
 export const FOOD_LEVELS = [
-  { name: 'Ăn cùng gia đình', cost: 0, requiredKickedOut: false, buffDesc: '' },
-  { name: 'Ăn sáng (THCS)', cost: 10000, requiredKickedOut: false, buffDesc: '' },
-  { name: 'Cơm bụi / Mì gói', cost: 80000, requiredKickedOut: true, buffDesc: '' },
-  { name: 'Cơm văn phòng', cost: 150000, requiredKickedOut: true, buffDesc: '+5% Tỷ lệ đỗ thi/kiểm tra' },
-  { name: 'Nhà hàng sang trọng', cost: 500000, requiredKickedOut: true, buffDesc: '+10% Tỷ lệ đỗ thi/kiểm tra' },
-  { name: 'Đầu bếp riêng', cost: 2000000, requiredKickedOut: true, buffDesc: '+15% Tỷ lệ đỗ thi/kiểm tra' },
+  { name: 'Ăn cùng gia đình', cost: 0, availability: 'family_only', buffDesc: '' },
+  { name: 'Mì gói cầm hơi', cost: 30000, availability: 'independent_only', buffDesc: '' },
+  { name: 'Cơm bình dân', cost: 80000, availability: 'independent_only', buffDesc: '' },
+  { name: 'Cơm văn phòng', cost: 150000, availability: 'independent_only', buffDesc: '+5% Tỷ lệ đỗ thi/kiểm tra' },
+  { name: 'Nhà hàng sang trọng', cost: 500000, availability: 'always', buffDesc: '+10% Tỷ lệ đỗ thi/kiểm tra' },
+  { name: 'Đầu bếp riêng', cost: 2000000, availability: 'always', buffDesc: '+15% Tỷ lệ đỗ thi/kiểm tra' },
 ];
 
 export const RENT_LEVELS = [
-  { name: 'Ở với phụ huynh', cost: 0, requiredKickedOut: false, buffDesc: '' },
-  { name: 'Phòng trọ sinh viên', cost: 100000, requiredKickedOut: true, buffDesc: '' },
-  { name: 'Căn hộ chung cư', cost: 250000, requiredKickedOut: true, buffDesc: '+1 lần sai (Phỏng vấn)' },
-  { name: 'Căn hộ cao cấp', cost: 700000, requiredKickedOut: true, buffDesc: '+2 lần sai (Phỏng vấn)' },
-  { name: 'Penthouse', cost: 3000000, requiredKickedOut: true, buffDesc: '+2 lần sai (Phỏng vấn)' },
+  { name: 'Ở với phụ huynh', cost: 0, availability: 'family_only', buffDesc: '' },
+  { name: 'Gầm cầu / Khu ổ chuột', cost: 10000, availability: 'independent_only', buffDesc: '-10% Tỷ lệ đỗ (Mệt mỏi)' },
+  { name: 'Ký túc xá / Ở ghép', cost: 40000, availability: 'independent_only', buffDesc: '' },
+  { name: 'Phòng trọ sinh viên', cost: 100000, availability: 'independent_only', buffDesc: '' },
+  { name: 'Căn hộ chung cư', cost: 250000, availability: 'independent_only', buffDesc: '+1 lần sai (Phỏng vấn)' },
+  { name: 'Căn hộ cao cấp', cost: 700000, availability: 'independent_only', buffDesc: '+2 lần sai (Phỏng vấn)' },
+  { name: 'Penthouse', cost: 3000000, availability: 'always', buffDesc: '+2 lần sai (Phỏng vấn)' },
 ];
 
 export const TRANSPORT_LEVELS = [
   { name: 'Đi bộ', cost: 0, buffDesc: '' },
-  { name: 'Xe đạp', cost: 2000, buffDesc: '' },
+  { name: 'Xe đạp', cost: 5000, buffDesc: '' },
   { name: 'Xe buýt công cộng', cost: 20000, buffDesc: '' },
   { name: 'Xe ôm / Grab', cost: 80000, buffDesc: 'Duyệt hồ sơ nhanh hơn 1 ngày' },
   { name: 'Taxi / Xe hơi riêng', cost: 200000, buffDesc: 'Duyệt hồ sơ nhanh hơn 2 ngày' },
@@ -355,12 +357,12 @@ export const JOBS: Career[] = [
   { id: 'lawyer', name: 'Luật sư tập sự', salary: 1400000, requiredEducation: 'University', requiredSkill: 'legal_advice', requiredAssetTypes: ['Apparel_Formal'], applicationFee: 10000000 },
   { id: 'architect', name: 'Kiến trúc sư', salary: 1650000, requiredEducation: 'University', requiredSkill: 'arch_design', requiredAssetTypes: ['Apparel_Office'], applicationFee: 12000000 },
   { id: 'marketer', name: 'Chuyên viên Marketing', salary: 1150000, requiredEducation: 'University', requiredSkill: 'marketing_digital', requiredAssetTypes: ['Apparel_Office'], applicationFee: 6000000 },
-  { id: 'dev', name: 'Lập trình viên Senior', salary: 3500000, requiredEducation: 'University', requiredSkill: 'coding_fullstack', requiredAssetTypes: ['Apparel_Basic'], applicationFee: 15000000 },
+  { id: 'dev', name: 'Lập trình viên Senior', salary: 2500000, requiredEducation: 'University', requiredSkill: 'coding_fullstack', requiredAssetTypes: ['Apparel_Basic'], applicationFee: 15000000 },
   
   // Specialized / High Level
-  { id: 'doctor', name: 'Bác sĩ bệnh viện QT', salary: 7500000, requiredEducation: 'PHD', requiredSkill: 'medical_license', requiredAssetTypes: ['Apparel_Formal', 'Vehicle_Car'], applicationFee: 50000000 },
-  { id: 'manager', name: 'Giám đốc Marketing', salary: 6500000, requiredEducation: 'University', requiredSkill: 'management_mba', requiredAssetTypes: ['Apparel_Formal', 'Vehicle_Car'], applicationFee: 40000000 },
-  { id: 'ceo', name: 'Giám đốc Điều hành', salary: 35000000, requiredEducation: 'PHD', requiredSkill: 'management_mba', requiredAssetTypes: ['Apparel_Formal', 'Vehicle_Car', 'House'], applicationFee: 150000000 },
+  { id: 'doctor', name: 'Bác sĩ bệnh viện QT', salary: 4500000, requiredEducation: 'PHD', requiredSkill: 'medical_license', requiredAssetTypes: ['Apparel_Formal', 'Vehicle_Car'], applicationFee: 50000000 },
+  { id: 'manager', name: 'Giám đốc Marketing', salary: 4000000, requiredEducation: 'University', requiredSkill: 'management_mba', requiredAssetTypes: ['Apparel_Formal', 'Vehicle_Car'], applicationFee: 40000000 },
+  { id: 'ceo', name: 'Giám đốc Điều hành', salary: 15000000, requiredEducation: 'PHD', requiredSkill: 'management_mba', requiredAssetTypes: ['Apparel_Formal', 'Vehicle_Car', 'House'], applicationFee: 150000000 },
 ];
 
 export const EDUCATION_COSTS = {
@@ -369,3 +371,11 @@ export const EDUCATION_COSTS = {
   'University': 100000000,
   'PHD': 300000000,
 };
+
+export const RANDOM_EVENTS = [
+  { id: 'event_wedding', name: 'Bạn thân mời cưới', impact: -500000, description: 'Một người bạn thân từ cấp 3 gửi thiệp mời. Bạn phải đi phong bì 500k.' },
+  { id: 'event_bike_flat', name: 'Xe thủng lốp', impact: -150000, description: 'Đang đi trên đường thì xe bị thủng lốp. Phải sửa mất 150k.' },
+  { id: 'event_bonus', name: 'Thưởng nóng từ sếp', impact: 1000000, description: 'Làm việc chăm chỉ, sếp thưởng nóng cho bạn 1 triệu đồng!' },
+  { id: 'event_sick', name: 'Cảm cúm nhẹ', impact: -300000, description: 'Thời tiết thay đổi, bạn bị cảm. Tốn 300k tiền thuốc men.' },
+  { id: 'event_lost_wallet', name: 'Rơi ví tiền', impact: -200000, description: 'Sơ suất làm rơi ví, may là chỉ mất một ít tiền lẻ: 200k.' },
+];
