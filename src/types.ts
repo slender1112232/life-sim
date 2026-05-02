@@ -148,4 +148,5 @@ export interface LifeState {
   eventResult: { message: string; event: RandomEvent } | null;
   lastTransaction: { amount: number, time: number, type: 'income' | 'expense' } | null;
   lastIncomeSurplus: number;
+  isPaused: boolean;
 }

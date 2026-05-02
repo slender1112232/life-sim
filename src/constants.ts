@@ -47,6 +47,7 @@ export const INITIAL_LIFE_STATE = {
   activeEvent: null,
   eventResult: null,
   lastIncomeSurplus: 0,
+  isPaused: false,
 };
 
 export const EXAM_QUESTIONS_G10 = [
@@ -503,7 +504,7 @@ export const RANDOM_EVENTS: RandomEvent[] = [
     options: [
       { text: 'Xin lỗi rối rít, hứa làm bù xuyên đêm', impact: 0, eqImpact: 5, iqImpact: 2, resultMessage: 'Sếp nguôi giận nhưng bạn thức trắng đêm, mắt thâm như gấu trúc.' },
       { text: 'Đổ tội cho con mèo hoang vào văn phòng', impact: 0, eqImpact: -15, resultMessage: 'Sếp không tin và tặng bạn một "vé" trừ lương vì tội nói dối.' },
-      { text: 'Rủ sếp đi làm cốc bia hơi giải sầu', impact: -1500000, eqImpact: 20, resultMessage: 'Sếp tâm sự hết nỗi lòng, bạn bỗng thành "đệ cứng" của sếp!' }
+      { text: 'Rủ sếp đi làm cốc bia hơi giải sầu', impact: -200000, eqImpact: 20, resultMessage: 'Sếp tâm sự hết nỗi lòng, bạn bỗng thành "đệ cứng" của sếp!' }
     ]
   },
   {
@@ -511,7 +512,7 @@ export const RANDOM_EVENTS: RandomEvent[] = [
     name: 'Kèo Thơm "Lùa Gà"',
     description: 'Thằng bạn từ thời cởi chuồng tắm mưa bỗng nhắn tin: "Dạo này khỏe không?" kèm theo link app đầu tư coin rác x100 tài sản.',
     options: [
-      { text: 'Thử vận may với 10 triệu', impact: -10000000, resultMessage: 'App sập sau 3 ngày, bạn chính thức trở thành "con gà" bị lùa.' },
+      { text: 'Thử vận may với 2 triệu', impact: -2000000, resultMessage: 'App sập sau 3 ngày, bạn chính thức trở thành "con gà" bị lùa.' },
       { text: 'Block ngay và luôn', impact: 0, iqImpact: 10, resultMessage: 'Bạn quá tỉnh táo! "Đừng nghe nó kể chuyện, hãy nhìn nó làm".' },
       { text: 'Mắng cho một trận vì tội lừa bạn', impact: 0, eqImpact: 5, resultMessage: 'Bạn giải tỏa được cục tức nhưng cũng mất luôn thằng bạn.' }
     ]
@@ -523,7 +524,7 @@ export const RANDOM_EVENTS: RandomEvent[] = [
     options: [
       { text: 'Tự tin vẫy tay chào: "Ê, khỏe không?"', eqImpact: 15, resultMessage: 'Bạn thể hiện bản lĩnh "chia tay vẫn là bạn", crush cũ nể phục.' },
       { text: 'Lấy tờ báo che mặt, giả vờ không thấy', eqImpact: -5, resultMessage: 'Bạn bị sặc trà đá, trông thật thảm hại trong mắt bà bán trà.' },
-      { text: 'Rút chìa khóa xe Mẹc (thuê) ra đặt lên bàn', impact: -2000000, eqImpact: -25, resultMessage: 'Người cũ cười khẩy: "Vẫn thói sống ảo thế à?". Đau hơn thiến!' }
+      { text: 'Rút chìa khóa xe Mẹc (thuê) ra đặt lên bàn', impact: -1000000, eqImpact: -25, resultMessage: 'Người cũ cười khẩy: "Vẫn thói sống ảo thế à?". Đau hơn thiến!' }
     ]
   },
   {
@@ -541,7 +542,7 @@ export const RANDOM_EVENTS: RandomEvent[] = [
     name: 'Trời Nồm Hà Nội',
     description: 'Trời nồm ẩm, tường nhà chảy nước, quần áo phơi 3 ngày không khô. Bạn thấy người mệt rũ rượi.',
     options: [
-      { text: 'Mua máy hút ẩm (10 triệu)', impact: -10000000, iqImpact: 5, resultMessage: 'Nhà khô ráo, đầu óc minh mẫn hẳn ra. Đắt xắt ra miếng!' },
+      { text: 'Mua máy hút ẩm (3.5 triệu)', impact: -3500000, iqImpact: 5, resultMessage: 'Nhà khô ráo, đầu óc minh mẫn hẳn ra. Đắt xắt ra miếng!' },
       { text: 'Cố chịu đựng, bật quạt cho khô', impact: 0, eqImpact: -5, resultMessage: 'Nhà càng ẩm thêm, bạn trượt chân ngã một cú đau điếng.' },
       { text: 'Đi ăn bát phở bát đá cho ấm người', impact: -150000, eqImpact: 10, resultMessage: 'Cảm giác nồm ẩm tan biến sau làn khói phở thơm phức.' }
     ]
@@ -554,6 +555,42 @@ export const RANDOM_EVENTS: RandomEvent[] = [
       { text: 'Phi xe lên vỉa hè để kịp giờ', impact: -500000, iqImpact: -5, resultMessage: 'Bị các anh áo vàng xích lại. Tiền phạt bay màu 500k.' },
       { text: 'Gọi điện xin lỗi và dời lịch', eqImpact: 10, resultMessage: 'Nhà tuyển dụng đánh giá cao sự trung thực của bạn.' },
       { text: 'Bỏ xe đi bộ cho nhanh', impact: 0, eqImpact: 5, resultMessage: 'Bạn đến nơi mồ hôi nhễ nhại nhưng đúng giờ.' }
+    ]
+  },
+  {
+    id: 'event_kind_neighbor',
+    name: 'Bát Canh Cua Nghĩa Tình',
+    description: 'Tối muộn đi làm về đói mèm, bác hàng xóm bỗng gõ cửa mang sang bát canh cua cà pháo: "Thấy cháu cày cuốc khuya quá, ăn đi cho mát bụng".',
+    options: [
+      { text: 'Cảm ơn và biếu bác túi hoa quả', impact: -100000, eqImpact: 20, resultMessage: 'Tình làng nghĩa xóm thêm bền chặt. Bát canh ngon nhất bạn từng ăn!' },
+      { text: 'Nhận canh và gửi lời cảm ơn chân thành', eqImpact: 10, resultMessage: 'Lòng bạn thấy ấm áp lạ thường giữa thủ đô xô bồ.' }
+    ]
+  },
+  {
+    id: 'event_rainy_old_lady',
+    name: 'Cụ Già Dưới Mưa Phùn',
+    description: 'Hà Nội mưa phùn rét buốt, bạn thấy một cụ già ngồi bán nốt mớ rau muộn để kịp về ăn cơm tất niên.',
+    options: [
+      { text: 'Mua hết mớ rau và gửi thêm tiền', impact: -200000, eqImpact: 25, resultMessage: 'Ánh mắt hạnh phúc của cụ bà khiến bạn thấy mùa đông không còn lạnh.' },
+      { text: 'Mua giúp cụ một ít rau', impact: -20000, eqImpact: 10, resultMessage: 'Góp một chút sức nhỏ để cụ được về sớm với gia đình.' }
+    ]
+  },
+  {
+    id: 'event_broken_bike_help',
+    name: 'Người Lạ Tốt Bụng',
+    description: 'Xe hỏng giữa đường vắng lúc 11h đêm. Đang dắt bộ mồ hôi nhễ nhại thì một anh Grab dừng lại giúp sửa xe giúp mà không lấy tiền.',
+    options: [
+      { text: 'Gửi anh tiền uống nước nhưng anh từ chối', eqImpact: 15, resultMessage: 'Anh cười: "Giúp nhau là chính em ơi". Bạn thấy tin vào tình người hơn.' },
+      { text: 'Lấy số điện thoại anh để sau này cảm ơn', eqImpact: 10, resultMessage: 'Bạn có thêm một người anh xã hội tốt tính.' }
+    ]
+  },
+  {
+    id: 'event_bus_kindness',
+    name: 'Chuyến Xe Buýt Cuối Ngày',
+    description: 'Bạn ngủ quên trên xe buýt và đánh rơi ví. Sáng hôm sau nhận được cuộc gọi từ bác tài bảo đến bến nhận lại, không thiếu một đồng.',
+    options: [
+      { text: 'Viết thư cảm ơn gửi lên xí nghiệp xe buýt', eqImpact: 20, iqImpact: 5, resultMessage: 'Hành động đẹp của bạn giúp bác tài được tuyên dương.' },
+      { text: 'Mua giỏ quà đến cảm ơn bác tài', impact: -300000, eqImpact: 15, resultMessage: 'Bác tài xoa đầu bảo: "Cẩn thận lần sau nhé cháu".' }
     ]
   }
 ];

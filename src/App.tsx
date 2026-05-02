@@ -251,6 +251,10 @@ export default function App() {
     setTimeout(() => setNotification(null), 3000);
   };
 
+  const togglePause = () => {
+    setLife(prev => ({ ...prev, isPaused: !prev.isPaused }));
+  };
+
   // --- LIFESTYLE & STATS BUFFS ---
   const foodBuff = life.lifestyle.foodLevel >= 5 ? 0.15 : life.lifestyle.foodLevel === 4 ? 0.10 : life.lifestyle.foodLevel === 3 ? 0.05 : 0;
 
@@ -399,10 +403,10 @@ export default function App() {
 
 
   useEffect(() => {
-    if (gamePhase !== 'playing' || life.isGameOver || life.activeEvent || life.eventResult) return;
+    if (gamePhase !== 'playing' || life.isGameOver || life.activeEvent || life.eventResult || life.isPaused) return;
     const interval = setInterval(() => {
       setLife(prev => {
-        if (prev.isGameOver || prev.activeEvent || prev.eventResult) return prev;
+        if (prev.isGameOver || prev.activeEvent || prev.eventResult || prev.isPaused) return prev;
         // Nếu đang trong kỳ thi, dừng thời gian
         if (prev.examState?.isExamining) return prev;
 
@@ -700,7 +704,7 @@ export default function App() {
     }, TICK_INTERVAL);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [gamePhase, life.isGameOver, life.activeEvent, life.eventResult, life.isPaused]);
 
   const bribeExam = () => {
     if (life.money < 150000) {
@@ -2032,6 +2036,17 @@ export default function App() {
                         )}
                         <BookOpen className="w-3 h-3" />
                       </div>
+
+                      {/* 5. Pause/Resume Button */}
+                      <button 
+                        onClick={togglePause}
+                        className={`relative flex items-center justify-center p-1.5 rounded-xl border transition-all ${
+                          life.isPaused ? 'bg-primary-500/20 border-primary-500/40 text-primary-400 animate-pulse' : 'bg-white/5 border-white/5 text-slate-400 hover:bg-white/10'
+                        }`}
+                        title={life.isPaused ? "Tiếp tục" : "Tạm dừng"}
+                      >
+                        {life.isPaused ? <Play className="w-3.5 h-3.5 fill-current" /> : <Pause className="w-3.5 h-3.5 fill-current" />}
+                      </button>
                     </div>
                   </div>
 
