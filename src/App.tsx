@@ -131,6 +131,7 @@ export default function App() {
     };
   });
   const [activeTab, setActiveTab] = useState<'overview' | 'career' | 'activities' | 'library' | 'assets' | 'realestate' | 'wiki'>('overview');
+  const [examStep, setExamStep] = useState<string | null>(null);
   const [bookCategoryFilter, setBookCategoryFilter] = useState<string>('All');
   const [hideOwnedBooks, setHideOwnedBooks] = useState<boolean>(false);
   const [gamePhase, setGamePhase] = useState<'menu' | 'playing'>('menu');
@@ -234,6 +235,14 @@ export default function App() {
     
     if (grade > 12) return "Đã tốt nghiệp THPT";
     return `Lớp ${grade} - Kỳ ${semester}`;
+  };
+
+  // Helper for adding a one-off transaction notification
+  const triggerMoneyChange = (amount: number, type: 'income' | 'expense') => {
+    setLife(prev => ({
+      ...prev,
+      lastTransaction: { amount, time: prev.time, type }
+    }));
   };
 
   // Monitor Freelance completion
@@ -470,7 +479,10 @@ export default function App() {
             foodLevel,
             rentLevel,
             transportLevel
-          }
+          },
+          lastIncomeSurplus: dailyIncome > 0 ? (dailyIncome - dailyExpenses) : 0,
+          // Clear last transaction if time passed
+          lastTransaction: (prev.lastTransaction && newTime > prev.lastTransaction.time + 1) ? null : prev.lastTransaction
         };
 
         // 1. Refresh available jobs every 60 days (2 months)
@@ -702,6 +714,7 @@ export default function App() {
       return;
     }
 
+    triggerMoneyChange(eduInfo.cost, 'expense');
     setLife(prev => ({
       ...prev,
       money: prev.money - eduInfo.cost,
@@ -1023,6 +1036,7 @@ export default function App() {
     const hasReadingSkill = life.skills.includes('reading_books');
     const actualDuration = hasReadingSkill ? Math.floor(skill.duration * 0.85) : skill.duration;
 
+    triggerMoneyChange(skill.cost, 'expense');
     setLife(prev => ({
       ...prev,
       money: prev.money - skill.cost,
@@ -1054,6 +1068,7 @@ export default function App() {
       showNotification('Số dư không đủ để mua tài sản này!');
       return;
     }
+    triggerMoneyChange(asset.price, 'expense');
     setLife(prev => ({
       ...prev,
       money: prev.money - asset.price,
@@ -1195,6 +1210,7 @@ export default function App() {
       return;
     }
     
+    triggerMoneyChange(RETAKE_FEE, 'expense');
     setLife(prev => ({
       ...prev,
       money: prev.money - RETAKE_FEE,
@@ -1206,28 +1222,44 @@ export default function App() {
     }));
   };
 
-  const takeSkillExam = () => {
+  const takeSkillExam = async () => {
     if (!life.activeLearning || life.activeLearning.status !== 'ready_for_exam') return;
+    
+    setExamStep('Đang làm bài kiểm tra...');
+    await new Promise(r => setTimeout(r, 1200));
+    setExamStep('Đang chấm điểm...');
+    await new Promise(r => setTimeout(r, 1000));
+    setExamStep('Đang nộp kết quả...');
+    await new Promise(r => setTimeout(r, 800));
     
     const successChance = calculateExamSuccessChance(undefined, true);
     const success = Math.random() < successChance;
+    
+    setLife(prev => {
+      if (!prev.activeLearning) return prev;
+      if (success) {
+        const skill = SKILLS.find(s => s.id === prev.activeLearning!.skillId);
+        return {
+          ...prev,
+          skills: [...prev.skills, skill!.id],
+          activeLearning: null,
+          history: [...prev.history, `[Ngày ${prev.time}] Chúc mừng! Bạn đã vượt qua bài kiểm tra kỹ năng: ${skill!.name}.`].slice(-50)
+        };
+      } else {
+        return {
+          ...prev,
+          activeLearning: { ...prev.activeLearning!, status: 'failed_exam' },
+          history: [...prev.history, `[Ngày ${prev.time}] Bạn đã trượt bài kiểm tra kỹ năng. Cần nộp ${RETAKE_FEE.toLocaleString()}đ để thi lại.`].slice(-50)
+        };
+      }
+    });
+
     if (success) {
-      const skill = SKILLS.find(s => s.id === life.activeLearning!.skillId);
-      setLife(prev => ({
-        ...prev,
-        skills: [...prev.skills, skill!.id],
-        activeLearning: null,
-        history: [...prev.history, `[Ngày ${prev.time}] Chúc mừng! Bạn đã vượt qua bài kiểm tra kỹ năng: ${skill!.name}.`].slice(-50)
-      }));
-      showNotification(`Chúc mừng! Bạn đã thành thạo kỹ năng: ${skill!.name}!`);
+      showNotification("Chúc mừng! Bạn đã thi đỗ chứng chỉ!");
     } else {
-      setLife(prev => ({
-        ...prev,
-        activeLearning: { ...prev.activeLearning!, status: 'failed_exam' },
-        history: [...prev.history, `[Ngày ${prev.time}] Bạn đã trượt bài kiểm tra kỹ năng. Cần nộp ${RETAKE_FEE.toLocaleString()}đ để thi lại.`].slice(-50)
-      }));
-      showNotification("Bạn đã trượt bài kiểm tra kỹ năng!");
+      showNotification("Rất tiếc, bạn đã thi trượt.");
     }
+    setExamStep(null);
   };
 
   const retakeSkillExam = () => {
@@ -1615,12 +1647,40 @@ export default function App() {
                  <span className="text-[8px] font-bold text-slate-500">IQ:<span className="text-blue-400 ml-0.5">{life.iq}</span></span>
                  <span className="text-[8px] font-bold text-slate-500">EQ:<span className="text-pink-400 ml-0.5">{life.eq}</span></span>
                </div>
-               <div className="flex items-baseline gap-1">
-                 <h1 className="text-lg sm:text-2xl font-display font-black text-white tracking-tight truncate">
-                   {life.money.toLocaleString()}
-                 </h1>
-                 <span className="text-primary-500/60 font-black uppercase text-[7px] tracking-wider">VND</span>
-               </div>
+               
+                <div className="relative inline-flex items-baseline gap-1 w-fit">
+                  <div className="relative">
+                    <h1 className="text-lg sm:text-2xl font-display font-black text-white tracking-tight truncate">
+                      {life.money.toLocaleString()}
+                    </h1>
+                    
+                    {/* Floating Money Effects - '+' starts above the last digit */}
+                    <div className="absolute left-full -top-4 -ml-3 pointer-events-none flex flex-col items-start overflow-visible">
+                      {/* Priority 1: One-off Transactions */}
+                      {life.lastTransaction && life.time <= life.lastTransaction.time + 1 ? (
+                        <div
+                          key={`trans-${life.lastTransaction.time}`}
+                          className="money-float text-[10px] sm:text-xs font-black drop-shadow-md whitespace-nowrap"
+                          style={{ color: life.lastTransaction.type === 'income' ? '#34d399' : '#f87171' }}
+                        >
+                          {life.lastTransaction.type === 'income' ? '+' : '-'}{life.lastTransaction.amount.toLocaleString()}
+                        </div>
+                      ) : (
+                        /* Priority 2: Daily Surplus */
+                        life.lastIncomeSurplus !== 0 && (
+                          <div
+                            key={`income-${life.time}`}
+                            className="money-float text-[10px] sm:text-xs font-black drop-shadow-md whitespace-nowrap"
+                            style={{ color: life.lastIncomeSurplus > 0 ? '#34d399' : '#f87171' }}
+                          >
+                            {life.lastIncomeSurplus > 0 ? '+' : ''}{life.lastIncomeSurplus.toLocaleString()}
+                          </div>
+                        )
+                      )}
+                    </div>
+                  </div>
+                  <span className="text-primary-500/60 font-black uppercase text-[7px] tracking-wider">VND</span>
+                </div>
              </div>
              <div className="flex flex-col items-end gap-1 relative z-10 flex-shrink-0">
                <div className="flex items-center gap-1 px-1.5 py-0.5 bg-white/5 border border-white/10 rounded">
@@ -2031,9 +2091,20 @@ export default function App() {
                     />
                   </div>
                   {life.activeLearning.status === 'ready_for_exam' && (
-                    <button onClick={takeSkillExam} className="mt-4 w-full py-3 bg-emerald-500 text-black text-[10px] font-black uppercase tracking-[0.3em] rounded-2xl hover:scale-[1.02] transition-all shadow-lg">
-                      Làm bài kiểm tra cuối khóa
-                    </button>
+                    <div className="space-y-4">
+                      <div className="flex justify-between items-center bg-white/5 p-3 rounded-xl border border-white/5">
+                        <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Tỷ lệ đỗ dự kiến</span>
+                        <span className="text-xs font-black text-white">{Math.round(calculateExamSuccessChance(undefined, true) * 100)}%</span>
+                      </div>
+                      <button 
+                        onClick={takeSkillExam} 
+                        disabled={!!examStep}
+                        className="w-full py-3 bg-emerald-500 text-black text-[10px] font-black uppercase tracking-[0.3em] rounded-2xl hover:scale-[1.02] transition-all shadow-lg flex items-center justify-center gap-2"
+                      >
+                        {examStep ? <div className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" /> : <Play className="w-4 h-4 fill-current" />}
+                        {examStep || 'Bắt đầu dự thi'}
+                      </button>
+                    </div>
                   )}
                   {life.activeLearning.status === 'failed_exam' && (
                     <button onClick={retakeSkillExam} className="mt-4 w-full py-3 bg-orange-500 text-black text-[10px] font-black uppercase tracking-[0.3em] rounded-2xl hover:scale-[1.02] transition-all">
@@ -3110,9 +3181,11 @@ export default function App() {
                             </div>
                             <button 
                               onClick={takeSkillExam}
-                              className="w-full py-3 bg-emerald-500 hover:bg-emerald-400 text-black text-[10px] font-black uppercase tracking-widest rounded-xl shadow-lg transition-all active:scale-95"
+                              disabled={!!examStep}
+                              className="w-full py-3 bg-emerald-500 hover:bg-emerald-400 text-black text-[10px] font-black uppercase tracking-widest rounded-xl shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2"
                             >
-                              Bắt đầu dự thi
+                              {examStep ? <div className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" /> : <Play className="w-4 h-4 fill-current" />}
+                              {examStep || 'Bắt đầu dự thi'}
                             </button>
                           </motion.div>
                         )}

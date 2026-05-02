@@ -40,7 +40,9 @@ export const INITIAL_LIFE_STATE = {
   interviewState: null,
   transactions: [],
   motivations: [],
-  isGameOver: false
+  isGameOver: false,
+  lastIncomeSurplus: 0,
+  lastTransaction: null as { amount: number, time: number, type: 'income' | 'expense' } | null
 };
 
 export const EXAM_QUESTIONS_G10 = [
