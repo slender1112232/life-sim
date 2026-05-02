@@ -65,7 +65,9 @@ import {
   EXAM_QUESTIONS_G11,
   EXAM_QUESTIONS_G12,
   INTERVIEW_QUESTIONS,
-  EDUCATION_LABELS
+  EDUCATION_LABELS,
+  BOOK_POOL,
+  RANDOM_EVENTS
 } from './constants';
 
 const RETAKE_FEE = 500000;
@@ -87,28 +89,45 @@ const getAssetTypeLabel = (type: string) => {
   return labels[type] || type;
 };
 
+const generateRandomJobs = () => {
+  const entryLevel = PART_TIME_JOBS_POOL.filter(j => !j.requiredSkill).sort(() => 0.5 - Math.random());
+  const skilled = PART_TIME_JOBS_POOL.filter(j => j.requiredSkill).sort(() => 0.5 - Math.random());
+  
+  const selected = [
+    ...entryLevel.slice(0, 3),
+    ...skilled.slice(0, 2)
+  ];
+
+  return selected.map((job, index) => ({
+    ...job,
+    id: `pt-${Date.now()}-${index}`
+  }));
+};
+
+const generateLibraryBooks = () => {
+  // Lấy ngẫu nhiên 20 cuốn từ pool khổng lồ
+  return [...BOOK_POOL]
+    .sort(() => 0.5 - Math.random())
+    .slice(0, 20)
+    .map((book, index) => ({
+      ...book,
+      id: `book-${Date.now()}-${index}`,
+      dailyMaintenanceCost: 0
+    })) as LifeAsset[];
+};
+
 export default function App() {
   const [life, setLife] = useState<LifeState>(() => {
-    const entryLevel = PART_TIME_JOBS_POOL.filter(j => !j.requiredSkill).sort(() => 0.5 - Math.random());
-    const skilled = PART_TIME_JOBS_POOL.filter(j => j.requiredSkill).sort(() => 0.5 - Math.random());
-    
-    const initialJobs = [
-      ...entryLevel.slice(0, 3),
-      ...skilled.slice(0, 2)
-    ].map((job, index) => ({
-      ...job,
-      id: `pt-init-${index}`
-    }));
-
     return {
       ...INITIAL_LIFE_STATE,
-      availablePartTimeJobs: initialJobs,
+      availablePartTimeJobs: generateRandomJobs(),
+      availableBooks: generateLibraryBooks(),
       lifestyle: {
         ...INITIAL_LIFE_STATE.lifestyle
       }
     };
   });
-  const [activeTab, setActiveTab] = useState<'overview' | 'career' | 'activities' | 'assets' | 'realestate' | 'wiki'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'career' | 'activities' | 'library' | 'assets' | 'realestate' | 'wiki'>('overview');
   const [jobSort, setJobSort] = useState<'salary' | 'fee' | 'education'>('salary');
   const [jobEduFilter, setJobEduFilter] = useState<EducationLevel | 'All'>('All');
   const [notification, setNotification] = useState<string | null>(null);
@@ -153,21 +172,6 @@ export default function App() {
     }
     prevPartTimeRef.current = life.currentPartTime;
   }, [life.currentPartTime]);
-
-  const generateRandomJobs = () => {
-    const entryLevel = PART_TIME_JOBS_POOL.filter(j => !j.requiredSkill).sort(() => 0.5 - Math.random());
-    const skilled = PART_TIME_JOBS_POOL.filter(j => j.requiredSkill).sort(() => 0.5 - Math.random());
-    
-    const selected = [
-      ...entryLevel.slice(0, 3),
-      ...skilled.slice(0, 2)
-    ];
-
-    return selected.map((job, index) => ({
-      ...job,
-      id: `pt-${Date.now()}-${index}`
-    }));
-  };
 
   // Tính toán tài chính hàng ngày (cho mỗi giây/tick)
   // Giả định 1 tick = 1 ngày trong game để nhanh hơn
@@ -405,6 +409,12 @@ export default function App() {
         // 1. Refresh available jobs every 60 days (2 months)
         if (newTime % 60 === 0) {
           newState.availablePartTimeJobs = generateRandomJobs();
+        }
+
+        // 1.2 Refresh Library every 180 days (6 months)
+        if (newTime % 180 === 0) {
+          newState.availableBooks = generateLibraryBooks();
+          showNotification("Thư viện đã nhập thêm đầu sách mới!");
         }
 
         // 1.1 Random Events logic (mỗi 30 ngày có 40% xảy ra)
@@ -940,12 +950,9 @@ export default function App() {
     const asset = life.assets[assetIdx];
     if (!asset) return;
     
-    let iqGain = 0;
-    let eqGain = 0;
+    let iqGain = asset.type === 'Book_IQ' ? (asset.impact || 2) : 0;
+    let eqGain = asset.type === 'Book_EQ' ? (asset.impact || 2) : 0;
     let skillRewardId = asset.rewardSkillId;
-    
-    if (asset.type === 'Book_IQ') iqGain = 2;
-    if (asset.type === 'Book_EQ') eqGain = 2;
     
     setLife(prev => {
       const newState = { ...prev };
@@ -1676,8 +1683,9 @@ export default function App() {
                   </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {ASSETS_MARKET.filter(a => a.type.startsWith('Book_')).map(book => {
+                  {life.availableBooks.map(book => {
                     const canAfford = life.money >= book.price;
+                    const isOwned = life.assets.some(a => a.name === book.name);
                     const hasPrereq = book.rewardSkillId ? (() => {
                       const skill = SKILLS.find(s => s.id === book.rewardSkillId);
                       return !skill?.prerequisiteSkillId || life.skills.includes(skill.prerequisiteSkillId);
@@ -1689,43 +1697,54 @@ export default function App() {
                     })() : null;
                     
                     return (
-                      <div key={book.id} className="bg-white/5 border border-white/5 p-6 rounded-3xl hover:bg-white/10 hover:border-white/10 transition-all">
-                        <div className="flex justify-between items-start mb-4">
-                          <div className="flex gap-3">
-                            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
-                              book.type === 'Book_IQ' ? 'bg-blue-500/10 text-blue-400' :
-                              book.type === 'Book_EQ' ? 'bg-pink-500/10 text-pink-400' :
-                              'bg-orange-500/10 text-orange-400'
-                            }`}>
-                              <Sparkles className="w-6 h-6" />
-                            </div>
-                            <div>
-                              <div className="font-black text-base text-white tracking-tighter leading-tight">{book.name}</div>
-                              <div className="text-[10px] text-slate-500 uppercase font-black tracking-[0.2em] mt-1">
-                                {book.type === 'Book_IQ' ? 'Sách IQ (+2)' : book.type === 'Book_EQ' ? 'Sách EQ (+2)' : '📖 Sách kỹ năng'}
+                      <div key={book.id} className="bg-white/5 border border-white/5 p-6 rounded-3xl hover:bg-white/10 hover:border-white/10 transition-all flex flex-col justify-between">
+                        <div>
+                          <div className="flex justify-between items-start mb-4">
+                            <div className="flex gap-3">
+                              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
+                                book.type === 'Book_IQ' ? 'bg-blue-500/10 text-blue-400' :
+                                book.type === 'Book_EQ' ? 'bg-pink-500/10 text-pink-400' :
+                                'bg-orange-500/10 text-orange-400'
+                              }`}>
+                                <Sparkles className="w-6 h-6" />
+                              </div>
+                              <div>
+                                <div className="font-black text-base text-white tracking-tighter leading-tight">{book.name}</div>
+                                <div className="text-[10px] text-slate-500 uppercase font-black tracking-[0.2em] mt-1">
+                                  {book.category === 'Science' ? 'Khoa học' : book.category === 'Arts' ? 'Tâm lý' : book.category === 'Finance' ? 'Tài chính' : 'Văn học'}
+                                </div>
                               </div>
                             </div>
+                            <div className="text-emerald-400 font-mono font-black text-sm">{(book.price / 1000).toLocaleString()}k</div>
                           </div>
-                          <div className="text-emerald-400 font-mono font-black text-sm">{(book.price / 1000000).toFixed(1)}M</div>
-                        </div>
-                        {book.rewardSkillId && (
-                          <div className="mb-4 text-[10px]">
-                            <span className="text-orange-400 font-bold">Mở khóa: {SKILLS.find(s => s.id === book.rewardSkillId)?.name}</span>
+
+                          <div className="mb-4 space-y-1">
+                            {book.impact && (
+                              <div className={`text-[10px] font-black uppercase ${book.type === 'Book_IQ' ? 'text-blue-400' : 'text-pink-400'}`}>
+                                Tác dụng: +{book.impact} {book.type === 'Book_IQ' ? 'IQ' : 'EQ'}
+                              </div>
+                            )}
+                            {book.rewardSkillId && (
+                              <div className="text-[10px] text-orange-400 font-black uppercase">
+                                Kỹ năng: {SKILLS.find(s => s.id === book.rewardSkillId)?.name}
+                              </div>
+                            )}
                             {!hasPrereq && prereqName && (
-                              <div className="text-red-400/70 mt-1">⚠ Yêu cầu: {prereqName}</div>
+                              <div className="text-red-400/70 text-[9px] font-bold uppercase italic">⚠ Yêu cầu: {prereqName}</div>
                             )}
                           </div>
-                        )}
+                        </div>
+
                         <button 
                           onClick={() => buyAsset(book)}
-                          disabled={!canAfford || !hasPrereq}
+                          disabled={!canAfford || !hasPrereq || isOwned}
                           className={`w-full py-3 rounded-2xl text-[10px] font-black uppercase tracking-[0.3em] transition-all ${
-                            canAfford && hasPrereq
+                            canAfford && hasPrereq && !isOwned
                               ? 'bg-white text-black hover:scale-[1.02] shadow-lg active:scale-95' 
                               : 'bg-white/5 text-slate-700 cursor-not-allowed'
                           }`}
                         >
-                          {!hasPrereq ? `Cần: ${prereqName}` : canAfford ? 'Mua ngay' : `Thiếu ${(book.price - life.money).toLocaleString()}đ`}
+                          {isOwned ? 'Đã sở hữu' : !hasPrereq ? `Cần: ${prereqName}` : canAfford ? 'Mua ngay' : `Thiếu ${(book.price - life.money).toLocaleString()}đ`}
                         </button>
                       </div>
                     );

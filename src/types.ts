@@ -24,6 +24,9 @@ export interface LifeAsset {
   dailyMaintenanceCost: number;
   type: string;
   rewardSkillId?: string;
+  impact?: number;
+  category?: string;
+  triggerEventId?: string;
 }
 
 export interface ActiveEducation {
@@ -83,6 +86,7 @@ export interface LifeState {
   pendingJobApplication: JobApplication | null;
   currentPartTime: PartTimeJob | null;
   availablePartTimeJobs: PartTimeJob[];
+  availableBooks: LifeAsset[];
   skills: string[]; // IDs of learned skills
   activeLearning: ActiveLearning | null;
   assets: LifeAsset[];
