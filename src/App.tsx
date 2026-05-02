@@ -1675,6 +1675,28 @@ export default function App() {
               exit={{ opacity: 0, scale: 0.98 }} 
               className="space-y-6"
             >
+              {/* Motivations Section - Top for Mobile, Horizontal for PC */}
+              {life.motivations && life.motivations.length > 0 && (
+                <div className="bg-gradient-to-br from-indigo-500/10 to-purple-500/10 border border-white/5 p-5 sm:p-6 rounded-[32px] relative overflow-hidden group shadow-xl shadow-indigo-500/5">
+                  <div className="absolute top-0 right-0 p-4 opacity-10">
+                    <Quote className="w-12 h-12 text-indigo-400" />
+                  </div>
+                  <div className="flex items-center gap-2 mb-4">
+                    <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
+                    <h3 className="text-[10px] font-black text-indigo-400 uppercase tracking-[0.3em]">Kim chỉ nam</h3>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {life.motivations.map((m, i) => (
+                      <div key={i} className="relative pl-4 border-l-2 border-indigo-500/30">
+                        <p className="text-[11px] text-slate-300 font-medium leading-relaxed italic group-hover:text-white transition-colors">
+                          "{m}"
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Top Stats Overview */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {/* Education Card */}
@@ -1918,28 +1940,6 @@ export default function App() {
                 </div>
 
                 <div className="space-y-6">
-                  {/* Motivations Section */}
-                  {life.motivations && life.motivations.length > 0 && (
-                    <div className="bg-gradient-to-br from-indigo-500/10 to-purple-500/10 border border-white/5 p-6 rounded-[32px] relative overflow-hidden group shadow-xl shadow-indigo-500/5">
-                      <div className="absolute top-0 right-0 p-4 opacity-10">
-                        <Quote className="w-12 h-12 text-indigo-400" />
-                      </div>
-                      <div className="flex items-center gap-2 mb-4">
-                        <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-                        <h3 className="text-[10px] font-black text-indigo-400 uppercase tracking-[0.3em]">Kim chỉ nam</h3>
-                      </div>
-                      <div className="space-y-4">
-                        {life.motivations.map((m, i) => (
-                          <div key={i} className="relative pl-4 border-l-2 border-indigo-500/30">
-                            <p className="text-[11px] text-slate-300 font-medium leading-relaxed italic group-hover:text-white transition-colors">
-                              "{m}"
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
                   {/* Transaction History - Bank Statement Style */}
                   <div className="bg-zinc-900 border border-white/5 p-6 rounded-3xl flex flex-col h-[300px]">
                     <div className="flex justify-between items-center mb-6">
