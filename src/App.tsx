@@ -35,7 +35,8 @@ import {
   Play,
   Heart,
   Coins,
-  Quote
+  Quote,
+  Truck
 } from 'lucide-react';
 import { 
   LifeState, 
@@ -92,13 +93,23 @@ const getAssetTypeLabel = (type: string) => {
   return labels[type] || type;
 };
 
-const generateRandomJobs = () => {
+const generateRandomJobs = (transportLevel: number = 0, hasBicycle: boolean = false) => {
   const entryLevel = PART_TIME_JOBS_POOL.filter(j => !j.requiredSkill).sort(() => 0.5 - Math.random());
   const skilled = PART_TIME_JOBS_POOL.filter(j => j.requiredSkill).sort(() => 0.5 - Math.random());
   
+  // New Formula:
+  // - Entry: Base 3 + 1 per level. Special: Level 1 (Bicycle) requires owning a bicycle.
+  let entryBonus = transportLevel;
+  if (transportLevel === 1 && !hasBicycle) {
+    entryBonus = 0;
+  }
+  
+  // - Skilled: Base 2 + 1 per level starting from Level 3 (Xe ôm)
+  let skilledBonus = transportLevel >= 3 ? (transportLevel - 2) : 0;
+
   const selected = [
-    ...entryLevel.slice(0, 3),
-    ...skilled.slice(0, 2)
+    ...entryLevel.slice(0, 3 + entryBonus),
+    ...skilled.slice(0, 2 + skilledBonus)
   ];
 
   return selected.map((job, index) => ({
@@ -123,14 +134,15 @@ export default function App() {
   const [life, setLife] = useState<LifeState>(() => {
     return {
       ...INITIAL_LIFE_STATE,
-      availablePartTimeJobs: generateRandomJobs(),
+      availablePartTimeJobs: generateRandomJobs(INITIAL_LIFE_STATE.lifestyle.transportLevel, false),
       availableBooks: generateLibraryBooks(),
       lifestyle: {
         ...INITIAL_LIFE_STATE.lifestyle
       }
     };
   });
-  const [activeTab, setActiveTab] = useState<'overview' | 'career' | 'activities' | 'library' | 'assets' | 'realestate' | 'wiki'>('overview');
+  
+   const [activeTab, setActiveTab] = useState<'overview' | 'career' | 'activities' | 'library' | 'assets' | 'realestate' | 'wiki'>('overview');
   const [examStep, setExamStep] = useState<string | null>(null);
   const [bookCategoryFilter, setBookCategoryFilter] = useState<string>('All');
   const [hideOwnedBooks, setHideOwnedBooks] = useState<boolean>(false);
@@ -373,19 +385,36 @@ export default function App() {
         let eqGain = 0;
 
         if (updatedActiveEducation && !updatedActiveEducation.isPaused && (!updatedActiveEducation.status || updatedActiveEducation.status === 'studying')) {
-          const studySpeed = updatedActiveEducation.isIntensive ? 2 : 1;
-          intensiveStudyCost = updatedActiveEducation.isIntensive ? 50000 : 0; // Học tăng cường tốn 50k/ngày
-
-          // Trường dân lập: tăng nhẹ IQ/EQ thụ động mỗi 20 ngày
-          if (isPrivate && newTime % 20 === 0) {
-            iqGain = Math.random() < 0.5 ? 1 : 0;
-            eqGain = Math.random() < 0.5 ? 1 : 0;
+          const hasHouse = prev.assets.some(a => a.type === 'House');
+          let rentStudySpeed = 1.0;
+          if (hasHouse) {
+            rentStudySpeed = 1.6;
+          } else {
+            const r = prev.lifestyle.rentLevel;
+            if (r === 1) rentStudySpeed = 0.8;
+            else if (r === 2) rentStudySpeed = 1.05;
+            else if (r === 3) rentStudySpeed = 1.10;
+            else if (r === 4) rentStudySpeed = 1.20;
+            else if (r === 5) rentStudySpeed = 1.35;
+            else if (r === 6) rentStudySpeed = 1.50;
           }
+
+          const baseSpeed = updatedActiveEducation.isIntensive ? 2 : 1;
+          const finalStudySpeed = baseSpeed * rentStudySpeed;
+          
+          intensiveStudyCost = updatedActiveEducation.isIntensive ? 50000 : 0;
 
           updatedActiveEducation = {
             ...updatedActiveEducation,
-            totalDaysStudied: (updatedActiveEducation.totalDaysStudied || 0) + studySpeed
+            totalDaysStudied: (updatedActiveEducation.totalDaysStudied || 0) + finalStudySpeed
           };
+
+          // Trường dân lập: tăng nhẹ IQ/EQ thụ động mỗi 20 ngày
+          const isPrivateActual = updatedActiveEducation.type === 'Private';
+          if (isPrivateActual && newTime % 20 === 0) {
+            iqGain = Math.random() < 0.5 ? 1 : 0;
+            eqGain = Math.random() < 0.5 ? 1 : 0;
+          }
         }
 
         const hsElapsed = updatedActiveEducation?.level === 'Highschool' ? (updatedActiveEducation.totalDaysStudied || 0) : 0;
@@ -485,9 +514,12 @@ export default function App() {
           lastTransaction: (prev.lastTransaction && newTime > prev.lastTransaction.time + 1) ? null : prev.lastTransaction
         };
 
-        // 1. Refresh available jobs every 60 days (2 months)
-        if (newTime % 60 === 0) {
-          newState.availablePartTimeJobs = generateRandomJobs();
+        // 1. Refresh available jobs dynamically based on Food Level
+        // Base: 90 days. Each food level adds 15 days (better focus/stamina)
+        const freelancerInterval = 90 + (prev.lifestyle.foodLevel * 15);
+        if (newTime % freelancerInterval === 0) {
+          const hasBicycle = prev.assets.some(a => a.type === 'Vehicle_Bicycle');
+          newState.availablePartTimeJobs = generateRandomJobs(prev.lifestyle.transportLevel, hasBicycle);
         }
 
         // 1.2 Refresh Library every 180 days (6 months)
@@ -532,9 +564,30 @@ export default function App() {
 
         // 4. Kiểm tra hoàn thành học kỹ năng
         if (prev.activeLearning && (!prev.activeLearning.status || prev.activeLearning.status === 'studying')) {
-          const elapsed = newTime - prev.activeLearning.startTime;
-          if (elapsed >= prev.activeLearning.duration) {
-            newState.activeLearning = { ...prev.activeLearning, status: 'ready_for_exam' };
+          const hasHouse = prev.assets.some(a => a.type === 'House');
+          let rentStudySpeed = 1.0;
+          if (hasHouse) {
+            rentStudySpeed = 1.6;
+          } else {
+            const r = prev.lifestyle.rentLevel;
+            if (r === 1) rentStudySpeed = 0.8;
+            else if (r === 2) rentStudySpeed = 1.05;
+            else if (r === 3) rentStudySpeed = 1.10;
+            else if (r === 4) rentStudySpeed = 1.20;
+            else if (r === 5) rentStudySpeed = 1.35;
+            else if (r === 6) rentStudySpeed = 1.50;
+          }
+
+          const currentProgress = prev.activeLearning.progress || 0;
+          const newProgress = currentProgress + rentStudySpeed;
+          
+          newState.activeLearning = {
+            ...prev.activeLearning,
+            progress: newProgress
+          };
+
+          if (newProgress >= prev.activeLearning.duration) {
+            newState.activeLearning = { ...newState.activeLearning, status: 'ready_for_exam' };
             newState.history = [...prev.history, `[Ngày ${newTime}] Đã hoàn thành khóa học kỹ năng. Hãy thực hiện bài kiểm tra cuối khóa!`].slice(-50);
             showNotification("Bạn đã hoàn thành khóa học kỹ năng!");
           }
@@ -812,10 +865,11 @@ export default function App() {
       showNotification('Số dư không đủ để thuê môi giới!');
       return;
     }
+    const hasBicycle = life.assets.some(a => a.type === 'Vehicle_Bicycle');
     setLife(prev => ({
       ...prev,
       money: prev.money - BROKER_FEE,
-      availablePartTimeJobs: generateRandomJobs(),
+      availablePartTimeJobs: generateRandomJobs(prev.lifestyle.transportLevel, hasBicycle),
       history: [...prev.history, `[Ngày ${prev.time}] Đã thuê môi giới tìm việc mới (-${BROKER_FEE.toLocaleString()} VND).`].slice(-50)
     }));
   };
@@ -1043,7 +1097,8 @@ export default function App() {
       activeLearning: {
         skillId: skill.id,
         startTime: prev.time,
-        duration: actualDuration
+        duration: actualDuration,
+        progress: 0
       },
       history: [...prev.history, `[Ngày ${prev.time}] Bắt đầu học kỹ năng: ${skill.name}. Dự kiến mất ${actualDuration} ngày${hasReadingSkill ? ' (Đã giảm 15%)' : ''}.`].slice(-50)
     }));
@@ -1133,18 +1188,28 @@ export default function App() {
   const calculateExamSuccessChance = (level?: EducationLevel, isSkill = false) => {
     const currentFoodBuff = life.lifestyle.foodLevel >= 5 ? 0.15 : life.lifestyle.foodLevel === 4 ? 0.10 : life.lifestyle.foodLevel === 3 ? 0.05 : 0;
     const hasHouse = life.assets.some(a => a.type === 'House');
-    const rentDebuff = (!hasHouse && life.lifestyle.rentLevel === 1) ? -0.10 : 0;
+    let rentBuff = 0;
+    if (!hasHouse) {
+      if (life.lifestyle.rentLevel === 1) rentBuff = -0.10;
+      else if (life.lifestyle.rentLevel === 2) rentBuff = 0.02;
+      else if (life.lifestyle.rentLevel === 3) rentBuff = 0.05;
+      else if (life.lifestyle.rentLevel === 4) rentBuff = 0.10;
+      else if (life.lifestyle.rentLevel === 5) rentBuff = 0.15;
+      else if (life.lifestyle.rentLevel === 6) rentBuff = 0.25;
+    } else {
+      rentBuff = 0.30; 
+    }
     const readingBuff = life.skills.includes('reading_books') ? 0.05 : 0;
     const privateEduBuff = (life.activeEducation?.type === 'Private' && !isSkill) ? 0.15 : 0;
     
     if (isSkill) {
       const eqBonus = (life.eq - 100) * 0.002;
-      return Math.min(0.98, Math.max(0.01, 0.8 + currentFoodBuff + rentDebuff + readingBuff + eqBonus));
+      return Math.min(0.98, Math.max(0.01, 0.8 + currentFoodBuff + rentBuff + readingBuff + eqBonus));
     } else if (level) {
       const eduRanks: Record<EducationLevel, number> = { 'JuniorHigh': 0, 'Highschool': 1, 'Vocational': 2, 'University': 3, 'PHD': 4 };
       const difficulty = eduRanks[level] * 0.05;
       const iqBonus = (life.iq - 100) * 0.002;
-      return Math.min(0.98, Math.max(0.01, 0.85 - difficulty + currentFoodBuff + rentDebuff + readingBuff + privateEduBuff + iqBonus));
+      return Math.min(0.98, Math.max(0.01, 0.85 - difficulty + currentFoodBuff + rentBuff + readingBuff + privateEduBuff + iqBonus));
     }
     return 0;
   };
@@ -2080,14 +2145,14 @@ export default function App() {
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-bold text-white">{SKILLS.find(s => s.id === life.activeLearning?.skillId)?.name}</span>
                     <span className="text-[10px] text-slate-400 font-bold tabular-nums">
-                      Còn {life.activeLearning.duration - (life.time - life.activeLearning.startTime)} ngày
+                      Còn {Math.max(0, Math.ceil(life.activeLearning.duration - (life.activeLearning.progress || 0)))} ngày
                     </span>
                   </div>
                   <div className="bg-white/5 h-2 rounded-full overflow-hidden mt-3">
                     <motion.div 
                       className="h-full bg-emerald-500 rounded-full"
                       initial={{ width: 0 }}
-                      animate={{ width: `${((life.time - life.activeLearning.startTime) / life.activeLearning.duration) * 100}%` }}
+                      animate={{ width: `${((life.activeLearning.progress || 0) / life.activeLearning.duration) * 100}%` }}
                     />
                   </div>
                   {life.activeLearning.status === 'ready_for_exam' && (
@@ -2483,12 +2548,15 @@ export default function App() {
                    {/* Công việc Freelancer */}
                    <div className="space-y-4">
                       <div className="flex justify-between items-center pl-2">
-                        <div className="flex flex-col items-start gap-1">
-                          <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">Cơ hội Freelancer</h3>
-                          <div className="text-[9px] font-bold text-emerald-500/60 uppercase tracking-tighter">
-                            Làm mới tự động sau {60 - (life.time % 60)} ngày
-                          </div>
-                        </div>
+                         <div className="flex flex-col items-start gap-1">
+                           <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">Cơ hội Freelancer</h3>
+                           <div className="text-[9px] font-bold text-emerald-500/60 uppercase tracking-tighter">
+                             {(() => {
+                               const interval = 90 + (life.lifestyle.foodLevel * 15);
+                               return `Làm mới tự động sau ${interval - (life.time % interval)} ngày`;
+                             })()}
+                           </div>
+                         </div>
                         <button 
                           onClick={refreshBrokerJobs}
                           disabled={life.money < BROKER_FEE}
@@ -3162,13 +3230,13 @@ export default function App() {
                             </div>
                             <span className="text-sm font-bold text-white">{SKILLS.find(s => s.id === life.activeLearning?.skillId)?.name}</span>
                           </div>
-                          <span className="text-[10px] font-black text-emerald-400">{Math.round(((life.time - life.activeLearning.startTime) / life.activeLearning.duration) * 100)}%</span>
+                          <span className="text-[10px] font-black text-emerald-400">{Math.round(((life.activeLearning.progress || 0) / life.activeLearning.duration) * 100)}%</span>
                         </div>
                         <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
                           <motion.div 
                             className="h-full bg-emerald-500"
                             initial={{ width: 0 }}
-                            animate={{ width: `${Math.min(100, ((life.time - life.activeLearning.startTime) / life.activeLearning.duration) * 100)}%` }}
+                            animate={{ width: `${Math.min(100, ((life.activeLearning.progress || 0) / life.activeLearning.duration) * 100)}%` }}
                           />
                         </div>
 
@@ -3411,6 +3479,26 @@ export default function App() {
                         * Sao kê ghi lại mọi biến động từ sự kiện và mua sắm.
                       </p>
                     </div>
+
+                    <h3 className="flex items-center gap-2 text-sm font-black text-indigo-400 uppercase tracking-widest pt-4">
+                      <Truck className="w-4 h-4" /> Giao thông & Cơ hội
+                    </h3>
+                    <div className="bg-white/5 border border-white/5 p-5 rounded-2xl space-y-3">
+                      <p className="text-xs text-slate-300 leading-relaxed">
+                        Phương tiện di chuyển ảnh hưởng trực tiếp đến số lượng việc làm Freelancer (Cấp cao thay thế cấp thấp):
+                      </p>
+                      <ul className="space-y-1.5">
+                        <li className="text-[9px] text-slate-400 flex items-center gap-2">
+                          <Check className="w-3 h-3 text-indigo-500" /> +1 việc/cấp độ phổ thông, +1 việc/cấp độ kỹ năng (từ Cấp 3).
+                        </li>
+                        <li className="text-[9px] text-slate-400 flex items-center gap-2">
+                          <Check className="w-3 h-3 text-indigo-500" /> Xe đạp (Cấp 1) yêu cầu phải sở hữu vật phẩm Xe đạp.
+                        </li>
+                        <li className="text-[9px] text-slate-400 flex items-center gap-2">
+                          <Check className="w-3 h-3 text-indigo-500" /> Danh sách việc tự động làm mới mỗi <b>90 - 165 ngày</b> tùy chế độ ăn.
+                        </li>
+                      </ul>
+                    </div>
                   </div>
 
                   {/* Giáo dục Section */}
@@ -3479,6 +3567,10 @@ export default function App() {
                         <p className="text-[10px] text-slate-400">Danh mục sách được làm mới mỗi 6 tháng (180 ngày). Hãy săn tìm các đầu sách hiếm!</p>
                       </div>
                       <div>
+                        <div className="text-[10px] font-black text-emerald-400 uppercase mb-2">Freelancer 90 ngày</div>
+                        <p className="text-[10px] text-slate-400">Danh sách việc làm Freelancer tự động làm mới mỗi 3 tháng (90 ngày). Có thể dùng <b>Môi giới</b> để làm mới ngay lập tức.</p>
+                      </div>
+                      <div>
                         <div className="text-[10px] font-black text-orange-400 uppercase mb-2">Sách đặc biệt (Risky)</div>
                         <p className="text-[10px] text-slate-400 italic">Một số cuốn sách có thể kích hoạt sự kiện ngay khi đọc (Trúng số, hack bank...). Hãy cẩn thận!</p>
                       </div>
@@ -3495,11 +3587,11 @@ export default function App() {
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       <div className="bg-white/5 border border-white/5 p-4 rounded-2xl">
                         <div className="text-[10px] font-black text-orange-400 uppercase mb-1">Chế độ Ăn uống</div>
-                        <p className="text-[9px] text-slate-400 leading-relaxed">Ăn mức 4/5 giúp tăng <b>10-15%</b> tỷ lệ đỗ mọi kỳ thi (não bộ được cung cấp đủ chất).</p>
+                        <p className="text-[9px] text-slate-400 leading-relaxed">Cấp độ ăn uống cao hơn sẽ <b>thay thế</b> mức thấp. Tăng <b>10-15%</b> tỷ lệ đỗ thi và kéo dài thời hạn Freelancer thêm <b>15-75 ngày</b>.</p>
                       </div>
                       <div className="bg-white/5 border border-white/5 p-4 rounded-2xl">
-                        <div className="text-[10px] font-black text-blue-400 uppercase mb-1">Chỉ số EQ</div>
-                        <p className="text-[9px] text-slate-400 leading-relaxed">Cứ mỗi 10 điểm EQ trên mức 100, bạn được <b>+1 lần sai</b> khi phỏng vấn xin việc.</p>
+                        <div className="text-[10px] font-black text-blue-400 uppercase mb-1">Môi trường Cư trú</div>
+                        <p className="text-[9px] text-slate-400 leading-relaxed">Nơi ở chất lượng cao (Căn hộ trở lên) giúp tăng <b>10-25%</b> tỷ lệ đỗ thi và tăng tốc độ học tập lên tới <b>1.5x - 1.6x</b>.</p>
                       </div>
                       <div className="bg-white/5 border border-white/5 p-4 rounded-2xl">
                         <div className="text-[10px] font-black text-emerald-400 uppercase mb-1">Thói quen Đọc sách</div>

@@ -274,31 +274,31 @@ export const DAILY_CONSUMPTION = {
 };
 
 export const FOOD_LEVELS = [
-  { name: 'Ăn cùng gia đình', cost: 0, availability: 'family_only', buffDesc: '' },
-  { name: 'Mì gói cầm hơi', cost: 30000, availability: 'independent_only', buffDesc: '' },
-  { name: 'Cơm bình dân', cost: 80000, availability: 'independent_only', buffDesc: '' },
-  { name: 'Cơm văn phòng', cost: 150000, availability: 'independent_only', buffDesc: '+5% Tỷ lệ đỗ thi/kiểm tra' },
-  { name: 'Nhà hàng sang trọng', cost: 500000, availability: 'always', buffDesc: '+10% Tỷ lệ đỗ thi/kiểm tra' },
-  { name: 'Đầu bếp riêng', cost: 2000000, availability: 'always', buffDesc: '+15% Tỷ lệ đỗ thi/kiểm tra' },
+  { name: 'Ăn cùng gia đình', cost: 0, availability: 'family_only', buffDesc: 'Mặc định (90 ngày Freelancer)' },
+  { name: 'Mì gói cầm hơi', cost: 30000, availability: 'independent_only', buffDesc: '+15 ngày hạn Freelancer' },
+  { name: 'Cơm bình dân', cost: 80000, availability: 'independent_only', buffDesc: '+30 ngày hạn Freelancer' },
+  { name: 'Cơm văn phòng', cost: 150000, availability: 'independent_only', buffDesc: '+45 ngày Freelancer, +5% Tỷ lệ đỗ' },
+  { name: 'Nhà hàng sang trọng', cost: 500000, availability: 'always', buffDesc: '+60 ngày Freelancer, +10% Tỷ lệ đỗ' },
+  { name: 'Đầu bếp riêng', cost: 2000000, availability: 'always', buffDesc: '+75 ngày Freelancer, +15% Tỷ lệ đỗ' },
 ];
 
 export const RENT_LEVELS = [
-  { name: 'Ở với phụ huynh', cost: 0, availability: 'family_only', buffDesc: '' },
-  { name: 'Gầm cầu / Khu ổ chuột', cost: 10000, availability: 'independent_only', buffDesc: '-10% Tỷ lệ đỗ (Mệt mỏi)' },
-  { name: 'Ký túc xá / Ở ghép', cost: 40000, availability: 'independent_only', buffDesc: '' },
-  { name: 'Phòng trọ sinh viên', cost: 100000, availability: 'independent_only', buffDesc: '' },
-  { name: 'Căn hộ chung cư', cost: 250000, availability: 'independent_only', buffDesc: '+1 lần sai (Phỏng vấn)' },
-  { name: 'Căn hộ cao cấp', cost: 700000, availability: 'independent_only', buffDesc: '+2 lần sai (Phỏng vấn)' },
-  { name: 'Penthouse', cost: 3000000, availability: 'always', buffDesc: '+2 lần sai (Phỏng vấn)' },
+  { name: 'Ở với phụ huynh', cost: 0, availability: 'family_only', buffDesc: 'Mặc định' },
+  { name: 'Gầm cầu / Khu ổ chuột', cost: 10000, availability: 'independent_only', buffDesc: '-10% Tỷ lệ đỗ, Giảm 20% tốc độ học' },
+  { name: 'Ký túc xá / Ở ghép', cost: 40000, availability: 'independent_only', buffDesc: '+2% Tỷ lệ đỗ, +5% tốc độ học' },
+  { name: 'Phòng trọ sinh viên', cost: 100000, availability: 'independent_only', buffDesc: '+5% Tỷ lệ đỗ, +10% tốc độ học' },
+  { name: 'Căn hộ chung cư', cost: 250000, availability: 'independent_only', buffDesc: '+10% Tỷ lệ đỗ, +20% tốc độ học, +1 lần sai PV' },
+  { name: 'Căn hộ cao cấp', cost: 700000, availability: 'independent_only', buffDesc: '+15% Tỷ lệ đỗ, +35% tốc độ học, +2 lần sai PV' },
+  { name: 'Penthouse / Biệt thự', cost: 3000000, availability: 'always', buffDesc: '+25% Tỷ lệ đỗ, +50% tốc độ học, +3 lần sai PV' },
 ];
 
 export const TRANSPORT_LEVELS = [
-  { name: 'Đi bộ', cost: 0, buffDesc: '' },
-  { name: 'Xe đạp', cost: 5000, buffDesc: '' },
-  { name: 'Xe buýt công cộng', cost: 20000, buffDesc: '' },
-  { name: 'Xe ôm / Grab', cost: 80000, buffDesc: 'Duyệt hồ sơ nhanh hơn 1 ngày' },
-  { name: 'Taxi / Xe hơi riêng', cost: 200000, buffDesc: 'Duyệt hồ sơ nhanh hơn 2 ngày' },
-  { name: 'Dịch vụ xe đưa đón', cost: 1000000, buffDesc: 'Duyệt hồ sơ nhanh hơn 2 ngày' },
+  { name: 'Đi bộ', cost: 0, buffDesc: 'Mặc định (5 việc)' },
+  { name: 'Xe đạp', cost: 5000, buffDesc: '+1 việc phổ thông (Nếu sở hữu xe)' },
+  { name: 'Xe buýt công cộng', cost: 20000, buffDesc: '+2 việc phổ thông' },
+  { name: 'Xe ôm / Grab', cost: 80000, buffDesc: '+3 việc phổ thông, +1 việc kỹ năng' },
+  { name: 'Taxi / Xe hơi riêng', cost: 200000, buffDesc: '+4 việc phổ thông, +2 việc kỹ năng' },
+  { name: 'Dịch vụ xe đưa đón', cost: 1000000, buffDesc: '+5 việc phổ thông, +3 việc kỹ năng' },
 ];
 
 export const KICK_OUT_TIME = 365 * 4; // Bị đuổi khỏi nhà sau 4 năm (1440 ngày)
