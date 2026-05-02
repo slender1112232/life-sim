@@ -1722,6 +1722,9 @@ export default function App() {
                         <div className="mb-4">
                           <div className="font-bold text-white text-base leading-tight">{skill.name}</div>
                           {!isLearned && <div className="text-emerald-400 font-mono font-bold text-xs">{(skill.cost / 1000).toLocaleString()}k</div>}
+                          {skill.buffDesc && (
+                            <div className="text-[10px] text-orange-400/80 italic mt-1 font-medium">✨ {skill.buffDesc}</div>
+                          )}
                           <div className="flex flex-wrap gap-2 mt-2">
                             <div className="text-[10px] text-slate-500 font-black uppercase tracking-widest">{skill.duration} ngày học</div>
                             {prereqSkill && (
@@ -2608,11 +2611,18 @@ export default function App() {
                           </div>
                           <div className="text-emerald-400 font-mono font-black text-lg">{(info.cost / 1000000).toLocaleString()}M</div>
                         </div>
-                        <div className="flex items-center justify-between mb-6 text-[10px] font-black uppercase text-slate-500 tracking-wider">
-                          <span>Thời gian học</span>
-                          <span className="text-white">{info.duration} ngày</span>
+                        <div className="flex flex-col gap-2 mb-6">
+                          <div className="flex items-center justify-between text-[10px] font-black uppercase text-slate-500 tracking-wider">
+                            <span>Thời gian học</span>
+                            <span className="text-white">{info.duration} ngày</span>
+                          </div>
+                          {type === 'Private' && (
+                            <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-orange-400">
+                              <span>Ưu điểm</span>
+                              <span>✨ Dễ đỗ hơn (+15% tỷ lệ)</span>
+                            </div>
+                          )}
                         </div>
-                        
                         {(level === 'University' || level === 'Vocational') ? (
                           <div className="space-y-2">
                              <div className="text-[9px] font-black text-slate-500 uppercase mb-2">Chọn chuyên ngành:</div>
