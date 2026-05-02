@@ -237,6 +237,7 @@ export const SKILLS: Skill[] = [
   { id: 'finance_mindset', name: 'Tư duy Tài chính Căn bản', cost: 0, duration: 0, buffDesc: 'Giảm 10% tổng chi phí sinh hoạt hàng ngày' },
   { id: 'stock_investment', name: 'Đầu tư Chứng khoán cơ bản', cost: 0, duration: 0, prerequisiteSkillId: 'finance_mindset' },
   { id: 'advanced_finance', name: 'Định giá & Đầu tư Mạo hiểm', cost: 0, duration: 0, prerequisiteSkillId: 'stock_investment' },
+  { id: 'elite_network', name: 'Mạng lưới Elite', cost: 0, duration: 0, buffDesc: '+15% tổng lương, +2 lần sai phỏng vấn' },
 ];
 
 export const PART_TIME_JOBS_POOL: Omit<PartTimeJob, 'id'>[] = [
@@ -418,7 +419,7 @@ const extraTitles = [
 extraTitles.forEach((title, i) => {
   const categories = ['Science', 'Arts', 'Finance', 'Fiction', 'SelfHelp'];
   const cat = categories[Math.floor(Math.random() * categories.length)];
-  const type = (cat === 'Science' || cat === 'SelfHelp' && Math.random() < 0.5) ? 'Book_IQ' : 'Book_EQ';
+  const type = ((cat === 'Science' || cat === 'SelfHelp') && Math.random() < 0.5) ? 'Book_IQ' : 'Book_EQ';
   
   BOOK_POOL.push({
     name: title,

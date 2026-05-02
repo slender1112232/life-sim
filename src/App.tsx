@@ -256,7 +256,7 @@ export default function App() {
     const jobNet = hasEliteBuff ? Math.floor((jobGross - jobTax) * 1.15) : (jobGross - jobTax);
     
     const ptIncome = life.currentPartTime ? life.currentPartTime.salary : 0;
-    const allowance = life.time < 360 ? 20000 : 0;
+    const allowance = (life.time < 360 && !life.lifestyle.hasBeenKickedOut) ? 20000 : 0;
     const income = jobNet + ptIncome + allowance;
     
     const assetMaintenance = life.assets.reduce((acc, a) => acc + a.dailyMaintenanceCost, 0);
@@ -272,13 +272,11 @@ export default function App() {
     // Học tăng cường
     const intensiveStudyCost = (life.activeEducation && life.activeEducation.isIntensive && !life.activeEducation.isPaused) ? 50000 : 0;
 
-    const consumption = foodCost + clothesCost + rentCost + transportCost + livingAloneCost + intensiveStudyCost;
-
+    const consumption = foodCost + clothesCost + rentCost + transportCost;
     const hasFinanceBuff = life.skills.includes('finance_mindset');
-    const finalConsumption = hasFinanceBuff ? consumption * 0.9 : consumption;
     const agingCost = life.time > 5400 ? 166666 : 0;
-
-    const expenses = assetMaintenance + finalConsumption + agingCost;
+    const finalConsumption = hasFinanceBuff ? (consumption + livingAloneCost) * 0.9 : (consumption + livingAloneCost);
+    const expenses = assetMaintenance + finalConsumption + intensiveStudyCost + agingCost;
     return { 
       income, expenses, balance: income - expenses, consumption: expenses,
       // Chi tiết thu nhập
@@ -339,9 +337,7 @@ export default function App() {
   }, [jobEduFilter, jobSort, life.education, life.skills, life.assets]);
 
   // Game Loop - Real Time
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [activeTab]);
+
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -616,7 +612,9 @@ export default function App() {
           if (currentGrade === 12) {
             newState.education = 'Highschool';
             newState.activeEducation = null;
-            newState.lifestyle.foodLevel = 0;
+            if (!newState.lifestyle.hasBeenKickedOut) {
+              newState.lifestyle.foodLevel = 0;
+            }
             newState.history = [...newState.history, `[Ngày ${prev.time}] Chúc mừng! Bạn đã Tốt nghiệp THPT.`].slice(-50);
             showNotification("Tuyệt vời! Bạn đã Tốt nghiệp THPT!");
           } else {
@@ -864,6 +862,7 @@ export default function App() {
       return;
     }
 
+    const hasEdu = !!life.activeEducation;
     const content = (
       <div className="space-y-4">
         <div className="p-4 bg-white/5 border border-white/10 rounded-2xl space-y-3">
@@ -1141,7 +1140,7 @@ export default function App() {
         const newState = { ...prev };
         newState.education = prev.activeEducation!.level;
         
-        if (prev.activeEducation!.level === 'Highschool') {
+        if (prev.activeEducation!.level === 'Highschool' && !newState.lifestyle.hasBeenKickedOut) {
           newState.lifestyle.foodLevel = 0;
         }
 
@@ -1150,6 +1149,12 @@ export default function App() {
           newState.iq += 5;
           newState.eq += 5;
           bonusMsg = ' (Thưởng hệ Dân lập: +5 IQ, +5 EQ)';
+          if (['University', 'PHD'].includes(prev.activeEducation!.level)) {
+            if (!newState.skills.includes('elite_network')) {
+              newState.skills = [...newState.skills, 'elite_network'];
+              bonusMsg += ' + Mạng lưới Elite!';
+            }
+          }
         }
 
         newState.history = [...prev.history, `[Ngày ${prev.time}] Chúc mừng! Bạn đã thi đỗ tốt nghiệp ${EDUCATION_LABELS[prev.activeEducation!.level]}.${bonusMsg}`].slice(-50);
@@ -1699,7 +1704,7 @@ export default function App() {
                       </div>
                       <div>
                         <div className="font-bold text-white text-sm sm:text-base font-display">
-                          {isHighSchool ? formatSemester(life.time) : 
+                          {isHighSchool ? formatSemester(life.activeEducation?.totalDaysStudied || 0) : 
                            (life.education === 'JuniorHigh' ? 'Đã tốt nghiệp THCS' : 
                             life.education === 'Highschool' ? 'Đã tốt nghiệp THPT' : 
                             life.education === 'University' ? 'Đã tốt nghiệp Đại học' : 'Học vị Tiến sĩ')}
@@ -1824,15 +1829,84 @@ export default function App() {
                   <h3 className="text-[9px] font-black text-slate-400 uppercase tracking-[0.15em] mb-4">Tài chính (/ ngày)</h3>
                   <div className="space-y-1.5">
                     <div className="text-[9px] font-black text-emerald-500/60 uppercase tracking-widest pt-1">▲ Thu nhập</div>
-                    {dailyStats.jobGross > 0 && <div className="flex justify-between items-center">
-                      <span className="text-[9px] text-slate-500 pl-2">Lương chính</span>
-                      <span className="text-[9px] font-bold text-emerald-400/70 tabular-nums font-mono">+{dailyStats.jobGross.toLocaleString()}</span>
-                    </div>}
+                    {dailyStats.jobGross > 0 && (
+                      <div className="flex justify-between items-center pl-2">
+                        <span className="text-[9px] text-slate-500">Lương chính (Gross)</span>
+                        <span className="text-[9px] font-bold text-emerald-400/70 tabular-nums font-mono">+{dailyStats.jobGross.toLocaleString()}</span>
+                      </div>
+                    )}
+                    {dailyStats.jobTax > 0 && (
+                      <div className="flex justify-between items-center pl-2">
+                        <span className="text-[9px] text-red-500/60">Thuế TNCN</span>
+                        <span className="text-[9px] font-bold text-red-400/70 tabular-nums font-mono">-{dailyStats.jobTax.toLocaleString()}</span>
+                      </div>
+                    )}
+                    {dailyStats.ptIncome > 0 && (
+                      <div className="flex justify-between items-center pl-2">
+                        <span className="text-[9px] text-slate-500">Freelance</span>
+                        <span className="text-[9px] font-bold text-emerald-400/70 tabular-nums font-mono">+{dailyStats.ptIncome.toLocaleString()}</span>
+                      </div>
+                    )}
+                    {dailyStats.allowance > 0 && (
+                      <div className="flex justify-between items-center pl-2">
+                        <span className="text-[9px] text-slate-500">Trợ cấp GĐ</span>
+                        <span className="text-[9px] font-bold text-emerald-400/70 tabular-nums font-mono">+{dailyStats.allowance.toLocaleString()}</span>
+                      </div>
+                    )}
                     <div className="flex justify-between items-center bg-emerald-500/5 px-2 py-1 rounded-lg">
                       <span className="text-[9px] font-black text-emerald-400 uppercase">Tổng thu</span>
                       <span className="text-xs font-bold text-emerald-400 tabular-nums font-mono">+{dailyStats.income.toLocaleString()}</span>
                     </div>
+
                     <div className="text-[9px] font-black text-red-500/60 uppercase tracking-widest pt-2">▼ Chi phí</div>
+                    {dailyStats.foodCost > 0 && (
+                      <div className="flex justify-between items-center pl-2">
+                        <span className="text-[9px] text-slate-500">Ăn uống</span>
+                        <span className="text-[9px] font-bold text-red-400/70 tabular-nums font-mono">-{dailyStats.foodCost.toLocaleString()}</span>
+                      </div>
+                    )}
+                    {dailyStats.rentCost > 0 && (
+                      <div className="flex justify-between items-center pl-2">
+                        <span className="text-[9px] text-slate-500">Thuê nhà</span>
+                        <span className="text-[9px] font-bold text-red-400/70 tabular-nums font-mono">-{dailyStats.rentCost.toLocaleString()}</span>
+                      </div>
+                    )}
+                    {dailyStats.transportCost > 0 && (
+                      <div className="flex justify-between items-center pl-2">
+                        <span className="text-[9px] text-slate-500">Di chuyển</span>
+                        <span className="text-[9px] font-bold text-red-400/70 tabular-nums font-mono">-{dailyStats.transportCost.toLocaleString()}</span>
+                      </div>
+                    )}
+                    {dailyStats.livingAloneCost > 0 && (
+                      <div className="flex justify-between items-center pl-2">
+                        <span className="text-[9px] text-slate-500">Sống tự lập</span>
+                        <span className="text-[9px] font-bold text-red-400/70 tabular-nums font-mono">-{dailyStats.livingAloneCost.toLocaleString()}</span>
+                      </div>
+                    )}
+                    {dailyStats.intensiveStudyCost > 0 && (
+                      <div className="flex justify-between items-center pl-2">
+                        <span className="text-[9px] text-slate-500">Học tăng cường</span>
+                        <span className="text-[9px] font-bold text-red-400/70 tabular-nums font-mono">-{dailyStats.intensiveStudyCost.toLocaleString()}</span>
+                      </div>
+                    )}
+                    {dailyStats.assetMaintenance > 0 && (
+                      <div className="flex justify-between items-center pl-2">
+                        <span className="text-[9px] text-slate-500">Bảo trì tài sản</span>
+                        <span className="text-[9px] font-bold text-red-400/70 tabular-nums font-mono">-{dailyStats.assetMaintenance.toLocaleString()}</span>
+                      </div>
+                    )}
+                    {dailyStats.agingCost > 0 && (
+                      <div className="flex justify-between items-center pl-2">
+                        <span className="text-[9px] text-red-400 font-bold">Lão hóa / Y tế</span>
+                        <span className="text-[9px] font-bold text-red-500 tabular-nums font-mono">-{dailyStats.agingCost.toLocaleString()}</span>
+                      </div>
+                    )}
+                    {dailyStats.hasFinanceBuff && (
+                      <div className="flex justify-between items-center pl-2">
+                        <span className="text-[8px] text-emerald-500 font-bold italic">Buff: Tư duy tài chính (-10%)</span>
+                        <span className="text-[8px] text-emerald-500/60 font-bold">Áp dụng</span>
+                      </div>
+                    )}
                     <div className="flex justify-between items-center bg-red-500/5 px-2 py-1 rounded-lg">
                       <span className="text-[9px] font-black text-red-400 uppercase">Tổng chi</span>
                       <span className="text-xs font-bold text-red-400 tabular-nums font-mono">-{dailyStats.expenses.toLocaleString()}</span>
