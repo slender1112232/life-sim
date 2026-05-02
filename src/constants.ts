@@ -497,63 +497,63 @@ export const RANDOM_EVENTS: RandomEvent[] = [
   },
   {
     id: 'event_boss_angry',
-    name: 'Sếp đang cáu kỉnh',
-    description: 'Sếp vừa bị vợ mắng và đang tìm chỗ trút giận trong văn phòng. Bạn lỡ tay làm đổ cafe lên tài liệu của sếp!',
+    name: 'Sếp Tổng Đang Cáu',
+    description: 'Sếp vừa bị vợ mắng sáng nay nên đến công ty nhìn ai cũng thấy "ngứa mắt". Bạn vô tình làm đổ trà đá lên sấp tài liệu quan trọng!',
     requiresJob: true,
     options: [
-      { text: 'Xin lỗi rối rít và thức đêm làm lại', impact: 0, eqImpact: 5, iqImpact: 2, resultMessage: 'Sếp nguôi giận nhưng bạn kiệt sức.' },
-      { text: 'Đổ lỗi cho con mèo của công ty', impact: 0, eqImpact: -10, resultMessage: 'Sếp không tin, bạn bị trừ 1 ngày lương vì nói dối.' },
-      { text: 'Mời sếp đi nhậu giải sầu', impact: -1000000, eqImpact: 15, resultMessage: 'Sếp tâm sự hết nỗi lòng, bạn trở thành "đệ cứng"!' }
+      { text: 'Xin lỗi rối rít, hứa làm bù xuyên đêm', impact: 0, eqImpact: 5, iqImpact: 2, resultMessage: 'Sếp nguôi giận nhưng bạn thức trắng đêm, mắt thâm như gấu trúc.' },
+      { text: 'Đổ tội cho con mèo hoang vào văn phòng', impact: 0, eqImpact: -15, resultMessage: 'Sếp không tin và tặng bạn một "vé" trừ lương vì tội nói dối.' },
+      { text: 'Rủ sếp đi làm cốc bia hơi giải sầu', impact: -1500000, eqImpact: 20, resultMessage: 'Sếp tâm sự hết nỗi lòng, bạn bỗng thành "đệ cứng" của sếp!' }
     ]
   },
   {
     id: 'event_crypto_scam',
-    name: 'Cơ hội làm giàu "Lùa gà"',
-    description: 'Một người quen cũ nhắn tin rủ rê đầu tư vào đồng coin "ElonMuskCat" hứa hẹn x100 tài sản.',
+    name: 'Kèo Thơm "Lùa Gà"',
+    description: 'Thằng bạn từ thời cởi chuồng tắm mưa bỗng nhắn tin: "Dạo này khỏe không?" kèm theo link app đầu tư coin rác x100 tài sản.',
     options: [
-      { text: 'Đầu tư 5tr cầu may', impact: -5000000, resultMessage: 'Coin sập sau 2 tiếng, bạn mất trắng. Bài học đắt giá!' },
-      { text: 'Block ngay và luôn', impact: 0, iqImpact: 5, resultMessage: 'Bạn quá tỉnh táo! IQ tăng nhẹ.' },
-      { text: 'Báo cáo lừa đảo', impact: 0, eqImpact: 5, resultMessage: 'Bạn là công dân gương mẫu.' }
+      { text: 'Thử vận may với 10 triệu', impact: -10000000, resultMessage: 'App sập sau 3 ngày, bạn chính thức trở thành "con gà" bị lùa.' },
+      { text: 'Block ngay và luôn', impact: 0, iqImpact: 10, resultMessage: 'Bạn quá tỉnh táo! "Đừng nghe nó kể chuyện, hãy nhìn nó làm".' },
+      { text: 'Mắng cho một trận vì tội lừa bạn', impact: 0, eqImpact: 5, resultMessage: 'Bạn giải tỏa được cục tức nhưng cũng mất luôn thằng bạn.' }
     ]
   },
   {
     id: 'event_old_crush',
-    name: 'Gặp lại Crush cũ',
-    description: 'Bạn vô tình chạm mặt Crush thời cấp 3 tại quán cafe. Crush trông vẫn rất xinh/đẹp trai.',
+    name: 'Gặp Lại Người Yêu Cũ',
+    description: 'Đang ngồi trà đá vỉa hè, răng còn dính lá lốt bún chả thì gặp ngay người yêu cũ đi cùng "phi công" trẻ đi ngang qua.',
     options: [
-      { text: 'Tự tin lại gần chào hỏi', eqImpact: 10, resultMessage: 'Hai bạn trò chuyện vui vẻ và trao đổi số điện thoại!' },
-      { text: 'Giả vờ không thấy, cúi đầu ăn mì', eqImpact: -5, resultMessage: 'Crush lướt qua như một cơn gió, lòng bạn thắt lại.' },
-      { text: 'Khoe khoang về tài sản hiện có', eqImpact: -20, resultMessage: 'Crush nhìn bạn bằng ánh mắt khinh bỉ rồi bỏ đi.' }
+      { text: 'Tự tin vẫy tay chào: "Ê, khỏe không?"', eqImpact: 15, resultMessage: 'Bạn thể hiện bản lĩnh "chia tay vẫn là bạn", crush cũ nể phục.' },
+      { text: 'Lấy tờ báo che mặt, giả vờ không thấy', eqImpact: -5, resultMessage: 'Bạn bị sặc trà đá, trông thật thảm hại trong mắt bà bán trà.' },
+      { text: 'Rút chìa khóa xe Mẹc (thuê) ra đặt lên bàn', impact: -2000000, eqImpact: -25, resultMessage: 'Người cũ cười khẩy: "Vẫn thói sống ảo thế à?". Đau hơn thiến!' }
     ]
   },
   {
     id: 'event_strange_box',
-    name: 'Chiếc hộp kỳ bí',
-    description: 'Bạn nhặt được một chiếc hộp khóa kín bốc mùi lạ ở bãi rác gần nhà.',
+    name: 'Chiếc Phong Bì Bỏ Quên',
+    description: 'Nhặt được một chiếc phong bì ghi "Mừng cưới em Lan" ở gốc cây đa đầu làng. Không biết bên trong có gì...',
     options: [
-      { text: 'Mở ra xem thử', impact: 1000000, resultMessage: 'Bên trong là... 1 triệu đồng tiền lẻ bị ai đó bỏ quên! May mắn quá.' },
-      { text: 'Giao cho công an', eqImpact: 10, resultMessage: 'Công an khen ngợi sự trung thực của bạn.' },
-      { text: 'Đá nó sang một bên', iqImpact: 2, resultMessage: 'An toàn là trên hết, bạn tiếp tục hành trình của mình.' }
+      { text: 'Mở ra xem thử (Tò mò chết người)', impact: 2000000, resultMessage: 'Úi giời! Bên trong có 2 triệu đồng thật. Bạn vừa giàu thêm một chút.' },
+      { text: 'Giao cho tổ dân phố', eqImpact: 15, resultMessage: 'Bác tổ trưởng khen bạn là "Cháu ngoan Bác Hồ".' },
+      { text: 'Kệ nó, chắc là phong bì... giả đấy', iqImpact: 5, resultMessage: 'An toàn là trên hết, ai biết bên trong có bùa ngải gì không.' }
     ]
   },
   {
-    id: 'event_health_check',
-    name: 'Kiểm tra sức khỏe',
-    description: 'Cơ thể bạn có dấu hiệu mệt mỏi sau những ngày cày cuốc.',
+    id: 'event_weather_hanoi',
+    name: 'Trời Nồm Hà Nội',
+    description: 'Trời nồm ẩm, tường nhà chảy nước, quần áo phơi 3 ngày không khô. Bạn thấy người mệt rũ rượi.',
     options: [
-      { text: 'Đi khám tổng quát (2tr)', impact: -2000000, iqImpact: 5, resultMessage: 'Mọi thứ đều ổn, bạn yên tâm hơn để làm việc.' },
-      { text: 'Tự mua thuốc uống (200k)', impact: -200000, iqImpact: -2, resultMessage: 'Hết triệu chứng nhưng bác sĩ cảnh báo không nên lạm dụng.' },
-      { text: 'Kệ nó, đi ngủ sớm', impact: 0, resultMessage: 'Giấc ngủ giúp bạn hồi phục phần nào.' }
+      { text: 'Mua máy hút ẩm (10 triệu)', impact: -10000000, iqImpact: 5, resultMessage: 'Nhà khô ráo, đầu óc minh mẫn hẳn ra. Đắt xắt ra miếng!' },
+      { text: 'Cố chịu đựng, bật quạt cho khô', impact: 0, eqImpact: -5, resultMessage: 'Nhà càng ẩm thêm, bạn trượt chân ngã một cú đau điếng.' },
+      { text: 'Đi ăn bát phở bát đá cho ấm người', impact: -150000, eqImpact: 10, resultMessage: 'Cảm giác nồm ẩm tan biến sau làn khói phở thơm phức.' }
     ]
   },
   {
-    id: 'event_phone_upgrade',
-    name: 'Cám dỗ công nghệ',
-    description: 'iPhone 15 Pro Max Ultra Plus vừa ra mắt. Bạn đang dùng iPhone 6s nứt màn hình.',
+    id: 'event_traffic_jam',
+    name: 'Tắc Đường Ngã Tư Sở',
+    description: 'Bạn đang đi phỏng vấn thì bị kẹt cứng ở Ngã Tư Sở lúc 8h sáng. Kim đồng hồ đã điểm giờ hẹn.',
     options: [
-      { text: 'Mua trả góp ngay!', impact: -30000000, eqImpact: 10, resultMessage: 'Oai với bạn bè nhưng ví tiền khóc thét mỗi tháng.' },
-      { text: 'Thay pin dùng tiếp', impact: -500000, iqImpact: 5, resultMessage: 'Tiết kiệm là quốc sách. Bạn cảm thấy mình rất thông minh.' },
-      { text: 'Chờ đời sau giảm giá', iqImpact: 2, resultMessage: 'Sự kiên nhẫn là chìa khóa của thành công.' }
+      { text: 'Phi xe lên vỉa hè để kịp giờ', impact: -500000, iqImpact: -5, resultMessage: 'Bị các anh áo vàng xích lại. Tiền phạt bay màu 500k.' },
+      { text: 'Gọi điện xin lỗi và dời lịch', eqImpact: 10, resultMessage: 'Nhà tuyển dụng đánh giá cao sự trung thực của bạn.' },
+      { text: 'Bỏ xe đi bộ cho nhanh', impact: 0, eqImpact: 5, resultMessage: 'Bạn đến nơi mồ hôi nhễ nhại nhưng đúng giờ.' }
     ]
   }
 ];
@@ -561,47 +561,47 @@ export const RANDOM_EVENTS: RandomEvent[] = [
 export const BOOK_EVENTS: Record<string, RandomEvent> = {
   'event_book_magic': { 
     id: 'event_book_magic',
-    name: 'Ảo thuật gia lỗi', 
-    description: 'Bạn thử làm ảo thuật biến mất tờ tiền 100k và... nó biến mất thật, không tìm thấy lại được. Bạn sẽ làm gì?',
+    name: 'Ảo Thuật Vỉa Hè', 
+    description: 'Đọc xong sách ảo thuật, bạn thử biến tờ 500k thành 50k trước mặt đám bạn và... thành công rực rỡ, không biến lại được!',
     options: [
-      { text: 'Chấp nhận số phận', impact: -100000, resultMessage: 'Bạn mất 100k nhưng học được bài học về sự thực tế.' },
-      { text: 'Đòi nợ... chính mình', iqImpact: -2, resultMessage: 'Bạn trông thật ngớ ngẩn khi tự cãi nhau với bản thân.' }
+      { text: 'Cười trừ bảo là "diễn sâu"', impact: -450000, resultMessage: 'Mất 450k nhưng được tiếng là hài hước.' },
+      { text: 'Cố vái lạy tờ tiền cho nó quay lại', iqImpact: -10, resultMessage: 'Bạn trông thật ngớ ngẩn, đám bạn cười vào mặt cho.' }
     ]
   },
   'event_book_hack': { 
     id: 'event_book_hack',
-    name: 'Triệu tập FBI', 
-    description: 'Vừa đọc xong sách Hack ngân hàng, bạn thử log-in vào một trang web lạ và bị khóa tài khoản ngân hàng!',
+    name: 'Hacker Mũ Cối', 
+    description: 'Vừa học xong khóa "Hacker 3 phút", bạn thử bẻ khóa Wifi nhà hàng xóm và bị chủ nhà cầm chổi đuổi chạy mất dép.',
     options: [
-      { text: 'Nộp phạt 5tr để gỡ khóa', impact: -5000000, resultMessage: 'Tài khoản đã được gỡ, nhưng ví bạn thì rỗng.' },
-      { text: 'Sử dụng kiến thức vừa học để tự hack lại', impact: -10000000, iqImpact: 10, resultMessage: 'Bạn bị bắt và phải đóng phạt nặng hơn, nhưng trình độ hacker tăng vọt!' }
+      { text: 'Mua trà sữa sang xin lỗi', impact: -200000, eqImpact: 10, resultMessage: 'Hàng xóm nguôi giận và cho luôn mật khẩu.' },
+      { text: 'Hack sập luôn modem nhà họ', iqImpact: 15, eqImpact: -30, resultMessage: 'Bạn rất giỏi nhưng giờ cả khu phố ghét bạn.' }
     ]
   },
   'event_book_invisible': { 
     id: 'event_book_invisible',
-    name: 'Vô hình quá đà', 
-    description: 'Bạn tưởng mình vô hình nên đi nghênh ngang giữa đường và bị một chiếc xe đạp tông trúng.',
+    name: 'Vô Hình Ở Ngã Tư', 
+    description: 'Bạn tưởng mình đã luyện được thuật vô hình nên thản nhiên vượt đèn đỏ. Và cái kết là gặp ngay "các anh áo vàng".',
     options: [
-      { text: 'Bắt đền người đi xe', eqImpact: -5, resultMessage: 'Người ta nhìn bạn như kẻ điên. Bạn tốn 200k tiền bông băng.' },
-      { text: 'Âm thầm đi hiệu thuốc (200k)', impact: -200000, iqImpact: 2, resultMessage: 'Bạn nhận ra mình vẫn là người trần mắt thịt.' }
+      { text: 'Nộp phạt 2 triệu cho kho bạc', impact: -2000000, resultMessage: 'Hết vô hình ngay lập tức! Bài học đắt giá.' },
+      { text: 'Dùng "tình cảm" để xin xỏ', eqImpact: 10, resultMessage: 'Các anh tha cho nhưng bắt dắt xe bộ 1km. Mỏi nhừ chân!' }
     ]
   },
   'event_book_lottery': { 
     id: 'event_book_lottery',
-    name: 'Vận may bất ngờ', 
-    description: 'Đọc sách bí kíp trúng số, bạn thử mua một tờ vé số và trúng ngay giải khuyến khích!',
+    name: 'Luận Đề Đêm Khuya', 
+    description: 'Đọc xong sách bí kíp, tối ngủ mơ thấy cụ đồ dạy con số "69". Sáng ra thấy con chó hàng xóm cũng sủa 6 tiếng, 9 tiếng.',
     options: [
-      { text: 'Lĩnh thưởng 500k', impact: 500000, resultMessage: 'Tiền về tay, tối nay ăn mừng thôi!' },
-      { text: 'Đổi thêm 50 tờ vé số khác', impact: -500000, iqImpact: -5, resultMessage: 'Kết quả là bạn mất sạch số tiền vừa trúng. Lòng tham thật đáng sợ!' }
+      { text: 'Làm con lô 100 điểm (2.3tr)', impact: -2300000, resultMessage: 'Tối về: "Về 96". Cay đắng nhìn đời!' },
+      { text: 'Kệ, tiền trong túi mình là tiền thật', iqImpact: 10, resultMessage: 'Bạn đã thắng được cơn khát bạc. Đỉnh của chóp!' }
     ]
   },
   'event_book_rich': { 
     id: 'event_book_rich',
-    name: 'Ảo tưởng sức mạnh', 
-    description: 'Đọc xong sách làm giàu, bạn đi mua ngay một bộ vest trả góp nhưng nhận ra mình... chưa có tiền trả đợt đầu.',
+    name: 'Sống Ảo Hồ Tây', 
+    description: 'Học xong sách làm giàu, bạn đi thuê bộ vest và con xe Mẹc ra Hồ Tây chụp ảnh check-in rồi lỡ tay làm xước sơn xe.',
     options: [
-      { text: 'Trả lại bộ vest (Phí 50k)', impact: -50000, resultMessage: 'Bài học: Hãy giàu trước khi tỏ ra giàu.' },
-      { text: 'Cầm cố điện thoại để lấy tiền trả', impact: -2000000, eqImpact: -10, resultMessage: 'Bạn có bộ vest đẹp nhưng không có điện thoại để dùng.' }
+      { text: 'Đền bù thiệt hại 5 triệu', impact: -5000000, resultMessage: 'Bức ảnh check-in đắt nhất lịch sử của bạn.' },
+      { text: 'Giả vờ là khách du lịch nói tiếng Lào', eqImpact: -20, resultMessage: 'Chủ xe là người Nghệ An, họ nghe phát ra ngay. Bạn bị mắng té tát!' }
     ]
   },
 };
