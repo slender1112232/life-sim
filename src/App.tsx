@@ -1268,7 +1268,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#050505] text-slate-200 font-sans p-4 md:p-8 selection:bg-primary-500 selection:text-white">
+    <div className="min-h-screen bg-[#050505] text-slate-200 font-sans selection:bg-primary-500 selection:text-white">
       {/* Game Over Overlay */}
       <AnimatePresence>
         {life.isGameOver && (
@@ -1592,80 +1592,67 @@ export default function App() {
         )}
 
         {gamePhase === 'playing' && (
-          <div className="max-w-4xl mx-auto space-y-6">
+          <div className="game-shell max-w-4xl mx-auto flex flex-col h-screen overflow-hidden">
         
         {/* Sticky Header & Nav Section */}
-        <div className="sticky top-0 z-40 bg-[#050505]/95 backdrop-blur-md -mx-4 px-4 py-3 space-y-3 md:-mx-8 md:px-8 border-b border-white/5 transition-all">
-          {/* Header Stats - Compact Version */}
-          <header className="bg-zinc-900 border border-white/10 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between shadow-2xl relative overflow-hidden group gap-4">
-            <div className="absolute top-0 left-0 w-32 h-32 bg-primary-500/10 rounded-full blur-3xl -ml-16 -mt-16 group-hover:bg-primary-500/20 transition-all duration-700" />
-            
-            <div className="flex flex-col gap-1 relative z-10 w-full sm:w-auto">
-              <div className="flex items-center justify-between sm:justify-start gap-2 mb-1">
-                <span className="text-[10px] font-black text-white bg-primary-500 px-2 py-0.5 rounded-md uppercase tracking-widest">{life.playerName}</span>
-                <div className="flex gap-3">
-                  <span className="text-[9px] font-bold text-slate-500 uppercase tracking-tighter">IQ: <span className="text-blue-400">{life.iq}</span></span>
-                  <span className="text-[9px] font-bold text-slate-500 uppercase tracking-tighter">EQ: <span className="text-pink-400">{life.eq}</span></span>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-5 h-5 rounded bg-primary-500/10 flex items-center justify-center">
-                  <Wallet className="w-3 h-3 text-primary-400" />
-                </div>
-                <div className="text-[10px] uppercase font-black tracking-[0.1em] text-slate-400">Số dư hiện tại</div>
-              </div>
-              <div className="flex items-baseline gap-2">
-                <h1 className="text-2xl sm:text-3xl font-display font-black text-white tracking-tight">
-                  {life.money.toLocaleString()}
-                </h1>
-                <span className="text-primary-500/60 font-black uppercase text-[8px] tracking-[0.2em] self-end mb-1">VND</span>
-              </div>
-            </div>
-
-            <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2 relative z-10 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-0 border-white/5">
-              {/* Compact Date */}
-              <div className="flex items-center gap-1.5 px-2 py-0.5 bg-white/5 border border-white/10 rounded-lg">
-                <Clock className="w-3 h-3 text-slate-400" />
-                <span className="text-[10px] font-bold text-slate-200 tabular-nums font-mono">
-                  {formatFullDate(life.time)}
-                </span>
-              </div>
-              {/* Cash Flow */}
-              <div className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-wider ${dailyStats.balance >= 0 ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-red-500/10 text-red-400 border border-red-500/20'}`}>
-                {dailyStats.balance >= 0 ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
-                {Math.abs(dailyStats.balance).toLocaleString()} / NGÀY
-              </div>
-            </div>
+        <div className="flex-shrink-0 z-40 bg-[#050505]/95 backdrop-blur-md px-3 py-2 space-y-2 md:px-6 md:py-3 border-b border-white/5 transition-all">
+          <header className="bg-zinc-900 border border-white/10 rounded-xl p-2.5 sm:p-4 flex flex-row items-center justify-between shadow-2xl relative overflow-hidden group gap-2">
+             <div className="flex flex-col gap-0.5 relative z-10 min-w-0 flex-1">
+               <div className="flex items-center gap-2">
+                 <span className="text-[9px] font-black text-white bg-primary-500 px-1.5 py-0.5 rounded uppercase tracking-wider truncate max-w-[80px]">{life.playerName}</span>
+                 <span className="text-[8px] font-bold text-slate-500">IQ:<span className="text-blue-400 ml-0.5">{life.iq}</span></span>
+                 <span className="text-[8px] font-bold text-slate-500">EQ:<span className="text-pink-400 ml-0.5">{life.eq}</span></span>
+               </div>
+               <div className="flex items-baseline gap-1">
+                 <h1 className="text-lg sm:text-2xl font-display font-black text-white tracking-tight truncate">
+                   {life.money.toLocaleString()}
+                 </h1>
+                 <span className="text-primary-500/60 font-black uppercase text-[7px] tracking-wider">VND</span>
+               </div>
+             </div>
+             <div className="flex flex-col items-end gap-1 relative z-10 flex-shrink-0">
+               <div className="flex items-center gap-1 px-1.5 py-0.5 bg-white/5 border border-white/10 rounded">
+                 <Clock className="w-2.5 h-2.5 text-slate-400" />
+                 <span className="text-[9px] font-bold text-slate-200 tabular-nums font-mono">
+                   {formatFullDate(life.time)}
+                 </span>
+               </div>
+               <div className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider ${dailyStats.balance >= 0 ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-red-500/10 text-red-400 border border-red-500/20'}`}>
+                 {dailyStats.balance >= 0 ? <ArrowUpRight className="w-2.5 h-2.5" /> : <ArrowDownRight className="w-2.5 h-2.5" />}
+                 {Math.abs(dailyStats.balance).toLocaleString()}/ngày
+               </div>
+             </div>
           </header>
-
-          {/* Navigation Tabs - More Compact */}
-          <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-hide">
-            {[
-              { id: 'overview', label: 'Tổng quan', icon: User },
-              { id: 'activities', label: 'Học tập', icon: GraduationCap },
-              { id: 'career', label: 'Sự nghiệp', icon: Briefcase },
-              { id: 'library', label: 'Thư viện', icon: Sparkles },
-              { id: 'assets', label: 'Tài sản', icon: ShoppingBag },
-              { id: 'realestate', label: 'BĐS', icon: Building2 },
-              { id: 'wiki', label: 'Wiki', icon: BookOpen },
-            ].map(tab => (
-              <button 
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
-                className={`flex items-center gap-2 px-6 py-2.5 rounded-2xl text-[11px] font-black uppercase tracking-widest transition-all whitespace-nowrap border ${
-                  activeTab === tab.id 
-                  ? 'bg-white text-black border-white shadow-xl shadow-white/5 scale-105 z-10' 
-                  : 'bg-zinc-900/50 text-slate-400 border-white/5 hover:bg-white/5 hover:text-slate-200'
-                }`}
-              >
-                <tab.icon className="w-3.5 h-3.5" />
-                {tab.label}
-              </button>
-            ))}
-          </div>
         </div>
 
-        {/* Tab content */}
+         {/* Desktop horizontal tabs (hidden on mobile) */}
+         <div className="hidden sm:flex gap-1.5 overflow-x-auto pb-1 scrollbar-hide px-6 py-2 flex-shrink-0">
+           {[
+             { id: 'overview', label: 'Tổng quan', icon: User },
+             { id: 'activities', label: 'Học tập', icon: GraduationCap },
+             { id: 'career', label: 'Sự nghiệp', icon: Briefcase },
+             { id: 'library', label: 'Thư viện', icon: Sparkles },
+             { id: 'assets', label: 'Tài sản', icon: ShoppingBag },
+             { id: 'realestate', label: 'BĐS', icon: Building2 },
+             { id: 'wiki', label: 'Wiki', icon: BookOpen },
+           ].map(tab => (
+             <button 
+               key={tab.id}
+               onClick={() => setActiveTab(tab.id as any)}
+               className={`flex items-center gap-2 px-5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap border ${
+                 activeTab === tab.id 
+                 ? 'bg-white text-black border-white shadow-xl shadow-white/5 scale-105 z-10' 
+                 : 'bg-zinc-900/50 text-slate-400 border-white/5 hover:bg-white/5 hover:text-slate-200'
+               }`}
+             >
+               <tab.icon className="w-3.5 h-3.5" />
+               {tab.label}
+             </button>
+           ))}
+         </div>
+
+        {/* Tab content - scrollable area */}
+        <div className="game-content flex-1 overflow-y-auto px-3 py-3 md:px-6 md:py-4 pb-20 sm:pb-4">
         <AnimatePresence mode="wait">
           {activeTab === 'overview' && (
             <motion.div 
@@ -1673,21 +1660,21 @@ export default function App() {
               initial={{ opacity: 0, scale: 0.98 }} 
               animate={{ opacity: 1, scale: 1 }} 
               exit={{ opacity: 0, scale: 0.98 }} 
-              className="space-y-6"
+              className="space-y-3 sm:space-y-6"
             >
               {/* Motivations Section - Top for Mobile, Horizontal for PC */}
               {life.motivations && life.motivations.length > 0 && (
-                <div className="bg-gradient-to-br from-indigo-500/10 to-purple-500/10 border border-white/5 p-5 sm:p-6 rounded-[32px] relative overflow-hidden group shadow-xl shadow-indigo-500/5">
+                <div className="bg-gradient-to-br from-indigo-500/10 to-purple-500/10 border border-white/5 p-3 sm:p-6 rounded-2xl sm:rounded-[32px] relative overflow-hidden group shadow-xl shadow-indigo-500/5">
                   <div className="absolute top-0 right-0 p-4 opacity-10">
                     <Quote className="w-12 h-12 text-indigo-400" />
                   </div>
-                  <div className="flex items-center gap-2 mb-4">
+                  <div className="flex items-center gap-2 mb-2 sm:mb-4">
                     <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
                     <h3 className="text-[10px] font-black text-indigo-400 uppercase tracking-[0.3em]">Kim chỉ nam</h3>
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-4">
                     {life.motivations.map((m, i) => (
-                      <div key={i} className="relative pl-4 border-l-2 border-indigo-500/30">
+                      <div key={i} className="relative pl-3 border-l-2 border-indigo-500/30">
                         <p className="text-[11px] text-slate-300 font-medium leading-relaxed italic group-hover:text-white transition-colors">
                           "{m}"
                         </p>
@@ -1698,20 +1685,20 @@ export default function App() {
               )}
 
               {/* Top Stats Overview */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
                 {/* Education Card */}
-                <div className="bg-zinc-900 border border-white/10 p-5 sm:p-6 rounded-3xl relative overflow-hidden group hover:border-blue-500/30 transition-all">
+                <div className="bg-zinc-900 border border-white/10 p-3 sm:p-6 rounded-xl sm:rounded-3xl relative overflow-hidden group hover:border-blue-500/30 transition-all">
                   <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
                     <GraduationCap className="w-16 h-16 text-blue-400" />
                   </div>
-                  <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4">Trình độ học vấn</h3>
-                  <div className="space-y-4">
+                  <h3 className="text-[9px] font-black text-slate-400 uppercase tracking-[0.15em] mb-2 sm:mb-4">Trình độ học vấn</h3>
+                  <div className="space-y-2 sm:space-y-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-400 shadow-inner">
-                        <GraduationCap className="w-6 h-6" />
+                      <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-400 shadow-inner">
+                        <GraduationCap className="w-4 h-4 sm:w-6 sm:h-6" />
                       </div>
                       <div>
-                        <div className="font-bold text-white text-base font-display">
+                        <div className="font-bold text-white text-sm sm:text-base font-display">
                           {isHighSchool ? formatSemester(life.time) : 
                            (life.education === 'JuniorHigh' ? 'Đã tốt nghiệp THCS' : 
                             life.education === 'Highschool' ? 'Đã tốt nghiệp THPT' : 
@@ -1724,20 +1711,20 @@ export default function App() {
                     </div>
 
                     {/* Stats IQ / EQ */}
-                    <div className="grid grid-cols-2 gap-2 pt-2">
+                    <div className="grid grid-cols-2 gap-1.5 sm:gap-2 pt-1 sm:pt-2">
                        <div className="p-3 bg-white/5 border border-white/5 rounded-2xl">
                           <div className="flex items-center justify-between mb-1">
                              <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">IQ</span>
                              <Zap className="w-3 h-3 text-blue-400" />
                           </div>
-                          <div className="text-xl font-black text-white tabular-nums">{life.iq}</div>
+                          <div className="text-base sm:text-xl font-black text-white tabular-nums">{life.iq}</div>
                        </div>
                        <div className="p-3 bg-white/5 border border-white/5 rounded-2xl">
                           <div className="flex items-center justify-between mb-1">
                              <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">EQ</span>
                              <Heart className="w-3 h-3 text-red-400" />
                           </div>
-                          <div className="text-xl font-black text-white tabular-nums">{life.eq}</div>
+                          <div className="text-base sm:text-xl font-black text-white tabular-nums">{life.eq}</div>
                        </div>
                     </div>
                     {life.activeEducation && (
@@ -1802,18 +1789,18 @@ export default function App() {
                 </div>
 
                 {/* Job Card */}
-                <div className="bg-zinc-900 border border-white/10 p-5 sm:p-6 rounded-3xl relative overflow-hidden group hover:border-emerald-500/30 transition-all">
+                <div className="bg-zinc-900 border border-white/10 p-3 sm:p-6 rounded-xl sm:rounded-3xl relative overflow-hidden group hover:border-emerald-500/30 transition-all">
                   <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
                     <Briefcase className="w-16 h-16 text-emerald-400" />
                   </div>
-                  <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4">Việc làm hiện tại</h3>
+                  <h3 className="text-[9px] font-black text-slate-400 uppercase tracking-[0.15em] mb-4">Việc làm hiện tại</h3>
                   <div className="space-y-4">
                     <div className="flex items-center gap-3">
-                      <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shadow-inner ${life.currentJob ? 'bg-emerald-500/10 text-emerald-400' : 'bg-white/5 text-slate-600'}`}>
-                        <Briefcase className="w-6 h-6" />
+                      <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-inner ${life.currentJob ? 'bg-emerald-500/10 text-emerald-400' : 'bg-white/5 text-slate-600'}`}>
+                        <Briefcase className="w-5 h-5 sm:w-6 sm:h-6" />
                       </div>
                       <div>
-                        <div className="font-bold text-white text-base font-display leading-tight">{life.currentJob?.name || 'Chưa có việc làm'}</div>
+                        <div className="font-bold text-white text-sm sm:text-base font-display leading-tight">{life.currentJob?.name || 'Chưa có việc làm'}</div>
                         <div className="text-[10px] text-emerald-400/80 font-black uppercase tracking-widest mt-0.5">
                           {life.currentJob ? 'Chính thức' : life.currentPartTime ? 'Freelance' : 'Thất nghiệp'}
                         </div>
@@ -1830,78 +1817,29 @@ export default function App() {
                 </div>
 
                 {/* Cashflow Card - Chi tiết */}
-                <div className="bg-zinc-900 border border-white/10 p-5 sm:p-6 rounded-3xl relative overflow-hidden group hover:border-primary-500/30 transition-all">
+                <div className="bg-zinc-900 border border-white/10 p-3 sm:p-6 rounded-xl sm:rounded-3xl relative overflow-hidden group hover:border-primary-500/30 transition-all">
                   <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
                     <TrendingUp className="w-16 h-16 text-primary-400" />
                   </div>
-                  <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4">Thống kê tài chính (/ ngày)</h3>
+                  <h3 className="text-[9px] font-black text-slate-400 uppercase tracking-[0.15em] mb-4">Tài chính (/ ngày)</h3>
                   <div className="space-y-1.5">
-                    {/* Thu nhập */}
                     <div className="text-[9px] font-black text-emerald-500/60 uppercase tracking-widest pt-1">▲ Thu nhập</div>
                     {dailyStats.jobGross > 0 && <div className="flex justify-between items-center">
-                      <span className="text-[10px] text-slate-500 pl-2">Lương chính thức (gộp)</span>
-                      <span className="text-[10px] font-bold text-emerald-400/70 tabular-nums font-mono">+{dailyStats.jobGross.toLocaleString()}</span>
-                    </div>}
-                    {dailyStats.jobTax > 0 && <div className="flex justify-between items-center">
-                      <span className="text-[10px] text-slate-500 pl-2">Thuế TNCN & BHXH ({Math.round((dailyStats.jobTax / dailyStats.jobGross) * 100)}%)</span>
-                      <span className="text-[10px] font-bold text-red-400/60 tabular-nums font-mono">-{dailyStats.jobTax.toLocaleString()}</span>
-                    </div>}
-                    {dailyStats.ptIncome > 0 && <div className="flex justify-between items-center">
-                      <span className="text-[10px] text-slate-500 pl-2">Freelance</span>
-                      <span className="text-[10px] font-bold text-emerald-400/70 tabular-nums font-mono">+{dailyStats.ptIncome.toLocaleString()}</span>
-                    </div>}
-                    {dailyStats.allowance > 0 && <div className="flex justify-between items-center">
-                      <span className="text-[10px] text-slate-500 pl-2">Trợ cấp gia đình</span>
-                      <span className="text-[10px] font-bold text-emerald-400/70 tabular-nums font-mono">+{dailyStats.allowance.toLocaleString()}</span>
+                      <span className="text-[9px] text-slate-500 pl-2">Lương chính</span>
+                      <span className="text-[9px] font-bold text-emerald-400/70 tabular-nums font-mono">+{dailyStats.jobGross.toLocaleString()}</span>
                     </div>}
                     <div className="flex justify-between items-center bg-emerald-500/5 px-2 py-1 rounded-lg">
-                      <span className="text-[10px] font-black text-emerald-400 uppercase">Tổng thu</span>
+                      <span className="text-[9px] font-black text-emerald-400 uppercase">Tổng thu</span>
                       <span className="text-xs font-bold text-emerald-400 tabular-nums font-mono">+{dailyStats.income.toLocaleString()}</span>
                     </div>
-                    
-                    {/* Chi phí */}
                     <div className="text-[9px] font-black text-red-500/60 uppercase tracking-widest pt-2">▼ Chi phí</div>
-                    {dailyStats.foodCost > 0 && <div className="flex justify-between items-center">
-                      <span className="text-[10px] text-slate-500 pl-2">Ăn uống</span>
-                      <span className="text-[10px] font-bold text-red-400/60 tabular-nums font-mono">-{dailyStats.foodCost.toLocaleString()}</span>
-                    </div>}
-                    {dailyStats.rentCost > 0 && <div className="flex justify-between items-center">
-                      <span className="text-[10px] text-slate-500 pl-2">Nhà ở</span>
-                      <span className="text-[10px] font-bold text-red-400/60 tabular-nums font-mono">-{dailyStats.rentCost.toLocaleString()}</span>
-                    </div>}
-                    {dailyStats.transportCost > 0 && <div className="flex justify-between items-center">
-                      <span className="text-[10px] text-slate-500 pl-2">Đi lại</span>
-                      <span className="text-[10px] font-bold text-red-400/60 tabular-nums font-mono">-{dailyStats.transportCost.toLocaleString()}</span>
-                    </div>}
-                    {dailyStats.clothesCost > 0 && <div className="flex justify-between items-center">
-                      <span className="text-[10px] text-slate-500 pl-2">Quần áo</span>
-                      <span className="text-[10px] font-bold text-red-400/60 tabular-nums font-mono">-{dailyStats.clothesCost.toLocaleString()}</span>
-                    </div>}
-                    {dailyStats.livingAloneCost > 0 && <div className="flex justify-between items-center">
-                      <span className="text-[10px] text-slate-500 pl-2">Điện/Nước/Internet/Xã giao</span>
-                      <span className="text-[10px] font-bold text-red-400/60 tabular-nums font-mono">-{dailyStats.livingAloneCost.toLocaleString()}</span>
-                    </div>}
-                    {dailyStats.assetMaintenance > 0 && <div className="flex justify-between items-center">
-                      <span className="text-[10px] text-slate-500 pl-2">Bảo trì tài sản</span>
-                      <span className="text-[10px] font-bold text-red-400/60 tabular-nums font-mono">-{dailyStats.assetMaintenance.toLocaleString()}</span>
-                    </div>}
-                    {dailyStats.intensiveStudyCost > 0 && <div className="flex justify-between items-center">
-                      <span className="text-[10px] text-purple-400 pl-2 italic">⚡ Học tăng cường</span>
-                      <span className="text-[10px] font-bold text-purple-400/70 tabular-nums font-mono">-{dailyStats.intensiveStudyCost.toLocaleString()}</span>
-                    </div>}
-                    {dailyStats.hasFinanceBuff && <div className="flex justify-between items-center">
-                      <span className="text-[10px] text-orange-400 pl-2 italic">📚 Tư duy Tài chính (-10%)</span>
-                      <span className="text-[10px] font-bold text-orange-400/70 tabular-nums font-mono">Tiết kiệm!</span>
-                    </div>}
                     <div className="flex justify-between items-center bg-red-500/5 px-2 py-1 rounded-lg">
-                      <span className="text-[10px] font-black text-red-400 uppercase">Tổng chi</span>
+                      <span className="text-[9px] font-black text-red-400 uppercase">Tổng chi</span>
                       <span className="text-xs font-bold text-red-400 tabular-nums font-mono">-{dailyStats.expenses.toLocaleString()}</span>
                     </div>
-
-                    {/* Thặng dư */}
                     <div className="pt-3 mt-1 border-t border-white/10 flex justify-between items-center">
-                      <span className="text-[10px] font-black text-white uppercase tracking-widest">Thặng dư</span>
-                      <span className={`text-base font-black tabular-nums font-mono ${dailyStats.balance >= 0 ? 'text-emerald-500' : 'text-red-500'}`}>
+                      <span className="text-[9px] font-black text-white uppercase tracking-widest">Thặng dư</span>
+                      <span className={`text-xs font-black tabular-nums font-mono ${dailyStats.balance >= 0 ? 'text-emerald-500' : 'text-red-500'}`}>
                         {dailyStats.balance >= 0 ? '+' : ''}{dailyStats.balance.toLocaleString()}đ
                       </span>
                     </div>
@@ -1909,28 +1847,28 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-6">
                 {/* Journal - Primary Content */}
-                <div className="lg:col-span-2 bg-zinc-900 border border-white/5 p-6 sm:p-8 rounded-3xl relative overflow-hidden flex flex-col min-h-[350px] sm:min-h-[400px]">
-                  <div className="flex justify-between items-center mb-8">
-                    <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">Nhật ký hành trình</h3>
+                <div className="lg:col-span-2 bg-zinc-900 border border-white/5 p-4 sm:p-8 rounded-xl sm:rounded-3xl relative overflow-hidden flex flex-col min-h-[300px] sm:min-h-[400px]">
+                  <div className="flex justify-between items-center mb-4 sm:mb-8">
+                    <h3 className="text-[9px] font-black text-slate-500 uppercase tracking-[0.2em]">Nhật ký hành trình</h3>
                     <div className="flex items-center gap-2 px-3 py-1 bg-white/5 rounded-full border border-white/5">
                       <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
-                      <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Đang cập nhật</span>
+                      <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Đang cập nhật</span>
                     </div>
                   </div>
-                  <div className="flex-1 space-y-4 overflow-y-auto pr-4 scrollbar-hide">
+                  <div className="flex-1 space-y-4 overflow-y-auto pr-2 sm:pr-4 scrollbar-hide">
                     {life.history.slice().reverse().map((log, i) => (
                       <motion.div 
                         key={i} 
                         initial={{ opacity: 0, x: -10 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: i * 0.05 }}
-                        className={`group relative pl-6 pb-2 border-l-2 ${i === 0 ? 'border-emerald-500/50' : 'border-white/5'}`}
+                        className={`group relative pl-4 sm:pl-6 pb-2 border-l-2 ${i === 0 ? 'border-emerald-500/50' : 'border-white/5'}`}
                       >
-                        <div className={`absolute left-[-5px] top-0 w-2 h-2 rounded-full ${i === 0 ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]' : 'bg-zinc-700'}`}></div>
-                        <div className={`p-4 rounded-2xl transition-all ${i === 0 ? 'bg-white/10 text-white shadow-xl shadow-black/20 ring-1 ring-white/10' : 'bg-white/5 text-slate-400 group-hover:bg-white/8'}`}>
-                          <div className="text-[11px] font-medium leading-relaxed italic">
+                        <div className={`absolute left-[-4px] sm:left-[-5px] top-0 w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full ${i === 0 ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]' : 'bg-zinc-700'}`}></div>
+                        <div className={`p-3 sm:p-4 rounded-xl sm:rounded-2xl transition-all ${i === 0 ? 'bg-white/10 text-white shadow-xl shadow-black/20 ring-1 ring-white/10' : 'bg-white/5 text-slate-400 group-hover:bg-white/8'}`}>
+                          <div className="text-[10px] sm:text-[11px] font-medium leading-relaxed italic">
                             {log}
                           </div>
                         </div>
@@ -1941,22 +1879,21 @@ export default function App() {
 
                 <div className="space-y-6">
                   {/* Transaction History - Bank Statement Style */}
-                  <div className="bg-zinc-900 border border-white/5 p-6 rounded-3xl flex flex-col h-[300px]">
+                  <div className="bg-zinc-900 border border-white/5 p-4 sm:p-6 rounded-xl sm:rounded-3xl flex flex-col h-[300px]">
                     <div className="flex justify-between items-center mb-6">
                       <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 bg-blue-500/10 rounded-xl flex items-center justify-center">
-                          <History className="w-4 h-4 text-blue-400" />
+                        <div className="w-6 h-6 sm:w-8 sm:h-8 bg-blue-500/10 rounded-xl flex items-center justify-center">
+                          <History className="w-3 h-3 sm:w-4 sm:h-4 text-blue-400" />
                         </div>
-                        <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Sao kê giao dịch</h3>
+                        <h3 className="text-[9px] font-black text-slate-400 uppercase tracking-[0.15em]">Sao kê</h3>
                       </div>
-                      <span className="text-[9px] font-bold text-slate-600 uppercase tabular-nums">Gần đây</span>
                     </div>
                     
-                    <div className="flex-1 overflow-y-auto space-y-3 pr-2 scrollbar-hide">
+                    <div className="flex-1 overflow-y-auto space-y-2 pr-2 scrollbar-hide">
                       {life.transactions.length === 0 ? (
                         <div className="h-full flex flex-col items-center justify-center text-center opacity-30">
                           <History className="w-8 h-8 mb-2" />
-                          <p className="text-[10px] font-bold uppercase tracking-widest">Chưa có giao dịch nào</p>
+                          <p className="text-[9px] font-bold uppercase tracking-widest">Trống</p>
                         </div>
                       ) : (
                         life.transactions.slice().reverse().map((t, i) => (
@@ -1964,13 +1901,13 @@ export default function App() {
                             key={i}
                             initial={{ opacity: 0, y: 5 }}
                             animate={{ opacity: 1, y: 0 }}
-                            className="flex items-center justify-between p-3 bg-white/[0.02] border border-white/5 rounded-2xl group hover:bg-white/5 transition-all"
+                            className="flex items-center justify-between p-2 sm:p-3 bg-white/[0.02] border border-white/5 rounded-xl sm:rounded-2xl"
                           >
                             <div className="flex flex-col gap-0.5">
-                              <span className="text-[11px] text-white font-bold tracking-tight leading-tight group-hover:text-blue-400 transition-colors">{t.description}</span>
-                              <span className="text-[9px] text-slate-500 font-mono">Ngày {t.time}</span>
+                              <span className="text-[10px] text-white font-bold tracking-tight">{t.description}</span>
+                              <span className="text-[8px] text-slate-500 font-mono">Ngày {t.time}</span>
                             </div>
-                            <div className={`text-[11px] font-black tabular-nums font-mono ${t.type === 'income' ? 'text-emerald-500' : 'text-red-500'}`}>
+                            <div className={`text-[10px] font-black tabular-nums font-mono ${t.type === 'income' ? 'text-emerald-500' : 'text-red-500'}`}>
                               {t.type === 'income' ? '+' : '-'}{Math.abs(t.amount).toLocaleString()}
                             </div>
                           </motion.div>
@@ -1978,13 +1915,8 @@ export default function App() {
                       )}
                     </div>
                   </div>
-
-
                 </div>
               </div>
-
-              {/* Lifestyle Summary */}
-              {/* Removed redundant block */}
             </motion.div>
           )}
           {activeTab === 'library' && (
@@ -2875,7 +2807,7 @@ export default function App() {
                       <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="text-[10px] text-blue-500/50 uppercase font-black mt-4 hover:text-blue-500">Bắt đầu mua sắm &rarr;</button>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-4">
                     {life.assets.map((asset, i) => (
                       <motion.div 
                         key={i} 
@@ -3380,14 +3312,40 @@ export default function App() {
         </AnimatePresence>
 
         {/* Footer info */}
-        <footer className="text-center py-12">
-            <p className="text-[10px] text-slate-700 uppercase font-black tracking-[0.4em] mb-4">Hành Trình Cuộc Đời v2.0 • Real-Time Engine</p>
-            <div className="flex justify-center gap-6 opacity-30">
-               <div className="w-1 h-1 rounded-full bg-slate-500" />
-               <div className="w-1 h-1 rounded-full bg-emerald-500" />
-               <div className="w-1 h-1 rounded-full bg-slate-500" />
-            </div>
+        <footer className="text-center py-6 sm:py-12">
+            <p className="text-[8px] sm:text-[10px] text-slate-700 uppercase font-black tracking-[0.3em] mb-2">Hành Trình Cuộc Đời v2.0</p>
         </footer>
+        </div>
+
+        {/* Bottom Navigation Bar - Mobile Game Style */}
+        <div className="game-bottom-nav flex-shrink-0 bg-[#0a0a0a]/95 backdrop-blur-md border-t border-white/10 px-1 pt-1.5 pb-1.5 sm:hidden z-50">
+           <div className="flex justify-around items-center">
+             {[
+               { id: 'overview', label: 'Tổng quan', icon: User },
+               { id: 'activities', label: 'Học', icon: GraduationCap },
+               { id: 'career', label: 'Nghề', icon: Briefcase },
+               { id: 'library', label: 'Sách', icon: Sparkles },
+               { id: 'assets', label: 'Tài sản', icon: ShoppingBag },
+               { id: 'realestate', label: 'BĐS', icon: Building2 },
+               { id: 'wiki', label: 'Wiki', icon: BookOpen },
+             ].map(tab => (
+               <button 
+                 key={tab.id}
+                 onClick={() => setActiveTab(tab.id as any)}
+                 className={`flex flex-col items-center gap-0.5 px-1 py-1 rounded-lg transition-all min-w-[40px] ${
+                   activeTab === tab.id 
+                   ? 'text-white' 
+                   : 'text-slate-600'
+                 }`}
+               >
+                 <tab.icon className={`w-4 h-4 ${activeTab === tab.id ? 'text-primary-400' : ''}`} />
+                 <span className={`text-[8px] font-bold leading-none ${activeTab === tab.id ? 'text-primary-400' : ''}`}>{tab.label}</span>
+                 {activeTab === tab.id && <div className="w-1 h-1 rounded-full bg-primary-400 mt-0.5" />}
+               </button>
+             ))}
+           </div>
+         </div>
+
           </div>
         )}
       </AnimatePresence>

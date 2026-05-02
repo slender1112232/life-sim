@@ -19,6 +19,10 @@
 }
 
 @layer base {
+  html, body, #root {
+    height: 100%;
+    overflow: hidden;
+  }
   body {
     @apply text-slate-300 antialiased;
   }
@@ -37,8 +41,8 @@
 
 /* Custom Premium Scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 4px;
+  height: 4px;
 }
 
 ::-webkit-scrollbar-track {
@@ -91,4 +95,45 @@
   opacity: 0.3;
   position: absolute;
   animation: scanline 4s linear infinite;
+}
+
+/* ====== MOBILE GAME LAYOUT ====== */
+
+/* Game shell — full viewport, no scroll on body */
+.game-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  height: 100vh; /* fallback */
+  overflow: hidden;
+  position: relative;
+}
+
+/* Scrollable content area between header and bottom nav */
+.game-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Fixed bottom nav for mobile */
+.game-bottom-nav {
+  flex-shrink: 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Mobile-specific compact overrides */
+@media (max-width: 639px) {
+  /* Compact card padding */
+  .card-compact {
+    padding: 12px !important;
+    border-radius: 16px !important;
+  }
+  
+  /* Tighter section spacing */
+  .section-compact > * + * {
+    margin-top: 8px;
+  }
 }
