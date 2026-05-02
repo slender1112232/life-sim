@@ -93,19 +93,35 @@ const getAssetTypeLabel = (type: string) => {
   return labels[type] || type;
 };
 
-const generateRandomJobs = (transportLevel: number = 0, hasBicycle: boolean = false) => {
+const generateRandomJobs = (transportLevel: number = 0, assets: LifeAsset[] = []) => {
   const entryLevel = PART_TIME_JOBS_POOL.filter(j => !j.requiredSkill).sort(() => 0.5 - Math.random());
   const skilled = PART_TIME_JOBS_POOL.filter(j => j.requiredSkill).sort(() => 0.5 - Math.random());
 
-  // New Formula:
-  // - Entry: Base 3 + 1 per level. Special: Level 1 (Bicycle) requires owning a bicycle.
-  let entryBonus = transportLevel;
-  if (transportLevel === 1 && !hasBicycle) {
-    entryBonus = 0;
-  }
+  let entryBonus = 0;
+  let skilledBonus = 0;
 
-  // - Skilled: Base 2 + 1 per level starting from Level 3 (Xe ôm)
-  let skilledBonus = transportLevel >= 3 ? (transportLevel - 2) : 0;
+  const hasOldBike = assets.some(a => a.id === 'old_bicycle');
+  const hasSportsBike = assets.some(a => a.id === 'new_bicycle');
+  const hasMotorbike = assets.some(a => a.type === 'Vehicle_Motorbike');
+
+  if (transportLevel === 1) { // Bus
+    entryBonus = 1;
+  } else if (transportLevel === 2) { // Grab
+    entryBonus = 2;
+  } else if (transportLevel === 3) { // Bicycle
+    if (hasOldBike || hasSportsBike) {
+      entryBonus = hasSportsBike ? 4 : 3;
+      skilledBonus = 1;
+    }
+  } else if (transportLevel === 4) { // Motorbike
+    if (hasMotorbike) {
+      entryBonus = 4;
+      skilledBonus = 2;
+    }
+  } else if (transportLevel === 5) { // Taxi
+    entryBonus = 6;
+    skilledBonus = 4;
+  }
 
   const selected = [
     ...entryLevel.slice(0, 3 + entryBonus),
@@ -135,7 +151,7 @@ export default function App() {
   const [life, setLife] = useState<LifeState>(() => {
     return {
       ...INITIAL_LIFE_STATE,
-      availablePartTimeJobs: generateRandomJobs(INITIAL_LIFE_STATE.lifestyle.transportLevel, false),
+      availablePartTimeJobs: generateRandomJobs(INITIAL_LIFE_STATE.lifestyle.transportLevel, []),
       availableBooks: generateLibraryBooks([]),
       lifestyle: {
         ...INITIAL_LIFE_STATE.lifestyle
@@ -547,7 +563,7 @@ export default function App() {
         const freelancerInterval = 90 + (prev.lifestyle.foodLevel * 15);
         if (newTime % freelancerInterval === 0) {
           const hasBicycle = prev.assets.some(a => a.type === 'Vehicle_Bicycle');
-          newState.availablePartTimeJobs = generateRandomJobs(prev.lifestyle.transportLevel, hasBicycle);
+          newState.availablePartTimeJobs = generateRandomJobs(prev.lifestyle.transportLevel, prev.assets);
         }
 
         // 1.2 Refresh Library every 180 days (6 months)
@@ -930,11 +946,10 @@ export default function App() {
       showNotification('Số dư không đủ để thuê môi giới!');
       return;
     }
-    const hasBicycle = life.assets.some(a => a.type === 'Vehicle_Bicycle');
     setLife(prev => ({
       ...prev,
       money: prev.money - BROKER_FEE,
-      availablePartTimeJobs: generateRandomJobs(prev.lifestyle.transportLevel, hasBicycle),
+      availablePartTimeJobs: generateRandomJobs(prev.lifestyle.transportLevel, prev.assets),
       history: [...prev.history, `[Ngày ${prev.time}] Đã thuê môi giới tìm việc mới (-${BROKER_FEE.toLocaleString()} VND).`].slice(-50)
     }));
   };
@@ -2136,7 +2151,7 @@ export default function App() {
                                 </div>
                                 <div className="min-w-0 flex-1">
                                   <div className="text-[11px] font-bold text-white truncate">{life.currentPartTime.name}</div>
-                                  <div className="text-[8px] text-indigo-400 font-black uppercase tracking-widest">Freelance Contract</div>
+                                  <div className="text-[8px] text-indigo-400 font-black uppercase tracking-widest">Hợp đồng Freelance</div>
                                 </div>
                                 <div className="text-right">
                                   <div className="text-[10px] font-black text-white font-mono">
@@ -3264,7 +3279,7 @@ export default function App() {
                           {life.assets.reduce((acc, a) => acc + a.price, 0).toLocaleString()}
                         </div>
                         <div className="text-[9px] text-orange-400 font-bold uppercase mt-1 tracking-widest">
-                          Estimated Value
+                          Giá trị ước tính
                         </div>
                       </div>
                     </div>
@@ -3296,8 +3311,15 @@ export default function App() {
                                 <button
                                   key={lvl.name}
                                   onClick={() => {
-                                    if (idx === 1 && !life.assets.some(a => a.type === 'Vehicle_Bicycle')) {
-                                      showNotification('Bạn cần mua xe đạp trong cửa hàng trước!');
+                                    // New Hierarchy Checks:
+                                    // L3 (Bicycle) needs a bike
+                                    if (idx === 3 && !life.assets.some(a => a.type === 'Vehicle_Bicycle')) {
+                                      showNotification('Bạn cần mua Xe đạp trong cửa hàng trước!');
+                                      return;
+                                    }
+                                    // L4 (Motorbike) needs a motorbike
+                                    if (idx === 4 && !life.assets.some(a => a.type === 'Vehicle_Motorbike')) {
+                                      showNotification('Bạn cần mua Xe máy trong cửa hàng trước!');
                                       return;
                                     }
                                     setLifestyleLevel('transport', idx);

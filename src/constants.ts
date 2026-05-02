@@ -301,12 +301,12 @@ export const RENT_LEVELS = [
 ];
 
 export const TRANSPORT_LEVELS = [
-  { name: 'Đi bộ', cost: 0, buffDesc: 'Mặc định (5 việc)' },
-  { name: 'Xe đạp', cost: 5000, buffDesc: '+1 việc phổ thông (Nếu sở hữu xe)' },
-  { name: 'Xe buýt công cộng', cost: 20000, buffDesc: '+2 việc phổ thông' },
-  { name: 'Xe ôm / Grab', cost: 80000, buffDesc: '+3 việc phổ thông, +1 việc kỹ năng' },
-  { name: 'Taxi / Xe hơi riêng', cost: 200000, buffDesc: '+4 việc phổ thông, +2 việc kỹ năng' },
-  { name: 'Dịch vụ xe đưa đón', cost: 1000000, buffDesc: '+5 việc phổ thông, +3 việc kỹ năng' },
+  { name: 'Đi bộ', cost: 0, buffDesc: 'Mặc định (3 việc PT, 2 việc kỹ năng)' },
+  { name: 'Xe buýt công cộng', cost: 20000, buffDesc: '+1 việc phổ thông' },
+  { name: 'Xe ôm / Grab', cost: 80000, buffDesc: '+2 việc phổ thông' },
+  { name: 'Xe đạp cá nhân', cost: 5000, buffDesc: '+3 việc PT, +1 kỹ năng (Cần mua xe. Xe thể thao: +4 việc PT)' },
+  { name: 'Xe máy cá nhân', cost: 15000, buffDesc: '+4 việc PT, +2 kỹ năng (Cần mua xe & Bằng lái)' },
+  { name: 'Taxi / Xe hơi riêng', cost: 200000, buffDesc: '+6 việc PT, +4 kỹ năng' },
 ];
 
 export const KICK_OUT_TIME = 365 * 4; // Bị đuổi khỏi nhà sau 4 năm (1440 ngày)
