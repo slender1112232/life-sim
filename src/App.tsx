@@ -131,6 +131,8 @@ export default function App() {
     };
   });
   const [activeTab, setActiveTab] = useState<'overview' | 'career' | 'activities' | 'library' | 'assets' | 'realestate' | 'wiki'>('overview');
+  const [bookCategoryFilter, setBookCategoryFilter] = useState<string>('All');
+  const [hideOwnedBooks, setHideOwnedBooks] = useState<boolean>(false);
   const [gamePhase, setGamePhase] = useState<'menu' | 'playing'>('menu');
   const [menuStep, setMenuStep] = useState<number>(0); // 0: Name, 1: Quiz
   const [currentQuizIndex, setCurrentQuizIndex] = useState<number>(0);
@@ -146,6 +148,7 @@ export default function App() {
   const [quizAnswers, setQuizAnswers] = useState<string[]>([]);
   const [currentQuizText, setCurrentQuizText] = useState<string>('');
   const prevPartTimeRef = useRef(life.currentPartTime);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const isHighSchool = life.activeEducation?.level === 'Highschool' || life.education === 'Highschool';
 
@@ -156,8 +159,10 @@ export default function App() {
   ];
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [activeTab, gamePhase]);
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [activeTab]);
 
 
 
@@ -222,9 +227,10 @@ export default function App() {
   // -------------------------------
 
   const formatSemester = (days: number) => {
+    if (days <= 0) return "Lớp 10 - Kỳ 1";
     // 180 days per semester
-    const grade = Math.floor((days - 1) / 360) + 10;
-    const semester = Math.floor(((days - 1) % 360) / 180) + 1;
+    const grade = Math.floor(Math.max(0, days - 1) / 360) + 10;
+    const semester = Math.floor((Math.max(0, days - 1) % 360) / 180) + 1;
     
     if (grade > 12) return "Đã tốt nghiệp THPT";
     return `Lớp ${grade} - Kỳ ${semester}`;
@@ -478,8 +484,8 @@ export default function App() {
           showNotification("Thư viện đã nhập thêm đầu sách mới!");
         }
 
-        // 1.1 Random Events logic (mỗi 30 ngày có 40% xảy ra)
-        if (newTime % 30 === 0 && Math.random() < 0.4) {
+        // 1.1 Random Events logic (mỗi 50 ngày có 30% xảy ra)
+        if (newTime % 50 === 0 && Math.random() < 0.3) {
           const possibleEvents = RANDOM_EVENTS.filter(e => !e.requiresJob || prev.currentJob);
           if (possibleEvents.length > 0) {
             const event = possibleEvents[Math.floor(Math.random() * possibleEvents.length)];
@@ -1139,6 +1145,7 @@ export default function App() {
       setLife(prev => {
         const newState = { ...prev };
         newState.education = prev.activeEducation!.level;
+        newState.activeEducation = null;
         
         if (prev.activeEducation!.level === 'Highschool' && !newState.lifestyle.hasBeenKickedOut) {
           newState.lifestyle.foodLevel = 0;
@@ -1657,7 +1664,10 @@ export default function App() {
          </div>
 
         {/* Tab content - scrollable area */}
-        <div className="game-content flex-1 overflow-y-auto px-3 py-3 md:px-6 md:py-4 pb-20 sm:pb-4">
+        <div 
+          ref={scrollContainerRef}
+          className="game-content flex-1 overflow-y-auto px-3 py-3 md:px-6 md:py-4 pb-20 sm:pb-4"
+        >
         <AnimatePresence mode="wait">
           {activeTab === 'overview' && (
             <motion.div 
@@ -1704,10 +1714,12 @@ export default function App() {
                       </div>
                       <div>
                         <div className="font-bold text-white text-sm sm:text-base font-display">
-                          {isHighSchool ? formatSemester(life.activeEducation?.totalDaysStudied || 0) : 
+                          {life.activeEducation?.level === 'Highschool' ? formatSemester(life.activeEducation.totalDaysStudied) : 
                            (life.education === 'JuniorHigh' ? 'Đã tốt nghiệp THCS' : 
                             life.education === 'Highschool' ? 'Đã tốt nghiệp THPT' : 
-                            life.education === 'University' ? 'Đã tốt nghiệp Đại học' : 'Học vị Tiến sĩ')}
+                            life.education === 'Vocational' ? 'Đã tốt nghiệp Nghề' :
+                            life.education === 'University' ? 'Đã tốt nghiệp Đại học' : 
+                            life.education === 'PHD' ? 'Học vị Tiến sĩ' : 'Đang học tập')}
                         </div>
                         <div className="text-[10px] text-primary-400/80 font-black uppercase tracking-widest mt-0.5">
                           {life.activeEducation ? `Đang học ${EDUCATION_LABELS[life.activeEducation.level]}` : 'Bằng cấp hiện tại'}
@@ -2072,88 +2084,6 @@ export default function App() {
                 </div>
               )}
 
-              {/* Nhà sách - Mua sách */}
-              <div className="bg-zinc-900 border border-white/5 rounded-3xl p-8">
-                <div className="flex items-center gap-3 mb-8">
-                  <div className="w-10 h-10 bg-orange-500/10 rounded-2xl flex items-center justify-center">
-                    <Sparkles className="w-5 h-5 text-orange-400" />
-                  </div>
-                  <div>
-                    <h2 className="text-xl font-bold text-white tracking-tight">Nhà sách</h2>
-                    <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-0.5">Mua sách để nâng cấp bản thân & mở khóa kỹ năng</p>
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {life.availableBooks.map(book => {
-                    const canAfford = life.money >= book.price;
-                    const isOwned = life.assets.some(a => a.name === book.name);
-                    const hasPrereq = book.rewardSkillId ? (() => {
-                      const skill = SKILLS.find(s => s.id === book.rewardSkillId);
-                      return !skill?.prerequisiteSkillId || life.skills.includes(skill.prerequisiteSkillId);
-                    })() : true;
-                    const prereqName = book.rewardSkillId ? (() => {
-                      const skill = SKILLS.find(s => s.id === book.rewardSkillId);
-                      if (!skill?.prerequisiteSkillId) return null;
-                      return SKILLS.find(s => s.id === skill.prerequisiteSkillId)?.name;
-                    })() : null;
-                    
-                    return (
-                      <div key={book.id} className="bg-white/5 border border-white/5 p-6 rounded-3xl hover:bg-white/10 hover:border-white/10 transition-all flex flex-col justify-between">
-                        <div>
-                          <div className="flex justify-between items-start mb-4">
-                            <div className="flex gap-3">
-                              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
-                                book.type === 'Book_IQ' ? 'bg-blue-500/10 text-blue-400' :
-                                book.type === 'Book_EQ' ? 'bg-pink-500/10 text-pink-400' :
-                                'bg-orange-500/10 text-orange-400'
-                              }`}>
-                                <Sparkles className="w-6 h-6" />
-                              </div>
-                              <div>
-                                <div className="font-black text-base text-white tracking-tighter leading-tight">{book.name}</div>
-                                <div className="text-[10px] text-slate-500 uppercase font-black tracking-[0.2em] mt-1">
-                                  {book.category === 'Science' ? 'Khoa học' : book.category === 'Arts' ? 'Tâm lý' : book.category === 'Finance' ? 'Tài chính' : 'Văn học'}
-                                </div>
-                              </div>
-                            </div>
-                            <div className="text-emerald-400 font-mono font-black text-sm">{(book.price / 1000).toLocaleString()}k</div>
-                          </div>
-
-                          <div className="mb-4 space-y-1">
-                            {book.impact && (
-                              <div className={`text-[10px] font-black uppercase ${book.type === 'Book_IQ' ? 'text-blue-400' : 'text-pink-400'}`}>
-                                Tác dụng: +{book.impact} {book.type === 'Book_IQ' ? 'IQ' : 'EQ'}
-                              </div>
-                            )}
-                            {book.rewardSkillId && (
-                              <div className="text-[10px] text-orange-400 font-black uppercase">
-                                Kỹ năng: {SKILLS.find(s => s.id === book.rewardSkillId)?.name}
-                              </div>
-                            )}
-                            {!hasPrereq && prereqName && (
-                              <div className="text-red-400/70 text-[9px] font-bold uppercase italic">⚠ Yêu cầu: {prereqName}</div>
-                            )}
-                          </div>
-                        </div>
-
-                        <button 
-                          onClick={() => buyAsset(book)}
-                          disabled={!canAfford || !hasPrereq || isOwned}
-                          className={`w-full py-3 rounded-2xl text-[10px] font-black uppercase tracking-[0.3em] transition-all ${
-                            canAfford && hasPrereq && !isOwned
-                              ? 'bg-white text-black hover:scale-[1.02] shadow-lg active:scale-95' 
-                              : 'bg-white/5 text-slate-700 cursor-not-allowed'
-                          }`}
-                        >
-                          {isOwned ? 'Đã sở hữu' : !hasPrereq ? `Cần: ${prereqName}` : canAfford ? 'Mua ngay' : `Thiếu ${(book.price - life.money).toLocaleString()}đ`}
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-
 
               {/* Cây kỹ năng (Skill Tree ẩn dưới dạng khóa học) */}
               <div className="bg-zinc-900 border border-white/5 rounded-3xl p-8">
@@ -2167,7 +2097,15 @@ export default function App() {
                   </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {SKILLS.filter(s => s.cost > 0).map(skill => {
+                  {SKILLS.filter(s => {
+                    const freelanceSkillIds = [
+                      'reading_books', 'singing_skill', 'driving_b2', 
+                      'english_basic', 'english_comm', 'english_ielts',
+                      'office_basic', 'office_pro', 'design_basic', 'design_graphic',
+                      'marketing_digital', 'coding_logic', 'coding_basic', 'coding_fullstack'
+                    ];
+                    return s.cost > 0 && freelanceSkillIds.includes(s.id);
+                  }).sort((a, b) => a.cost - b.cost).map(skill => {
                     const isLearned = life.skills.includes(skill.id);
                     const isLearning = life.activeLearning?.skillId === skill.id;
                     const prereqMet = !skill.prerequisiteSkillId || life.skills.includes(skill.prerequisiteSkillId);
@@ -2216,6 +2154,120 @@ export default function App() {
                       </div>
                     );
                   })}
+                </div>
+              </div>
+
+              {/* Nhà sách - Mua sách */}
+              <div className="bg-zinc-900 border border-white/5 rounded-3xl p-8">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-orange-500/10 rounded-2xl flex items-center justify-center">
+                      <Sparkles className="w-5 h-5 text-orange-400" />
+                    </div>
+                    <div>
+                      <h2 className="text-xl font-bold text-white tracking-tight">Nhà sách</h2>
+                      <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-0.5">Mua sách để nâng cấp bản thân & mở khóa kỹ năng</p>
+                    </div>
+                  </div>
+                  
+                  {/* Bộ lọc sách */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {['All', 'Science', 'Arts', 'Finance', 'Literature'].map(cat => (
+                      <button
+                        key={cat}
+                        onClick={() => setBookCategoryFilter(cat)}
+                        className={`px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all border ${
+                          bookCategoryFilter === cat 
+                          ? 'bg-orange-500 border-orange-500 text-white shadow-lg shadow-orange-500/20' 
+                          : 'bg-white/5 border-white/5 text-slate-400 hover:bg-white/10'
+                        }`}
+                      >
+                        {cat === 'All' ? 'Tất cả' : cat === 'Science' ? 'Khoa học' : cat === 'Arts' ? 'Tâm lý' : cat === 'Finance' ? 'Tài chính' : 'Văn học'}
+                      </button>
+                    ))}
+                    <button
+                      onClick={() => setHideOwnedBooks(!hideOwnedBooks)}
+                      className={`ml-2 px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all border ${
+                        hideOwnedBooks 
+                        ? 'bg-blue-500 border-blue-500 text-white shadow-lg shadow-blue-500/20' 
+                        : 'bg-white/5 border-white/5 text-slate-400 hover:bg-white/10'
+                      }`}
+                    >
+                      {hideOwnedBooks ? 'Hiện tất cả' : 'Ẩn đã mua'}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {life.availableBooks
+                    .filter(book => bookCategoryFilter === 'All' || book.category === bookCategoryFilter)
+                    .filter(book => !hideOwnedBooks || !life.assets.some(a => a.name === book.name))
+                    .map(book => {
+                      const canAfford = life.money >= book.price;
+                      const isOwned = life.assets.some(a => a.name === book.name);
+                      const hasPrereq = book.rewardSkillId ? (() => {
+                        const skill = SKILLS.find(s => s.id === book.rewardSkillId);
+                        return !skill?.prerequisiteSkillId || life.skills.includes(skill.prerequisiteSkillId);
+                      })() : true;
+                      const prereqName = book.rewardSkillId ? (() => {
+                        const skill = SKILLS.find(s => s.id === book.rewardSkillId);
+                        if (!skill?.prerequisiteSkillId) return null;
+                        return SKILLS.find(s => s.id === skill.prerequisiteSkillId)?.name;
+                      })() : null;
+                      
+                      return (
+                        <div key={book.id} className={`bg-white/5 border border-white/5 p-6 rounded-3xl hover:bg-white/10 hover:border-white/10 transition-all flex flex-col justify-between ${isOwned ? 'opacity-60' : ''}`}>
+                          <div>
+                            <div className="flex justify-between items-start mb-4">
+                              <div className="flex gap-3">
+                                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
+                                  book.type === 'Book_IQ' ? 'bg-blue-500/10 text-blue-400' :
+                                  book.type === 'Book_EQ' ? 'bg-pink-500/10 text-pink-400' :
+                                  'bg-orange-500/10 text-orange-400'
+                                }`}>
+                                  <Sparkles className="w-6 h-6" />
+                                </div>
+                                <div>
+                                  <div className="font-black text-base text-white tracking-tighter leading-tight">{book.name}</div>
+                                  <div className="text-[10px] text-slate-500 uppercase font-black tracking-[0.2em] mt-1">
+                                    {book.category === 'Science' ? 'Khoa học' : book.category === 'Arts' ? 'Tâm lý' : book.category === 'Finance' ? 'Tài chính' : 'Văn học'}
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="text-emerald-400 font-mono font-black text-sm">{(book.price / 1000).toLocaleString()}k</div>
+                            </div>
+
+                            <div className="mb-4 space-y-1">
+                              {book.impact && (
+                                <div className={`text-[10px] font-black uppercase ${book.type === 'Book_IQ' ? 'text-blue-400' : 'text-pink-400'}`}>
+                                  Tác dụng: +{book.impact} {book.type === 'Book_IQ' ? 'IQ' : 'EQ'}
+                                </div>
+                              )}
+                              {book.rewardSkillId && (
+                                <div className="text-[10px] text-orange-400 font-black uppercase">
+                                  Kỹ năng: {SKILLS.find(s => s.id === book.rewardSkillId)?.name}
+                                </div>
+                              )}
+                              {!hasPrereq && prereqName && (
+                                <div className="text-red-400/70 text-[9px] font-bold uppercase italic">⚠ Yêu cầu: {prereqName}</div>
+                              )}
+                            </div>
+                          </div>
+
+                          <button 
+                            onClick={() => buyAsset(book)}
+                            disabled={!canAfford || !hasPrereq || isOwned}
+                            className={`w-full py-3 rounded-2xl text-[10px] font-black uppercase tracking-[0.3em] transition-all ${
+                              canAfford && hasPrereq && !isOwned
+                                ? 'bg-white text-black hover:scale-[1.02] shadow-lg active:scale-95' 
+                                : 'bg-white/5 text-slate-700 cursor-not-allowed'
+                            }`}
+                          >
+                            {isOwned ? 'Đã sở hữu' : !hasPrereq ? `Cần: ${prereqName}` : canAfford ? 'Mua ngay' : `Thiếu ${(book.price - life.money).toLocaleString()}đ`}
+                          </button>
+                        </div>
+                      );
+                    })}
                 </div>
               </div>
             </motion.div>
@@ -3270,12 +3322,16 @@ export default function App() {
                       </p>
                       <ul className="space-y-2">
                         <li className="flex justify-between text-[10px] font-bold py-1 border-b border-white/5">
-                          <span className="text-slate-400">Dưới 10tr</span>
+                          <span className="text-slate-400">Lương dưới 10tr/tháng</span>
                           <span className="text-emerald-400">Miễn thuế</span>
                         </li>
                         <li className="flex justify-between text-[10px] font-bold py-1 border-b border-white/5">
-                          <span className="text-slate-400">Sao kê ngân hàng</span>
-                          <span className="text-blue-400">Xem ở Tổng quan</span>
+                          <span className="text-slate-400">Lương 10tr - 30tr</span>
+                          <span className="text-orange-400">Thuế 10%</span>
+                        </li>
+                        <li className="flex justify-between text-[10px] font-bold py-1 border-b border-white/5">
+                          <span className="text-slate-400">Lương trên 30tr</span>
+                          <span className="text-red-400">Thuế 20%</span>
                         </li>
                       </ul>
                       <p className="text-[10px] text-slate-500 italic">
@@ -3376,6 +3432,10 @@ export default function App() {
                         <div className="text-[10px] font-black text-emerald-400 uppercase mb-1">Thói quen Đọc sách</div>
                         <p className="text-[9px] text-slate-400 leading-relaxed">Sở hữu kỹ năng "Đọc sách" tăng vĩnh viễn <b>5%</b> tỷ lệ đỗ thi và giảm 15% thời gian học các kỹ năng khác.</p>
                       </div>
+                      <div className="bg-white/5 border border-white/5 p-4 rounded-2xl">
+                        <div className="text-[10px] font-black text-red-500 uppercase mb-1">Cơ chế Sinh tồn</div>
+                        <p className="text-[9px] text-slate-400 leading-relaxed">Sau 4 năm (1440 ngày), bố mẹ sẽ "tiễn" bạn ra khỏi nhà. Bạn buộc phải thuê nhà và ăn ngoài. Ngoài ra, sau 15 năm (5400 ngày), chi phí Y tế/Lão hóa sẽ bắt đầu trừ nặng mỗi ngày.</p>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -3385,7 +3445,7 @@ export default function App() {
                     <AlertCircle className="w-3.5 h-3.5" /> Lưu ý về Sự kiện ngẫu nhiên
                   </h4>
                   <p className="text-[10px] text-slate-400 leading-relaxed">
-                    Mỗi 30 ngày có 40% sự kiện ngẫu nhiên. Ngoài ra, đọc <b>sách đặc biệt</b> trong thư viện cũng kích hoạt sự kiện tức thì. Hãy duy trì dự phòng 10-20tr để an toàn trước các mức phạt nặng.
+                    Mỗi 50 ngày có 30% xảy ra sự kiện ngẫu nhiên. Ngoài ra, đọc <b>sách đặc biệt</b> trong thư viện cũng kích hoạt sự kiện tức thì. Hãy duy trì dự phòng 10-20tr để an toàn trước các mức phạt nặng.
                   </p>
                 </div>
               </div>
