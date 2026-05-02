@@ -23,6 +23,7 @@ export interface LifeAsset {
   price: number;
   dailyMaintenanceCost: number;
   type: string;
+  rewardSkillId?: string;
 }
 
 export interface ActiveEducation {

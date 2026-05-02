@@ -151,23 +151,23 @@ export const EDUCATION_LABELS: Record<EducationLevel, string> = {
 export const EDUCATION_TYPES = {
   'JuniorHigh': { 
     Public: { cost: 0, duration: 360 }, 
-    Private: { cost: 50000000, duration: 360 } 
+    Private: { cost: 50000000, duration: Math.floor(360 * 0.8) } 
   },
   'Highschool': { 
     Public: { cost: 10000000, duration: 30 * 12 * 3 }, // 3 năm cấp 3
-    Private: { cost: 200000000, duration: 30 * 12 * 3 } 
+    Private: { cost: 200000000, duration: Math.floor(30 * 12 * 3 * 0.8) } 
   },
   'Vocational': { 
     Public: { cost: 40000000, duration: 30 * 12 * 2 }, // 2 năm nghề
-    Private: { cost: 120000000, duration: 30 * 12 * 2 } 
+    Private: { cost: 120000000, duration: Math.floor(30 * 12 * 2 * 0.8) } 
   },
   'University': { 
     Public: { cost: 100000000, duration: 30 * 12 * 4 }, 
-    Private: { cost: 400000000, duration: 30 * 12 * 4 } 
+    Private: { cost: 400000000, duration: Math.floor(30 * 12 * 4 * 0.8) } 
   },
   'PHD': { 
     Public: { cost: 150000000, duration: 30 * 12 * 3 }, 
-    Private: { cost: 600000000, duration: 30 * 12 * 3 } 
+    Private: { cost: 600000000, duration: Math.floor(30 * 12 * 3 * 0.8) } 
   },
 };
 
@@ -228,6 +228,11 @@ export const SKILLS: Skill[] = [
   { id: 'legal_advice', name: 'Tư vấn Pháp luật chuyên sâu', cost: 0, duration: 0 },
   { id: 'medical_basic', name: 'Kiến thức Y khoa tổng quát', cost: 0, duration: 0 },
   { id: 'arch_design', name: 'Kỹ thuật Thiết kế Kiến trúc', cost: 0, duration: 0 },
+  
+  // Sách Kỹ năng (Skill Tree Books)
+  { id: 'finance_mindset', name: 'Tư duy Tài chính Căn bản', cost: 0, duration: 0 },
+  { id: 'stock_investment', name: 'Đầu tư Chứng khoán cơ bản', cost: 0, duration: 0, prerequisiteSkillId: 'finance_mindset' },
+  { id: 'advanced_finance', name: 'Định giá & Đầu tư Mạo hiểm', cost: 0, duration: 0, prerequisiteSkillId: 'stock_investment' },
 ];
 
 export const PART_TIME_JOBS_POOL: Omit<PartTimeJob, 'id'>[] = [
@@ -248,6 +253,9 @@ export const PART_TIME_JOBS_POOL: Omit<PartTimeJob, 'id'>[] = [
   { name: 'Content Creator (Tiếng Anh)', salary: 950000, duration: 30, requiredSkill: 'english_comm' },
   { name: 'Cộng tác viên Code (Junior)', salary: 1550000, duration: 45, requiredSkill: 'coding_basic' },
   { name: 'Quản trị trang Web (Hành chính)', salary: 750000, duration: 30, requiredSkill: 'office_pro', rewardSkill: 'coding_basic', daysToReward: 30 },
+  { name: 'Hát phòng trà cuối tuần', salary: 1500000, duration: 2, requiredSkill: 'singing_skill', requiredAssetTypes: ['Apparel_Office'] },
+  { name: 'Chơi chứng khoán lướt sóng', salary: 3000000, duration: 7, requiredSkill: 'stock_investment' },
+  { name: 'Cố vấn Quỹ đầu tư (Part-time)', salary: 15000000, duration: 15, requiredSkill: 'advanced_finance', requiredAssetTypes: ['Apparel_Formal'] },
 ];
 
 export const BROKER_FEE = 1500000;
@@ -261,25 +269,25 @@ export const DAILY_CONSUMPTION = {
 export const FOOD_LEVELS = [
   { name: 'Ăn cùng gia đình', cost: 0, requiredKickedOut: false, buffDesc: '' },
   { name: 'Ăn sáng (THCS)', cost: 10000, requiredKickedOut: false, buffDesc: '' },
-  { name: 'Cơm bụi / Mì gói', cost: 60000, requiredKickedOut: true, buffDesc: '' },
-  { name: 'Cơm văn phòng', cost: 120000, requiredKickedOut: true, buffDesc: '+5% Tỷ lệ đỗ thi/kiểm tra' },
+  { name: 'Cơm bụi / Mì gói', cost: 80000, requiredKickedOut: true, buffDesc: '' },
+  { name: 'Cơm văn phòng', cost: 150000, requiredKickedOut: true, buffDesc: '+5% Tỷ lệ đỗ thi/kiểm tra' },
   { name: 'Nhà hàng sang trọng', cost: 500000, requiredKickedOut: true, buffDesc: '+10% Tỷ lệ đỗ thi/kiểm tra' },
   { name: 'Đầu bếp riêng', cost: 2000000, requiredKickedOut: true, buffDesc: '+15% Tỷ lệ đỗ thi/kiểm tra' },
 ];
 
 export const RENT_LEVELS = [
   { name: 'Ở với phụ huynh', cost: 0, requiredKickedOut: false, buffDesc: '' },
-  { name: 'Phòng trọ sinh viên', cost: 50000, requiredKickedOut: true, buffDesc: '' },
-  { name: 'Căn hộ chung cư', cost: 150000, requiredKickedOut: true, buffDesc: '+1 lần sai (Phỏng vấn)' },
-  { name: 'Căn hộ cao cấp', cost: 500000, requiredKickedOut: true, buffDesc: '+2 lần sai (Phỏng vấn)' },
+  { name: 'Phòng trọ sinh viên', cost: 100000, requiredKickedOut: true, buffDesc: '' },
+  { name: 'Căn hộ chung cư', cost: 250000, requiredKickedOut: true, buffDesc: '+1 lần sai (Phỏng vấn)' },
+  { name: 'Căn hộ cao cấp', cost: 700000, requiredKickedOut: true, buffDesc: '+2 lần sai (Phỏng vấn)' },
   { name: 'Penthouse', cost: 3000000, requiredKickedOut: true, buffDesc: '+2 lần sai (Phỏng vấn)' },
 ];
 
 export const TRANSPORT_LEVELS = [
   { name: 'Đi bộ', cost: 0, buffDesc: '' },
   { name: 'Xe đạp', cost: 2000, buffDesc: '' },
-  { name: 'Xe buýt công cộng', cost: 14000, buffDesc: '' },
-  { name: 'Xe ôm / Grab', cost: 40000, buffDesc: 'Duyệt hồ sơ nhanh hơn 1 ngày' },
+  { name: 'Xe buýt công cộng', cost: 20000, buffDesc: '' },
+  { name: 'Xe ôm / Grab', cost: 80000, buffDesc: 'Duyệt hồ sơ nhanh hơn 1 ngày' },
   { name: 'Taxi / Xe hơi riêng', cost: 200000, buffDesc: 'Duyệt hồ sơ nhanh hơn 2 ngày' },
   { name: 'Dịch vụ xe đưa đón', cost: 1000000, buffDesc: 'Duyệt hồ sơ nhanh hơn 2 ngày' },
 ];
@@ -319,6 +327,9 @@ export const ASSETS_MARKET: LifeAsset[] = [
   { id: 'book_iq_2', name: 'Toán học cao cấp & Vật lý lý thuyết', price: 15000000, dailyMaintenanceCost: 0, type: 'Book_IQ' },
   { id: 'book_eq_1', name: 'Sách Đắc Nhân Tâm (Giao tiếp)', price: 1500000, dailyMaintenanceCost: 0, type: 'Book_EQ' },
   { id: 'book_eq_2', name: 'Tâm lý học hành vi & Thao túng', price: 12000000, dailyMaintenanceCost: 0, type: 'Book_EQ' },
+  { id: 'book_skill_1', name: 'Sách "Cha Giàu Cha Nghèo"', price: 1000000, dailyMaintenanceCost: 0, type: 'Book_Skill', rewardSkillId: 'finance_mindset' },
+  { id: 'book_skill_2', name: 'Sách "Nhà Đầu Tư Thông Minh"', price: 5000000, dailyMaintenanceCost: 0, type: 'Book_Skill', rewardSkillId: 'stock_investment' },
+  { id: 'book_skill_3', name: 'Sách "Định Giá Doanh Nghiệp"', price: 20000000, dailyMaintenanceCost: 0, type: 'Book_Skill', rewardSkillId: 'advanced_finance' },
 ];
 
 export const JOBS: Career[] = [

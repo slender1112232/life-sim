@@ -127,7 +127,8 @@ export default function App() {
   const foodBuff = life.lifestyle.foodLevel >= 5 ? 0.15 : life.lifestyle.foodLevel === 4 ? 0.10 : life.lifestyle.foodLevel === 3 ? 0.05 : 0;
   
   const eqStrikeBonus = Math.floor(Math.max(0, life.eq - 100) / 10);
-  const maxInterviewStrikes = 2 + (life.lifestyle.rentLevel >= 3 ? 2 : life.lifestyle.rentLevel >= 2 ? 1 : 0) + eqStrikeBonus;
+  const singingBuff = life.skills.includes('singing_skill') ? 1 : 0;
+  const maxInterviewStrikes = 2 + (life.lifestyle.rentLevel >= 3 ? 2 : life.lifestyle.rentLevel >= 2 ? 1 : 0) + eqStrikeBonus + singingBuff;
   
   const transportWaitReduction = life.lifestyle.transportLevel >= 4 ? 2 : life.lifestyle.transportLevel >= 3 ? 1 : 0;
   // -------------------------------
@@ -289,7 +290,9 @@ export default function App() {
         const jobIncome = prev.currentJob ? prev.currentJob.salary : 0;
         const ptIncome = prev.currentPartTime ? prev.currentPartTime.salary : 0;
         const allowance = prev.time < 360 ? 20000 : 0;
-        const dailyIncome = jobIncome + ptIncome + allowance;
+        // Thuế TNCN + BHXH: 20% lương việc làm chính thức
+        const jobTax = Math.floor(jobIncome * 0.2);
+        const dailyIncome = (jobIncome - jobTax) + ptIncome + allowance;
         
         // Chi phí
         const assetMaintenance = prev.assets.reduce((acc, a) => acc + a.dailyMaintenanceCost, 0);
@@ -317,7 +320,13 @@ export default function App() {
                             rentCost + 
                             transportCost;
 
-        const dailyExpenses = assetMaintenance + consumption + (newTime > 5400 ? 166666 : 0);
+        // Chi phí ẩn khi sống tự lập (ra ở riêng)
+        const livingAloneCost = hasBeenKickedOut ? 50000 : 0; // Điện/nước/internet 30k + xã giao 20k
+
+        const hasFinanceBuff = prev.skills.includes('finance_mindset');
+        const finalConsumption = hasFinanceBuff ? (consumption + livingAloneCost) * 0.9 : (consumption + livingAloneCost);
+
+        const dailyExpenses = assetMaintenance + finalConsumption + (newTime > 5400 ? 166666 : 0);
         const newMoney = prev.money + dailyIncome - dailyExpenses;
         
         let isGameOver = prev.isGameOver;
@@ -392,8 +401,18 @@ export default function App() {
             if (app.status === 'accepted' && newTime >= (app.scheduledStartTime || 0)) {
               newState.currentJob = job;
               newState.activeEducation = null; // Quit school when job starts
-              newState.history = [...prev.history, `[Ngày ${newTime}] Chính thức bắt đầu công việc: ${job.name}.`].slice(-50);
-              showNotification(`Ngày đầu tiên đi làm tại ${job.name}!`);
+              
+              // Đi làm = Tự lập: buộc ra ở riêng và nâng mức sống tối thiểu
+              newState.lifestyle = {
+                ...newState.lifestyle,
+                hasBeenKickedOut: true,
+                foodLevel: Math.max(newState.lifestyle.foodLevel, 2),
+                rentLevel: (!hasHouse && newState.lifestyle.rentLevel < 1) ? 1 : newState.lifestyle.rentLevel,
+                transportLevel: Math.max(newState.lifestyle.transportLevel, 2)
+              };
+              
+              newState.history = [...prev.history, `[Ngày ${newTime}] Chính thức bắt đầu công việc: ${job.name}. Bạn đã chuyển ra ở riêng và tự lo sinh hoạt.`].slice(-50);
+              showNotification(`Ngày đầu tiên đi làm tại ${job.name}! Bạn đã chuyển ra ở riêng.`);
               newState.pendingJobApplication = null;
             }
           }
@@ -791,15 +810,18 @@ export default function App() {
       return;
     }
 
+    const hasReadingSkill = life.skills.includes('reading_books');
+    const actualDuration = hasReadingSkill ? Math.floor(skill.duration * 0.85) : skill.duration;
+
     setLife(prev => ({
       ...prev,
       money: prev.money - skill.cost,
       activeLearning: {
         skillId: skill.id,
         startTime: prev.time,
-        duration: skill.duration
+        duration: actualDuration
       },
-      history: [...prev.history, `[Ngày ${prev.time}] Bắt đầu học kỹ năng: ${skill.name}. Dự kiến mất ${skill.duration} ngày.`].slice(-50)
+      history: [...prev.history, `[Ngày ${prev.time}] Bắt đầu học kỹ năng: ${skill.name}. Dự kiến mất ${actualDuration} ngày${hasReadingSkill ? ' (Đã giảm 15%)' : ''}.`].slice(-50)
     }));
   };
 
@@ -831,38 +853,58 @@ export default function App() {
   };
 
   const readBook = (assetId: string) => {
-    const asset = life.assets.find((a, i) => i === parseInt(assetId)); // Use index as ID for simplicity in list
+    const assetIdx = parseInt(assetId);
+    const asset = life.assets[assetIdx];
     if (!asset) return;
     
     let iqGain = 0;
     let eqGain = 0;
+    let skillRewardId = asset.rewardSkillId;
     
     if (asset.type === 'Book_IQ') iqGain = 2;
     if (asset.type === 'Book_EQ') eqGain = 2;
     
-    if (iqGain === 0 && eqGain === 0) return;
+    setLife(prev => {
+      const newState = { ...prev };
+      newState.iq += iqGain;
+      newState.eq += eqGain;
+      
+      let historyMsg = `[Ngày ${prev.time}] Đã đọc xong cuốn "${asset.name}".`;
+      if (iqGain > 0) historyMsg += ` IQ +${iqGain}`;
+      if (eqGain > 0) historyMsg += ` EQ +${eqGain}`;
+      
+      if (skillRewardId && !prev.skills.includes(skillRewardId)) {
+        newState.skills = [...prev.skills, skillRewardId];
+        const skillName = SKILLS.find(s => s.id === skillRewardId)?.name || skillRewardId;
+        historyMsg += ` Nhận kỹ năng mới: ${skillName}!`;
+        showNotification(`Bạn đã học được: ${skillName}!`);
+      }
 
-    setLife(prev => ({
-      ...prev,
-      iq: prev.iq + iqGain,
-      eq: prev.eq + eqGain,
-      history: [...prev.history, `[Ngày ${prev.time}] Đã đọc xong cuốn "${asset.name}". ${iqGain > 0 ? `IQ +${iqGain}` : `EQ +${eqGain}`}`].slice(-50)
-    }));
+      // Consuming the book
+      newState.assets = prev.assets.filter((_, idx) => idx !== assetIdx);
+      newState.history = [...prev.history, historyMsg].slice(-50);
+      
+      return newState;
+    });
     
-    showNotification(`Đã đọc xong! ${iqGain > 0 ? `+${iqGain} IQ` : `+${eqGain} EQ`}`);
+    if (iqGain > 0 || eqGain > 0) {
+      showNotification(`Đã đọc xong! ${iqGain > 0 ? `+${iqGain} IQ` : `+${eqGain} EQ`}`);
+    }
   };
 
   const calculateExamSuccessChance = (level?: EducationLevel, isSkill = false) => {
     const currentFoodBuff = life.lifestyle.foodLevel >= 5 ? 0.15 : life.lifestyle.foodLevel === 4 ? 0.10 : life.lifestyle.foodLevel === 3 ? 0.05 : 0;
+    const readingBuff = life.skills.includes('reading_books') ? 0.05 : 0;
+    const privateEduBuff = (life.activeEducation?.type === 'Private' && !isSkill) ? 0.15 : 0;
     
     if (isSkill) {
       const eqBonus = (life.eq - 100) * 0.002;
-      return Math.min(0.98, 0.8 + currentFoodBuff + eqBonus);
+      return Math.min(0.98, 0.8 + currentFoodBuff + readingBuff + eqBonus);
     } else if (level) {
       const eduRanks: Record<EducationLevel, number> = { 'JuniorHigh': 0, 'Highschool': 1, 'Vocational': 2, 'University': 3, 'PHD': 4 };
       const difficulty = eduRanks[level] * 0.05;
       const iqBonus = (life.iq - 100) * 0.002;
-      return Math.min(0.98, 0.85 - difficulty + currentFoodBuff + iqBonus);
+      return Math.min(0.98, 0.85 - difficulty + currentFoodBuff + readingBuff + privateEduBuff + iqBonus);
     }
     return 0;
   };
@@ -883,7 +925,14 @@ export default function App() {
           newState.lifestyle.foodLevel = 0;
         }
 
-        newState.history = [...prev.history, `[Ngày ${prev.time}] Chúc mừng! Bạn đã thi đỗ tốt nghiệp ${EDUCATION_LABELS[prev.activeEducation!.level]}.`].slice(-50);
+        let bonusMsg = '';
+        if (prev.activeEducation!.type === 'Private') {
+          newState.iq += 5;
+          newState.eq += 5;
+          bonusMsg = ' (Thưởng hệ Dân lập: +5 IQ, +5 EQ)';
+        }
+
+        newState.history = [...prev.history, `[Ngày ${prev.time}] Chúc mừng! Bạn đã thi đỗ tốt nghiệp ${EDUCATION_LABELS[prev.activeEducation!.level]}.${bonusMsg}`].slice(-50);
         
         if (prev.activeEducation!.majorId) {
           const allMajors = [...MAJORS.Vocational, ...MAJORS.University];
@@ -2024,11 +2073,12 @@ export default function App() {
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Grouped Asset Market */}
-                  {['Apparel', 'Vehicle', 'House'].map(group => {
+                  {['Apparel', 'Vehicle', 'House', 'Book'].map(group => {
                     const groupItems = filteredMarket.filter(a => 
                       (group === 'Apparel' && a.type.startsWith('Apparel_')) ||
                       (group === 'Vehicle' && a.type.startsWith('Vehicle_')) ||
-                      (group === 'House' && a.type === 'House')
+                      (group === 'House' && a.type === 'House') ||
+                      (group === 'Book' && a.type.startsWith('Book_'))
                     );
                     
                     if (groupItems.length === 0) return null;
@@ -2038,7 +2088,10 @@ export default function App() {
                         <div className="col-span-full mt-8 flex items-center gap-2 first:mt-0">
                            <div className="h-px bg-white/5 flex-1" />
                            <span className="text-[10px] font-black text-slate-600 uppercase tracking-[0.3em]">
-                              {group === 'Apparel' ? 'Thời trang & Trang phục chuyên dùng' : group === 'Vehicle' ? 'Phương tiện & Vận tải' : 'Bất động sản'}
+                              {group === 'Apparel' ? 'Thời trang & Trang phục chuyên dùng' : 
+                               group === 'Vehicle' ? 'Phương tiện & Vận tải' : 
+                               group === 'Book' ? 'Cửa hàng sách & Kiến thức' :
+                               'Bất động sản'}
                            </span>
                            <div className="h-px bg-white/5 flex-1" />
                         </div>
@@ -2058,10 +2111,12 @@ export default function App() {
                                   <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${
                                     asset.type === 'House' ? 'bg-blue-500/10 text-blue-400' : 
                                     asset.type.startsWith('Vehicle') ? 'bg-emerald-500/10 text-emerald-400' : 
+                                    asset.type.startsWith('Book') ? 'bg-orange-500/10 text-orange-400' :
                                     'bg-purple-500/10 text-purple-400'
                                   }`}>
                                     {asset.type === 'House' ? <Building2 className="w-6 h-6" /> : 
                                      asset.type.startsWith('Vehicle') ? <CarIcon className="w-6 h-6" /> : 
+                                     asset.type.startsWith('Book') ? <Sparkles className="w-6 h-6" /> :
                                      <Shirt className="w-6 h-6" />}
                                   </div>
                                   <div>
@@ -2159,10 +2214,21 @@ export default function App() {
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className="text-[10px] text-red-500/60 font-black tabular-nums">
-                            -{asset.dailyMaintenanceCost.toLocaleString()}đ / ngày
-                          </div>
-                          <div className="text-[9px] text-slate-700 font-bold">Bảo trì</div>
+                          {asset.type.startsWith('Book_') ? (
+                            <button 
+                              onClick={() => readBook(i.toString())}
+                              className="px-4 py-2 bg-orange-500 hover:bg-orange-600 text-black text-[10px] font-black uppercase rounded-xl transition-all shadow-lg active:scale-95"
+                            >
+                              Đọc sách
+                            </button>
+                          ) : (
+                            <>
+                              <div className="text-[10px] text-red-500/60 font-black tabular-nums">
+                                -{asset.dailyMaintenanceCost.toLocaleString()}đ / ngày
+                              </div>
+                              <div className="text-[9px] text-slate-700 font-bold">Bảo trì</div>
+                            </>
+                          )}
                         </div>
                       </motion.div>
                     ))}
