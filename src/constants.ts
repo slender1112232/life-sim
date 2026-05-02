@@ -8,7 +8,7 @@ import { Career, LifeAsset, PartTimeJob, Skill, EducationLevel, RandomEvent } fr
 export const INITIAL_LIFE_STATE = {
   playerName: '',
   time: 1,
-  money: 50000, 
+  money: 50000,
   education: 'JuniorHigh' as const,
   activeEducation: {
     level: 'Highschool' as const,
@@ -51,56 +51,56 @@ export const INITIAL_LIFE_STATE = {
 };
 
 export const EXAM_QUESTIONS_G10 = [
-  { 
-    question: "Số nào là số hữu tỉ?", 
-    options: ["Căn bậc 2 của 2", "Số Pi", "0.75", "Căn bậc 2 của 3"], 
-    correct: 2 
+  {
+    question: "Số nào là số hữu tỉ?",
+    options: ["Căn bậc 2 của 2", "Số Pi", "0.75", "Căn bậc 2 của 3"],
+    correct: 2
   },
-  { 
-    question: "Nguyên tố hóa học nào có ký hiệu là O?", 
-    options: ["Sắt", "Vàng", "Oxy", "Đồng"], 
-    correct: 2 
+  {
+    question: "Nguyên tố hóa học nào có ký hiệu là O?",
+    options: ["Sắt", "Vàng", "Oxy", "Đồng"],
+    correct: 2
   },
-  { 
-    question: "Trong bài thơ 'Đoàn thuyền đánh cá', tác giả sử dụng hình ảnh nào để tả mặt trời?", 
-    options: ["Hòn lửa", "Chiếc mâm quạt", "Cái gương", "Quả cầu lửa"], 
-    correct: 0 
+  {
+    question: "Trong bài thơ 'Đoàn thuyền đánh cá', tác giả sử dụng hình ảnh nào để tả mặt trời?",
+    options: ["Hòn lửa", "Chiếc mâm quạt", "Cái gương", "Quả cầu lửa"],
+    correct: 0
   }
 ];
 
 export const EXAM_QUESTIONS_G11 = [
-  { 
-    question: "Đạo hàm của x^2 là gì?", 
-    options: ["x", "2x", "2", "x^3"], 
-    correct: 1 
+  {
+    question: "Đạo hàm của x^2 là gì?",
+    options: ["x", "2x", "2", "x^3"],
+    correct: 1
   },
-  { 
-    question: "Định luật I Newton còn được gọi là gì?", 
-    options: ["Định luật bảo toàn năng lượng", "Định luật vạn vật hấp dẫn", "Định luật quán tính", "Định luật phản lực"], 
-    correct: 2 
+  {
+    question: "Định luật I Newton còn được gọi là gì?",
+    options: ["Định luật bảo toàn năng lượng", "Định luật vạn vật hấp dẫn", "Định luật quán tính", "Định luật phản lực"],
+    correct: 2
   },
-  { 
-    question: "Nhà thơ Xuân Diệu được mệnh danh là gì?", 
-    options: ["Ông hoàng thơ tình", "Nhà thơ của nông dân", "Thi sĩ của đồng quê", "Nhà thơ cách mạng"], 
-    correct: 0 
+  {
+    question: "Nhà thơ Xuân Diệu được mệnh danh là gì?",
+    options: ["Ông hoàng thơ tình", "Nhà thơ của nông dân", "Thi sĩ của đồng quê", "Nhà thơ cách mạng"],
+    correct: 0
   }
 ];
 
 export const EXAM_QUESTIONS_G12 = [
-  { 
-    question: "Nguyên hàm của hàm số f(x) = cos(x) là?", 
-    options: ["sin(x) + C", "-sin(x) + C", "tan(x) + C", "cos(x) + C"], 
-    correct: 0 
+  {
+    question: "Nguyên hàm của hàm số f(x) = cos(x) là?",
+    options: ["sin(x) + C", "-sin(x) + C", "tan(x) + C", "cos(x) + C"],
+    correct: 0
   },
-  { 
-    question: "Chiến dịch Điện Biên Phủ kết thúc vào năm nào?", 
-    options: ["1945", "1954", "1968", "1975"], 
-    correct: 1 
+  {
+    question: "Chiến dịch Điện Biên Phủ kết thúc vào năm nào?",
+    options: ["1945", "1954", "1968", "1975"],
+    correct: 1
   },
-  { 
-    question: "Ai là tác giả của tác phẩm 'Vợ chồng A Phủ'?", 
-    options: ["Nam Cao", "Tô Hoài", "Kim Lân", "Nguyễn Minh Châu"], 
-    correct: 1 
+  {
+    question: "Ai là tác giả của tác phẩm 'Vợ chồng A Phủ'?",
+    options: ["Nam Cao", "Tô Hoài", "Kim Lân", "Nguyễn Minh Châu"],
+    correct: 1
   }
 ];
 
@@ -109,43 +109,43 @@ export const EXAM_QUESTIONS = EXAM_QUESTIONS_G10;
 export const INTERVIEW_QUESTIONS: Record<string, { question: string; options: string[]; correct: number }[]> = {
   'security': [
     {
-       question: "Nếu thấy người lạ đột nhập vào ban đêm, bạn sẽ làm gì đầu tiên?",
-       options: ["Hét lên và đuổi theo", "Giữ khoảng cách, quan sát và báo cáo cấp trên", "Lại gần hỏi chuyện", "Bỏ đi chỗ khác"],
-       correct: 1
+      question: "Nếu thấy người lạ đột nhập vào ban đêm, bạn sẽ làm gì đầu tiên?",
+      options: ["Hét lên và đuổi theo", "Giữ khoảng cách, quan sát và báo cáo cấp trên", "Lại gần hỏi chuyện", "Bỏ đi chỗ khác"],
+      correct: 1
     },
     {
-       question: "Tố chất quan trọng nhất của một nhân viên bảo vệ là gì?",
-       options: ["Sức khỏe tốt", "Sự trung thực và tinh thần trách nhiệm", "Khả năng võ thuật", "Ngoại hình đẹp"],
-       correct: 1
+      question: "Tố chất quan trọng nhất của một nhân viên bảo vệ là gì?",
+      options: ["Sức khỏe tốt", "Sự trung thực và tinh thần trách nhiệm", "Khả năng võ thuật", "Ngoại hình đẹp"],
+      correct: 1
     },
     {
-       question: "Bạn thấy một đồng nghiệp đang ngủ gật trong ca trực, bạn sẽ làm gì?",
-       options: ["Để họ ngủ tiếp", "Nhắc nhở nhẹ nhàng để họ tỉnh dậy", "Báo cáo ngay lên giám đốc để họ bị đuổi việc", "Ngủ cùng họ"],
-       correct: 1
+      question: "Bạn thấy một đồng nghiệp đang ngủ gật trong ca trực, bạn sẽ làm gì?",
+      options: ["Để họ ngủ tiếp", "Nhắc nhở nhẹ nhàng để họ tỉnh dậy", "Báo cáo ngay lên giám đốc để họ bị đuổi việc", "Ngủ cùng họ"],
+      correct: 1
     }
   ],
   'labor': [
     {
-       question: "Khi làm việc trong nhà máy, quy tắc nào là quan trọng nhất?",
-       options: ["Hoàn thành nhanh nhất có thể", "An toàn lao động và kỷ luật", "Nói chuyện với đồng nghiệp cho vui", "Làm việc theo ý mình"],
-       correct: 1
+      question: "Khi làm việc trong nhà máy, quy tắc nào là quan trọng nhất?",
+      options: ["Hoàn thành nhanh nhất có thể", "An toàn lao động và kỷ luật", "Nói chuyện với đồng nghiệp cho vui", "Làm việc theo ý mình"],
+      correct: 1
     },
     {
-       question: "Nếu máy móc gặp sự cố, bạn nên làm gì?",
-       options: ["Tự mình sửa chữa ngay", "Tiếp tục làm việc bình thường", "Dừng máy và báo cho kỹ thuật", "Bỏ mặc máy đó"],
-       correct: 2
+      question: "Nếu máy móc gặp sự cố, bạn nên làm gì?",
+      options: ["Tự mình sửa chữa ngay", "Tiếp tục làm việc bình thường", "Dừng máy và báo cho kỹ thuật", "Bỏ mặc máy đó"],
+      correct: 2
     }
   ],
   'default': [
     {
-       question: "Tại sao chúng tôi nên nhận bạn vào làm việc?",
-       options: ["Vì tôi cần tiền", "Vì tôi có kỹ năng phù hợp và thái độ cầu tiến", "Vì tôi không có việc gì làm", "Tôi cũng không biết"],
-       correct: 1
+      question: "Tại sao chúng tôi nên nhận bạn vào làm việc?",
+      options: ["Vì tôi cần tiền", "Vì tôi có kỹ năng phù hợp và thái độ cầu tiến", "Vì tôi không có việc gì làm", "Tôi cũng không biết"],
+      correct: 1
     },
     {
-       question: "Bạn sẽ làm gì nếu gặp áp lực lớn trong công việc?",
-       options: ["Nghỉ việc ngay", "Cố gắng giữ bình tĩnh và giải quyết từng việc một", "Than phiền với đồng nghiệp", "Đi ngủ"],
-       correct: 1
+      question: "Bạn sẽ làm gì nếu gặp áp lực lớn trong công việc?",
+      options: ["Nghỉ việc ngay", "Cố gắng giữ bình tĩnh và giải quyết từng việc một", "Than phiền với đồng nghiệp", "Đi ngủ"],
+      correct: 1
     }
   ]
 };
@@ -160,25 +160,25 @@ export const EDUCATION_LABELS: Record<EducationLevel, string> = {
 };
 
 export const EDUCATION_TYPES = {
-  'JuniorHigh': { 
-    Public: { cost: 0, duration: 180 }, 
-    Private: { cost: 50000000, duration: 120 } 
+  'JuniorHigh': {
+    Public: { cost: 0, duration: 180 },
+    Private: { cost: 50000000, duration: 120 }
   },
-  'Highschool': { 
+  'Highschool': {
     Public: { cost: 10000000, duration: 360 }, // Giảm xuống 6 phút
-    Private: { cost: 200000000, duration: 300 } 
+    Private: { cost: 200000000, duration: 300 }
   },
-  'Vocational': { 
-    Public: { cost: 40000000, duration: 300 }, 
-    Private: { cost: 120000000, duration: 240 } 
+  'Vocational': {
+    Public: { cost: 40000000, duration: 300 },
+    Private: { cost: 120000000, duration: 240 }
   },
-  'University': { 
+  'University': {
     Public: { cost: 100000000, duration: 600 }, // Giảm xuống 10 phút
-    Private: { cost: 400000000, duration: 480 } 
+    Private: { cost: 400000000, duration: 480 }
   },
-  'PHD': { 
-    Public: { cost: 150000000, duration: 450 }, 
-    Private: { cost: 600000000, duration: 360 } 
+  'PHD': {
+    Public: { cost: 150000000, duration: 450 },
+    Private: { cost: 600000000, duration: 360 }
   },
 };
 
@@ -236,7 +236,7 @@ export const SKILLS: Skill[] = [
 
   // --- Specialized / Licensed (Earned via Education) ---
   { id: 'medical_license', name: 'Chứng chỉ hành nghề Y tế', cost: 150000000, duration: 540, prerequisiteSkillId: 'medical_basic' },
-  
+
   // Skilled derived from vocational/uni
   { id: 'electric_repair', name: 'Kỹ thuật Điện lạnh cơ bản', cost: 0, duration: 0 },
   { id: 'auto_mechanic', name: 'Kỹ thuật Cơ khí ô tô', cost: 0, duration: 0 },
@@ -247,7 +247,7 @@ export const SKILLS: Skill[] = [
   { id: 'legal_advice', name: 'Tư vấn Pháp luật chuyên sâu', cost: 0, duration: 0 },
   { id: 'medical_basic', name: 'Kiến thức Y khoa tổng quát', cost: 0, duration: 0 },
   { id: 'arch_design', name: 'Kỹ thuật Thiết kế Kiến trúc', cost: 0, duration: 0 },
-  
+
   // Sách Kỹ năng (Skill Tree Books)
   { id: 'finance_mindset', name: 'Tư duy Tài chính Căn bản', cost: 0, duration: 0, buffDesc: 'Giảm 10% tổng chi phí sinh hoạt hàng ngày' },
   { id: 'stock_investment', name: 'Đầu tư Chứng khoán cơ bản', cost: 0, duration: 0, prerequisiteSkillId: 'finance_mindset' },
@@ -269,7 +269,7 @@ export const PART_TIME_JOBS_POOL: Omit<PartTimeJob, 'id'>[] = [
   { name: 'Tài xế công nghệ (GrabCar)', salary: 650000, duration: 30, requiredSkill: 'driving_b2', requiredAssetTypes: ['Vehicle_Car'] },
   { name: 'Gia sư Tiếng Anh (IELTS)', salary: 1200000, duration: 30, requiredSkill: 'english_ielts', requiredAssetTypes: ['Apparel_Office'] },
   { name: 'Gia sư Tiếng Anh cơ bản', salary: 550000, duration: 20, requiredSkill: 'english_comm', requiredAssetTypes: ['Apparel_Basic'] },
-  { name: 'Freelance Designer (UI/UX)', salary: 1800000, duration: 21, requiredSkill: 'design_graphic' }, 
+  { name: 'Freelance Designer (UI/UX)', salary: 1800000, duration: 21, requiredSkill: 'design_graphic' },
   { name: 'Content Creator (Tiếng Anh)', salary: 950000, duration: 30, requiredSkill: 'english_comm' },
   { name: 'Cộng tác viên Code (Junior)', salary: 1550000, duration: 45, requiredSkill: 'coding_basic' },
   { name: 'Quản trị trang Web (Hành chính)', salary: 750000, duration: 30, requiredSkill: 'office_pro', rewardSkill: 'coding_basic', daysToReward: 30 },
@@ -325,7 +325,7 @@ export const ASSETS_MARKET: LifeAsset[] = [
   { id: 'office_outfit', name: 'Trang phục công sở (Sơ mi & Quần tây)', price: 3000000, dailyMaintenanceCost: 5000, type: 'Apparel_Office' },
   { id: 'office_suit', name: 'Bộ Vest công sở lịch sự', price: 15000000, dailyMaintenanceCost: 20000, type: 'Apparel_Formal' },
   { id: 'luxury_suit', name: 'Âu phục Bespoke (Cao cấp)', price: 80000000, dailyMaintenanceCost: 100000, type: 'Apparel_Formal' },
-  
+
   // Vehicles (Phương tiện)
   { id: 'old_bicycle', name: 'Xe đạp cũ', price: 1500000, dailyMaintenanceCost: 500, type: 'Vehicle_Bicycle' },
   { id: 'new_bicycle', name: 'Xe đạp thể thao', price: 8000000, dailyMaintenanceCost: 2000, type: 'Vehicle_Bicycle' },
@@ -336,7 +336,7 @@ export const ASSETS_MARKET: LifeAsset[] = [
   { id: 'sedan_basic', name: 'Ô tô Sedan phổ thông', price: 600000000, dailyMaintenanceCost: 250000, type: 'Vehicle_Car' },
   { id: 'luxury_car', name: 'Xe sang (Mercedes/BMW)', price: 2500000000, dailyMaintenanceCost: 1000000, type: 'Vehicle_Car' },
   { id: 'super_car', name: 'Siêu xe (Ferrari/Lambo)', price: 15000000000, dailyMaintenanceCost: 5000000, type: 'Vehicle_Car' },
-  
+
   // Real Estate (Bất động sản)
   { id: 'studio_apt', name: 'Căn hộ Studio mini', price: 800000000, dailyMaintenanceCost: 40000, type: 'House' },
   { id: 'basic_apt', name: 'Chung cư 2 phòng ngủ', price: 2500000000, dailyMaintenanceCost: 100000, type: 'House' },
@@ -379,7 +379,7 @@ export const BOOK_POOL = [
   { name: '1Q84', category: 'Fiction', price: 1800000, type: 'Book_EQ', impact: 3 },
   { name: 'Sự im lặng của bầy cừu', category: 'Fiction', price: 900000, type: 'Book_IQ', impact: 2 },
   { name: 'Bố già (The Godfather)', category: 'Fiction', price: 1500000, type: 'Book_EQ', impact: 4 },
-  
+
   // --- Special "Surprise" Books ---
   { name: 'Nghệ thuật ảo thuật đường phố', category: 'Arts', price: 200000, type: 'Book_EQ', impact: 2, triggerEventId: 'event_book_magic' },
   { name: 'Cơ bản về tấn công mạng', category: 'Science', price: 1500000, type: 'Book_IQ', impact: 5, triggerEventId: 'event_book_hack' },
@@ -433,7 +433,7 @@ extraTitles.forEach((title, i) => {
   const categories = ['Science', 'Arts', 'Finance', 'Fiction', 'SelfHelp'];
   const cat = categories[Math.floor(Math.random() * categories.length)];
   const type = ((cat === 'Science' || cat === 'SelfHelp') && Math.random() < 0.5) ? 'Book_IQ' : 'Book_EQ';
-  
+
   BOOK_POOL.push({
     name: title,
     category: cat,
@@ -453,14 +453,14 @@ export const JOBS: Career[] = [
   { id: 'delivery_van', name: 'Tài xế tải nhẹ', salary: 900000, requiredEducation: 'Highschool', requiredSkill: 'driving_b2', requiredAssetTypes: ['Vehicle_Truck', 'Apparel_Basic'], applicationFee: 2500000, rewardSkill: 'auto_mechanic', daysToReward: 90 },
   { id: 'customer_service', name: 'CSKH (Tổng đài viên)', salary: 600000, requiredEducation: 'Highschool', requiredSkill: 'office_basic', requiredAssetTypes: ['Apparel_Office'], applicationFee: 1200000, rewardSkill: 'english_comm', daysToReward: 45 },
   { id: 'barista', name: 'Barista (Pha chế)', salary: 550000, requiredEducation: 'Highschool', requiredAssetTypes: ['Apparel_Basic'], applicationFee: 1000000, rewardSkill: 'professional_chef', daysToReward: 60 },
-  
+
   // Vocational Jobs
   { id: 'telecom_tech', name: 'Kỹ thuật viên Viễn thông', salary: 1200000, requiredEducation: 'Vocational', requiredSkill: 'electric_repair', requiredAssetTypes: ['Apparel_Worker', 'Vehicle_Motorbike'], applicationFee: 3000000 },
   { id: 'mechanic', name: 'Kỹ thuật viên ô tô', salary: 1100000, requiredEducation: 'Vocational', requiredSkill: 'auto_mechanic', requiredAssetTypes: ['Apparel_Worker'], applicationFee: 2500000 },
   { id: 'chef', name: 'Đầu bếp chính', salary: 1400000, requiredEducation: 'Vocational', requiredSkill: 'professional_chef', requiredAssetTypes: ['Apparel_Worker'], applicationFee: 4000000 },
   { id: 'fashion_designer', name: 'Thợ may cao cấp', salary: 1050000, requiredEducation: 'Vocational', requiredSkill: 'tailoring', requiredAssetTypes: ['Apparel_Basic'], applicationFee: 2000000 },
   { id: 'beauty_tech', name: 'Kỹ thuật viên Spa', salary: 950000, requiredEducation: 'Vocational', requiredSkill: 'beauty_spa', requiredAssetTypes: ['Apparel_Basic'], applicationFee: 1500000 },
-  
+
   // University Jobs
   { id: 'accountant', name: 'Kế toán viên', salary: 1350000, requiredEducation: 'University', requiredSkill: 'office_pro', requiredAssetTypes: ['Apparel_Office'], applicationFee: 5000000 },
   { id: 'banker', name: 'Chuyên viên Ngân hàng', salary: 1800000, requiredEducation: 'University', requiredSkill: 'finance_mgmt', requiredAssetTypes: ['Apparel_Formal'], applicationFee: 8000000 },
@@ -468,7 +468,7 @@ export const JOBS: Career[] = [
   { id: 'architect', name: 'Kiến trúc sư', salary: 2500000, requiredEducation: 'University', requiredSkill: 'arch_design', requiredAssetTypes: ['Apparel_Office'], applicationFee: 12000000 },
   { id: 'marketer', name: 'Chuyên viên Marketing', salary: 1600000, requiredEducation: 'University', requiredSkill: 'marketing_digital', requiredAssetTypes: ['Apparel_Office'], applicationFee: 6000000 },
   { id: 'dev', name: 'Lập trình viên Senior', salary: 3500000, requiredEducation: 'University', requiredSkill: 'coding_fullstack', requiredAssetTypes: ['Apparel_Basic'], applicationFee: 15000000 },
-  
+
   // Specialized / High Level
   { id: 'doctor', name: 'Bác sĩ bệnh viện QT', salary: 7500000, requiredEducation: 'PHD', requiredSkill: 'medical_license', requiredAssetTypes: ['Apparel_Formal', 'Vehicle_Car'], applicationFee: 50000000 },
   { id: 'manager', name: 'Giám đốc Marketing', salary: 6000000, requiredEducation: 'University', requiredSkill: 'management_mba', requiredAssetTypes: ['Apparel_Formal', 'Vehicle_Car'], applicationFee: 40000000 },
@@ -587,7 +587,7 @@ export const RANDOM_EVENTS: RandomEvent[] = [
     name: 'Người Lạ Tốt Bụng',
     description: 'Xe hỏng giữa đường vắng lúc 11h đêm. Đang dắt bộ mồ hôi nhễ nhại thì một anh Grab dừng lại giúp sửa xe giúp mà không lấy tiền.',
     options: [
-      { text: 'Gửi anh tiền uống nước nhưng anh từ chối', eqImpact: 15, resultMessage: 'Anh cười: "Giúp nhau là chính em ơi". Bạn thấy tin vào tình người hơn. ❤️' },
+      { text: 'Gửi anh tiền uống nước', eqImpact: 15, resultMessage: 'Anh từ chối cười bảo "Giúp nhau là chính em ơi". Bạn thấy tin vào tình người hơn. ❤️' },
       { text: 'Lấy số điện thoại anh để sau này cảm ơn', eqImpact: 10, resultMessage: 'Bạn có thêm một người anh xã hội tốt tính. ✨' }
     ],
     category: 'heartwarming'
@@ -605,9 +605,9 @@ export const RANDOM_EVENTS: RandomEvent[] = [
 ];
 
 export const BOOK_EVENTS: Record<string, RandomEvent> = {
-  'event_book_magic': { 
+  'event_book_magic': {
     id: 'event_book_magic',
-    name: 'Ảo Thuật Vỉa Hè', 
+    name: 'Ảo Thuật Vỉa Hè',
     description: 'Đọc xong sách ảo thuật, bạn thử biến tờ 500k thành 50k trước mặt đám bạn và... thành công rực rỡ, không biến lại được!',
     options: [
       { text: 'Cười trừ bảo là "diễn sâu"', impact: -450000, resultMessage: 'Mất 450k nhưng được tiếng là hài hước.' },
@@ -615,9 +615,9 @@ export const BOOK_EVENTS: Record<string, RandomEvent> = {
     ],
     category: 'humor'
   },
-  'event_book_hack': { 
+  'event_book_hack': {
     id: 'event_book_hack',
-    name: 'Hacker Mũ Cối', 
+    name: 'Hacker Mũ Cối',
     description: 'Vừa học xong khóa "Hacker 3 phút", bạn thử bẻ khóa Wifi nhà hàng xóm và bị chủ nhà cầm chổi đuổi chạy mất dép.',
     options: [
       { text: 'Mua trà sữa sang xin lỗi', impact: -200000, eqImpact: 10, resultMessage: 'Hàng xóm nguôi giận và cho luôn mật khẩu.' },
@@ -625,9 +625,9 @@ export const BOOK_EVENTS: Record<string, RandomEvent> = {
     ],
     category: 'humor'
   },
-  'event_book_invisible': { 
+  'event_book_invisible': {
     id: 'event_book_invisible',
-    name: 'Vô Hình Ở Ngã Tư', 
+    name: 'Vô Hình Ở Ngã Tư',
     description: 'Bạn tưởng mình đã luyện được thuật vô hình nên thản nhiên vượt đèn đỏ. Và cái kết là gặp ngay "các anh áo vàng".',
     options: [
       { text: 'Nộp phạt 2 triệu cho kho bạc', impact: -2000000, resultMessage: 'Hết vô hình ngay lập tức! Bài học đắt giá.' },
@@ -635,9 +635,9 @@ export const BOOK_EVENTS: Record<string, RandomEvent> = {
     ],
     category: 'critical'
   },
-  'event_book_lottery': { 
+  'event_book_lottery': {
     id: 'event_book_lottery',
-    name: 'Luận Đề Đêm Khuya', 
+    name: 'Luận Đề Đêm Khuya',
     description: 'Đọc xong sách bí kíp, tối ngủ mơ thấy cụ đồ dạy con số "69". Sáng ra thấy con chó hàng xóm cũng sủa 6 tiếng, 9 tiếng.',
     options: [
       { text: 'Làm con lô 100 điểm (2.3tr)', impact: -2300000, resultMessage: 'Tối về: "Về 96". Cay đắng nhìn đời!' },
@@ -645,9 +645,9 @@ export const BOOK_EVENTS: Record<string, RandomEvent> = {
     ],
     category: 'humor'
   },
-  'event_book_rich': { 
+  'event_book_rich': {
     id: 'event_book_rich',
-    name: 'Sống Ảo Hồ Tây', 
+    name: 'Sống Ảo Hồ Tây',
     description: 'Học xong sách làm giàu, bạn đi thuê bộ vest và con xe Mẹc ra Hồ Tây chụp ảnh check-in rồi lỡ tay làm xước sơn xe.',
     options: [
       { text: 'Đền bù thiệt hại 1 triệu', impact: -1000000, resultMessage: 'Bức ảnh check-in đắt nhất lịch sử của bạn.' },

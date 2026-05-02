@@ -2435,7 +2435,7 @@ export default function App() {
 
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-6">
                       {/* Journal - Primary Content */}
-                      <div className="lg:col-span-2 bg-zinc-900 border border-white/5 p-4 sm:p-8 rounded-xl sm:rounded-3xl relative overflow-hidden flex flex-col min-h-[300px] sm:min-h-[400px]">
+                      <div className="lg:col-span-2 bg-zinc-900 border border-white/5 p-4 sm:p-8 rounded-xl sm:rounded-3xl relative overflow-hidden flex flex-col h-[450px] sm:h-[650px]">
                         <div className="flex justify-between items-center mb-4 sm:mb-8">
                           <h3 className="text-[9px] font-black text-slate-500 uppercase tracking-[0.2em]">Nhật ký hành trình</h3>
                           <div className="flex items-center gap-2 px-3 py-1 bg-white/5 rounded-full border border-white/5">
@@ -2443,7 +2443,7 @@ export default function App() {
                             <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Đang cập nhật</span>
                           </div>
                         </div>
-                        <div className="flex-1 space-y-4 overflow-y-auto pr-2 sm:pr-4 scrollbar-hide">
+                        <div className="flex-1 space-y-4 overflow-y-auto pr-2 sm:pr-4">
                           {life.history.slice().reverse().map((log, i) => {
                             const isSpecial = log.includes('[SỰ KIỆN ĐẶC BIỆT]');
                             return (
@@ -2483,7 +2483,7 @@ export default function App() {
                             </div>
                           </div>
 
-                          <div className="flex-1 overflow-y-auto space-y-2 pr-2 scrollbar-hide">
+                          <div className="flex-1 overflow-y-auto space-y-2 pr-2">
                             {life.transactions.length === 0 ? (
                               <div className="h-full flex flex-col items-center justify-center text-center opacity-30">
                                 <History className="w-8 h-8 mb-2" />
