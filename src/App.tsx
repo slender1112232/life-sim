@@ -23,6 +23,8 @@ import {
   BookOpen,
   Check,
   AlertCircle,
+  AlertTriangle,
+  Smile,
   Pizza,
   Zap,
   Shirt,
@@ -1562,39 +1564,77 @@ export default function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/90 backdrop-blur-xl"
           >
             <motion.div
-              initial={{ scale: 0.9, y: 20 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.9, y: 20 }}
-              className="bg-zinc-900 border border-white/10 w-full max-w-lg rounded-[40px] overflow-hidden shadow-2xl"
+              initial={{ scale: 0.95, y: 30, rotateX: 10 }}
+              animate={{ scale: 1, y: 0, rotateX: 0 }}
+              exit={{ scale: 0.95, y: 30, rotateX: 10 }}
+              transition={{ type: "spring", damping: 25, stiffness: 300 }}
+              className="bg-[#0a0a0a] border border-white/10 w-full max-w-lg rounded-[48px] overflow-hidden shadow-[0_0_100px_rgba(0,0,0,0.8)] relative"
             >
-              <div className="bg-gradient-to-br from-indigo-600 to-purple-600 p-8 text-center relative">
-                <div className="absolute top-4 right-6 text-white/20 font-black italic text-4xl select-none">EVENT</div>
-                <div className="w-20 h-20 bg-white/10 rounded-3xl flex items-center justify-center mx-auto mb-6 backdrop-blur-xl border border-white/20">
-                  <Zap className="w-10 h-10 text-white fill-current" />
+              {/* Category-based Decorative Glow */}
+              <div className={`absolute top-0 left-1/2 -translate-x-1/2 w-full h-1/2 blur-[100px] opacity-20 pointer-events-none ${
+                life.activeEvent.category === 'heartwarming' ? 'bg-rose-500' :
+                life.activeEvent.category === 'humor' ? 'bg-indigo-500' :
+                life.activeEvent.category === 'critical' ? 'bg-amber-500' :
+                'bg-emerald-500'
+              }`} />
+
+              <div className={`p-10 text-center relative overflow-hidden ${
+                life.activeEvent.category === 'heartwarming' ? 'bg-gradient-to-br from-rose-600 to-orange-600' :
+                life.activeEvent.category === 'humor' ? 'bg-gradient-to-br from-indigo-600 to-purple-600' :
+                life.activeEvent.category === 'critical' ? 'bg-gradient-to-br from-amber-600 to-red-600' :
+                'bg-gradient-to-br from-emerald-600 to-teal-600'
+              }`}>
+                {/* Floating "EVENT" text */}
+                <div className="absolute top-6 right-8 text-white/10 font-display font-black italic text-5xl select-none uppercase tracking-tighter">
+                  {life.activeEvent.category || 'EVENT'}
                 </div>
-                <h2 className="text-3xl font-black text-white tracking-tight leading-tight">{life.activeEvent.name}</h2>
+
+                <div className="w-24 h-24 bg-white/20 rounded-[32px] flex items-center justify-center mx-auto mb-8 backdrop-blur-2xl border border-white/30 shadow-inner group">
+                  {life.activeEvent.category === 'heartwarming' ? (
+                    <Heart className="w-12 h-12 text-white fill-white animate-pulse" />
+                  ) : life.activeEvent.category === 'humor' ? (
+                    <Smile className="w-12 h-12 text-white" />
+                  ) : life.activeEvent.category === 'critical' ? (
+                    <AlertTriangle className="w-12 h-12 text-white animate-bounce" />
+                  ) : (
+                    <Zap className="w-12 h-12 text-white fill-current" />
+                  )}
+                </div>
+                
+                <h2 className="text-4xl font-display font-black text-white tracking-tight leading-[1.1] mb-2 drop-shadow-lg">
+                  {life.activeEvent.name}
+                </h2>
+                <div className="h-1.5 w-16 bg-white/30 rounded-full mx-auto mt-4" />
               </div>
               
-              <div className="p-8">
-                <p className="text-lg text-slate-300 font-medium leading-relaxed text-center mb-8 italic">
-                  "{life.activeEvent.description}"
+              <div className="p-10 relative z-10">
+                <p className="text-xl text-slate-200 font-medium leading-relaxed text-center mb-10 tracking-tight">
+                  {life.activeEvent.description}
                 </p>
                 
-                <div className="space-y-3">
+                <div className="grid gap-4">
                   {life.activeEvent.options?.map((option, idx) => (
                     <button
                       key={idx}
                       onClick={() => handleEventOption(option)}
-                      className="w-full p-5 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 hover:border-white/20 transition-all text-left group flex items-center justify-between gap-4"
+                      className={`w-full p-6 rounded-[28px] bg-white/[0.03] border border-white/5 hover:bg-white/[0.08] hover:border-white/20 transition-all text-left group flex items-center justify-between gap-4 active:scale-[0.98] ${
+                        life.activeEvent?.category === 'heartwarming' ? 'hover:shadow-[0_0_20px_rgba(244,63,94,0.1)]' :
+                        life.activeEvent?.category === 'humor' ? 'hover:shadow-[0_0_20px_rgba(99,102,241,0.1)]' :
+                        'hover:shadow-[0_0_20px_rgba(16,185,129,0.1)]'
+                      }`}
                     >
-                      <span className="text-sm font-bold text-white group-hover:text-primary-400 transition-colors">
+                      <span className="text-base font-bold text-slate-100 group-hover:text-white transition-colors flex-1">
                         {option.text}
                       </span>
-                      <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-primary-500 transition-all">
-                        <Play className="w-3 h-3 text-white fill-current translate-x-0.5" />
+                      <div className={`w-10 h-10 rounded-2xl flex items-center justify-center transition-all shadow-lg ${
+                        life.activeEvent?.category === 'heartwarming' ? 'bg-rose-500/20 text-rose-400 group-hover:bg-rose-500 group-hover:text-white' :
+                        life.activeEvent?.category === 'humor' ? 'bg-indigo-500/20 text-indigo-400 group-hover:bg-indigo-500 group-hover:text-white' :
+                        'bg-emerald-500/20 text-emerald-400 group-hover:bg-emerald-500 group-hover:text-white'
+                      }`}>
+                        <Play className="w-4 h-4 fill-current translate-x-0.5" />
                       </div>
                     </button>
                   ))}

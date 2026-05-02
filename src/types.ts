@@ -93,6 +93,7 @@ export interface RandomEvent {
   options?: EventOption[];
   requiresJob?: boolean;
   oneTime?: boolean;
+  category?: 'humor' | 'heartwarming' | 'critical' | 'normal';
 }
 
 export interface LifeState {

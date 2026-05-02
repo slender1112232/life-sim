@@ -505,7 +505,8 @@ export const RANDOM_EVENTS: RandomEvent[] = [
       { text: 'Xin lỗi rối rít, hứa làm bù xuyên đêm', impact: 0, eqImpact: 5, iqImpact: 2, resultMessage: 'Sếp nguôi giận nhưng bạn thức trắng đêm, mắt thâm như gấu trúc.' },
       { text: 'Đổ tội cho con mèo hoang vào văn phòng', impact: 0, eqImpact: -15, resultMessage: 'Sếp không tin và tặng bạn một "vé" trừ lương vì tội nói dối.' },
       { text: 'Rủ sếp đi làm cốc bia hơi giải sầu', impact: -200000, eqImpact: 20, resultMessage: 'Sếp tâm sự hết nỗi lòng, bạn bỗng thành "đệ cứng" của sếp!' }
-    ]
+    ],
+    category: 'humor'
   },
   {
     id: 'event_crypto_scam',
@@ -515,7 +516,8 @@ export const RANDOM_EVENTS: RandomEvent[] = [
       { text: 'Thử vận may với 2 triệu', impact: -2000000, resultMessage: 'App sập sau 3 ngày, bạn chính thức trở thành "con gà" bị lùa.' },
       { text: 'Block ngay và luôn', impact: 0, iqImpact: 10, resultMessage: 'Bạn quá tỉnh táo! "Đừng nghe nó kể chuyện, hãy nhìn nó làm".' },
       { text: 'Mắng cho một trận vì tội lừa bạn', impact: 0, eqImpact: 5, resultMessage: 'Bạn giải tỏa được cục tức nhưng cũng mất luôn thằng bạn.' }
-    ]
+    ],
+    category: 'humor'
   },
   {
     id: 'event_old_crush',
@@ -525,7 +527,8 @@ export const RANDOM_EVENTS: RandomEvent[] = [
       { text: 'Tự tin vẫy tay chào: "Ê, khỏe không?"', eqImpact: 15, resultMessage: 'Bạn thể hiện bản lĩnh "chia tay vẫn là bạn", crush cũ nể phục.' },
       { text: 'Lấy tờ báo che mặt, giả vờ không thấy', eqImpact: -5, resultMessage: 'Bạn bị sặc trà đá, trông thật thảm hại trong mắt bà bán trà.' },
       { text: 'Rút chìa khóa xe Mẹc (thuê) ra đặt lên bàn', impact: -1000000, eqImpact: -25, resultMessage: 'Người cũ cười khẩy: "Vẫn thói sống ảo thế à?". Đau hơn thiến!' }
-    ]
+    ],
+    category: 'humor'
   },
   {
     id: 'event_strange_box',
@@ -545,7 +548,8 @@ export const RANDOM_EVENTS: RandomEvent[] = [
       { text: 'Mua máy hút ẩm (3.5 triệu)', impact: -3500000, iqImpact: 5, resultMessage: 'Nhà khô ráo, đầu óc minh mẫn hẳn ra. Đắt xắt ra miếng!' },
       { text: 'Cố chịu đựng, bật quạt cho khô', impact: 0, eqImpact: -5, resultMessage: 'Nhà càng ẩm thêm, bạn trượt chân ngã một cú đau điếng.' },
       { text: 'Đi ăn bát phở bát đá cho ấm người', impact: -150000, eqImpact: 10, resultMessage: 'Cảm giác nồm ẩm tan biến sau làn khói phở thơm phức.' }
-    ]
+    ],
+    category: 'critical'
   },
   {
     id: 'event_traffic_jam',
@@ -555,7 +559,8 @@ export const RANDOM_EVENTS: RandomEvent[] = [
       { text: 'Phi xe lên vỉa hè để kịp giờ', impact: -500000, iqImpact: -5, resultMessage: 'Bị các anh áo vàng xích lại. Tiền phạt bay màu 500k.' },
       { text: 'Gọi điện xin lỗi và dời lịch', eqImpact: 10, resultMessage: 'Nhà tuyển dụng đánh giá cao sự trung thực của bạn.' },
       { text: 'Bỏ xe đi bộ cho nhanh', impact: 0, eqImpact: 5, resultMessage: 'Bạn đến nơi mồ hôi nhễ nhại nhưng đúng giờ.' }
-    ]
+    ],
+    category: 'critical'
   },
   {
     id: 'event_kind_neighbor',
@@ -564,7 +569,8 @@ export const RANDOM_EVENTS: RandomEvent[] = [
     options: [
       { text: 'Cảm ơn và biếu bác túi hoa quả', impact: -100000, eqImpact: 20, resultMessage: 'Tình làng nghĩa xóm thêm bền chặt. Bát canh ngon nhất bạn từng ăn!' },
       { text: 'Nhận canh và gửi lời cảm ơn chân thành', eqImpact: 10, resultMessage: 'Lòng bạn thấy ấm áp lạ thường giữa thủ đô xô bồ.' }
-    ]
+    ],
+    category: 'heartwarming'
   },
   {
     id: 'event_rainy_old_lady',
@@ -573,7 +579,8 @@ export const RANDOM_EVENTS: RandomEvent[] = [
     options: [
       { text: 'Mua hết mớ rau và gửi thêm tiền', impact: -200000, eqImpact: 25, resultMessage: 'Ánh mắt hạnh phúc của cụ bà khiến bạn thấy mùa đông không còn lạnh.' },
       { text: 'Mua giúp cụ một ít rau', impact: -20000, eqImpact: 10, resultMessage: 'Góp một chút sức nhỏ để cụ được về sớm với gia đình.' }
-    ]
+    ],
+    category: 'heartwarming'
   },
   {
     id: 'event_broken_bike_help',
@@ -582,7 +589,8 @@ export const RANDOM_EVENTS: RandomEvent[] = [
     options: [
       { text: 'Gửi anh tiền uống nước nhưng anh từ chối', eqImpact: 15, resultMessage: 'Anh cười: "Giúp nhau là chính em ơi". Bạn thấy tin vào tình người hơn.' },
       { text: 'Lấy số điện thoại anh để sau này cảm ơn', eqImpact: 10, resultMessage: 'Bạn có thêm một người anh xã hội tốt tính.' }
-    ]
+    ],
+    category: 'heartwarming'
   },
   {
     id: 'event_bus_kindness',
@@ -591,7 +599,8 @@ export const RANDOM_EVENTS: RandomEvent[] = [
     options: [
       { text: 'Viết thư cảm ơn gửi lên xí nghiệp xe buýt', eqImpact: 20, iqImpact: 5, resultMessage: 'Hành động đẹp của bạn giúp bác tài được tuyên dương.' },
       { text: 'Mua giỏ quà đến cảm ơn bác tài', impact: -300000, eqImpact: 15, resultMessage: 'Bác tài xoa đầu bảo: "Cẩn thận lần sau nhé cháu".' }
-    ]
+    ],
+    category: 'heartwarming'
   }
 ];
 
@@ -603,7 +612,8 @@ export const BOOK_EVENTS: Record<string, RandomEvent> = {
     options: [
       { text: 'Cười trừ bảo là "diễn sâu"', impact: -450000, resultMessage: 'Mất 450k nhưng được tiếng là hài hước.' },
       { text: 'Cố vái lạy tờ tiền cho nó quay lại', iqImpact: -10, resultMessage: 'Bạn trông thật ngớ ngẩn, đám bạn cười vào mặt cho.' }
-    ]
+    ],
+    category: 'humor'
   },
   'event_book_hack': { 
     id: 'event_book_hack',
@@ -612,7 +622,8 @@ export const BOOK_EVENTS: Record<string, RandomEvent> = {
     options: [
       { text: 'Mua trà sữa sang xin lỗi', impact: -200000, eqImpact: 10, resultMessage: 'Hàng xóm nguôi giận và cho luôn mật khẩu.' },
       { text: 'Hack sập luôn modem nhà họ', iqImpact: 15, eqImpact: -30, resultMessage: 'Bạn rất giỏi nhưng giờ cả khu phố ghét bạn.' }
-    ]
+    ],
+    category: 'humor'
   },
   'event_book_invisible': { 
     id: 'event_book_invisible',
@@ -621,7 +632,8 @@ export const BOOK_EVENTS: Record<string, RandomEvent> = {
     options: [
       { text: 'Nộp phạt 2 triệu cho kho bạc', impact: -2000000, resultMessage: 'Hết vô hình ngay lập tức! Bài học đắt giá.' },
       { text: 'Dùng "tình cảm" để xin xỏ', eqImpact: 10, resultMessage: 'Các anh tha cho nhưng bắt dắt xe bộ 1km. Mỏi nhừ chân!' }
-    ]
+    ],
+    category: 'critical'
   },
   'event_book_lottery': { 
     id: 'event_book_lottery',
@@ -630,15 +642,17 @@ export const BOOK_EVENTS: Record<string, RandomEvent> = {
     options: [
       { text: 'Làm con lô 100 điểm (2.3tr)', impact: -2300000, resultMessage: 'Tối về: "Về 96". Cay đắng nhìn đời!' },
       { text: 'Kệ, tiền trong túi mình là tiền thật', iqImpact: 10, resultMessage: 'Bạn đã thắng được cơn khát bạc. Đỉnh của chóp!' }
-    ]
+    ],
+    category: 'humor'
   },
   'event_book_rich': { 
     id: 'event_book_rich',
     name: 'Sống Ảo Hồ Tây', 
     description: 'Học xong sách làm giàu, bạn đi thuê bộ vest và con xe Mẹc ra Hồ Tây chụp ảnh check-in rồi lỡ tay làm xước sơn xe.',
     options: [
-      { text: 'Đền bù thiệt hại 5 triệu', impact: -5000000, resultMessage: 'Bức ảnh check-in đắt nhất lịch sử của bạn.' },
+      { text: 'Đền bù thiệt hại 1 triệu', impact: -1000000, resultMessage: 'Bức ảnh check-in đắt nhất lịch sử của bạn.' },
       { text: 'Giả vờ là khách du lịch nói tiếng Lào', eqImpact: -20, resultMessage: 'Chủ xe là người Nghệ An, họ nghe phát ra ngay. Bạn bị mắng té tát!' }
-    ]
-  },
+    ],
+    category: 'humor'
+  }
 };
