@@ -249,7 +249,8 @@ export default function App() {
   const singingBuff = life.skills.includes('singing_skill') ? 1 : 0;
   const hasEliteNetwork = life.skills.includes('elite_network');
   const eliteBuff = hasEliteNetwork ? 2 : 0;
-  const maxInterviewStrikes = 2 + (life.lifestyle.rentLevel >= 3 ? 2 : life.lifestyle.rentLevel >= 2 ? 1 : 0) + eqStrikeBonus + singingBuff + eliteBuff;
+  const systemsThinkingBonus = life.skills.includes('systems_thinking') ? 1 : 0;
+  const maxInterviewStrikes = 2 + (life.lifestyle.rentLevel >= 3 ? 2 : life.lifestyle.rentLevel >= 2 ? 1 : 0) + eqStrikeBonus + singingBuff + eliteBuff + systemsThinkingBonus;
 
   const transportWaitReduction = life.lifestyle.transportLevel >= 4 ? 2 : life.lifestyle.transportLevel >= 3 ? 1 : 0;
   // -------------------------------
@@ -337,9 +338,11 @@ export default function App() {
 
     const consumption = foodCost + clothesCost + rentCost + transportCost;
     const hasFinanceBuff = life.skills.includes('finance_mindset');
+    const hasSystemsThinking = life.skills.includes('systems_thinking');
     const agingCost = life.time > 5400 ? 166666 : 0;
     const finalConsumption = hasFinanceBuff ? (consumption + livingAloneCost) * 0.9 : (consumption + livingAloneCost);
-    const expenses = assetMaintenance + finalConsumption + intensiveStudyCost + agingCost;
+    const finalAssetMaintenance = hasSystemsThinking ? assetMaintenance * 0.85 : assetMaintenance;
+    const expenses = finalAssetMaintenance + finalConsumption + intensiveStudyCost + agingCost;
     return {
       income, expenses, balance: income - expenses, consumption: expenses,
       // Chi tiết thu nhập
@@ -815,7 +818,15 @@ export default function App() {
 
   const startEducation = (level: EducationLevel, type: 'Public' | 'Private', majorId?: string) => {
     const cost = EDUCATION_TYPES[level][type].cost;
-    const duration = EDUCATION_TYPES[level][type].duration;
+    const baseDuration = EDUCATION_TYPES[level][type].duration;
+    
+    const hasReadingSkill = life.skills.includes('reading_books');
+    const hasSystemsThinking = life.skills.includes('systems_thinking');
+    let learningMultiplier = 1;
+    if (hasReadingSkill) learningMultiplier -= 0.15;
+    if (hasSystemsThinking) learningMultiplier -= 0.05;
+    
+    const duration = Math.floor(baseDuration * learningMultiplier);
 
     if (life.money < cost) {
       showNotification(`Bạn không đủ tiền để nhập học ${EDUCATION_LABELS[level]} hệ ${type === 'Public' ? 'Công lập' : 'Dân lập'}!`);
@@ -1168,7 +1179,12 @@ export default function App() {
     }
 
     const hasReadingSkill = life.skills.includes('reading_books');
-    const actualDuration = hasReadingSkill ? Math.floor(skill.duration * 0.85) : skill.duration;
+    const hasSystemsThinking = life.skills.includes('systems_thinking');
+    let learningMultiplier = 1;
+    if (hasReadingSkill) learningMultiplier -= 0.15;
+    if (hasSystemsThinking) learningMultiplier -= 0.05;
+    
+    const actualDuration = Math.floor(skill.duration * learningMultiplier);
 
     triggerMoneyChange(skill.cost, 'expense');
     setLife(prev => ({
@@ -2722,7 +2738,7 @@ export default function App() {
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {SKILLS.filter(s => {
                           const freelanceSkillIds = [
-                            'reading_books', 'singing_skill', 'driving_b2',
+                            'reading_books', 'systems_thinking', 'singing_skill', 'driving_b2',
                             'english_basic', 'english_comm', 'english_ielts',
                             'office_basic', 'office_pro', 'design_basic', 'design_graphic',
                             'marketing_digital', 'coding_logic', 'coding_basic', 'coding_fullstack'
@@ -3772,6 +3788,10 @@ export default function App() {
                             <div className="bg-white/5 border border-white/5 p-4 rounded-2xl">
                               <div className="text-[10px] font-black text-emerald-400 uppercase mb-1">Thói quen Đọc sách</div>
                               <p className="text-[9px] text-slate-400 leading-relaxed">Sở hữu kỹ năng "Đọc sách" tăng vĩnh viễn <b>5%</b> tỷ lệ đỗ thi và giảm 15% thời gian học các kỹ năng khác.</p>
+                            </div>
+                            <div className="bg-white/5 border border-white/5 p-4 rounded-2xl">
+                              <div className="text-[10px] font-black text-blue-400 uppercase mb-1">Tư duy Hệ thống</div>
+                              <p className="text-[9px] text-slate-400 leading-relaxed">Sở hữu "Tư duy Hệ thống" giảm <b>15%</b> phí bảo trì tài sản, thêm <b>1 cơ hội sai</b> phỏng vấn và giảm <b>5%</b> thời gian học.</p>
                             </div>
                             <div className="bg-white/5 border border-white/5 p-4 rounded-2xl">
                               <div className="text-[10px] font-black text-red-500 uppercase mb-1">Cơ chế Sinh tồn</div>
