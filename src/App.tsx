@@ -3028,95 +3028,85 @@ export default function App() {
                     initial={{ opacity: 0, scale: 0.98 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.98 }}
-                    className="space-y-6"
+                    className="space-y-4 sm:space-y-6"
                   >
-                    <div className="bg-zinc-900 border border-white/5 rounded-3xl p-8">
-                      <div className="flex justify-between items-center mb-8">
-                        <h2 className="text-xl font-bold text-white tracking-tight">Trung tâm sự nghiệp</h2>
-                        <div className="px-4 py-2 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded-xl text-xs font-black uppercase tracking-wider">
-                          THỊ TRƯỜNG LAO ĐỘNG
+                    <div className="bg-zinc-900 border border-white/5 rounded-2xl sm:rounded-3xl p-4 sm:p-8">
+                      <div className="flex justify-between items-center mb-6 sm:mb-8">
+                        <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">Trung tâm sự nghiệp</h2>
+                        <div className="px-3 py-1.5 sm:px-4 sm:py-2 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded-xl text-[9px] sm:text-xs font-black uppercase tracking-wider">
+                          THỊ TRƯỜNG
                         </div>
                       </div>
 
                       {/* Phần việc làm */}
-                      <div className="grid gap-6 mb-10">
+                      <div className="grid gap-4 sm:gap-6 mb-8 sm:mb-10">
                         {/* Pending Application Status */}
                         {life.pendingJobApplication && (
-                          <div className={`border p-6 rounded-3xl relative overflow-hidden transition-all ${life.pendingJobApplication.status === 'rejected' ? 'bg-red-500/10 border-red-500/30' :
+                          <div className={`border p-4 sm:p-6 rounded-2xl sm:rounded-3xl relative overflow-hidden transition-all ${life.pendingJobApplication.status === 'rejected' ? 'bg-red-500/10 border-red-500/30' :
                               life.pendingJobApplication.status === 'accepted' ? 'bg-emerald-500/10 border-emerald-500/30' :
                                 life.pendingJobApplication.status === 'interview_ready' ? 'bg-blue-500/20 border-blue-500/50 shadow-[0_0_20px_rgba(59,130,246,0.15)]' :
                                   'bg-blue-500/10 border-blue-500/30'
                             }`}>
-                            <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
-                              <div className="flex items-center gap-4">
-                                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${life.pendingJobApplication.status === 'rejected' ? 'bg-red-500/20 text-red-400' :
+                            <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                              <div className="flex items-center gap-3 sm:gap-4">
+                                <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center ${life.pendingJobApplication.status === 'rejected' ? 'bg-red-500/20 text-red-400' :
                                     life.pendingJobApplication.status === 'accepted' ? 'bg-emerald-500/20 text-emerald-400' :
                                       life.pendingJobApplication.status === 'interview_ready' ? 'bg-blue-500 text-white shadow-lg' :
                                         'bg-blue-500/20 text-blue-400'
                                   }`}>
-                                  {life.pendingJobApplication.status === 'rejected' ? <ArrowDownRight className="w-6 h-6" /> :
-                                    life.pendingJobApplication.status === 'accepted' ? <Check className="w-6 h-6" /> :
-                                      life.pendingJobApplication.status === 'interview_ready' ? <Sparkles className="w-6 h-6 animate-pulse" /> :
-                                        <Clock className="w-6 h-6 animate-spin-slow" />}
+                                  {life.pendingJobApplication.status === 'rejected' ? <ArrowDownRight className="w-5 h-5 sm:w-6 sm:h-6" /> :
+                                    life.pendingJobApplication.status === 'accepted' ? <Check className="w-5 h-5 sm:w-6 sm:h-6" /> :
+                                      life.pendingJobApplication.status === 'interview_ready' ? <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 animate-pulse" /> :
+                                        <Clock className="w-5 h-5 sm:w-6 sm:h-6 animate-spin-slow" />}
                                 </div>
                                 <div>
-                                  <div className={`text-[10px] font-black uppercase tracking-widest leading-none mb-1 ${life.pendingJobApplication.status === 'rejected' ? 'text-red-400' :
+                                  <div className={`text-[8px] sm:text-[10px] font-black uppercase tracking-widest leading-none mb-1 ${life.pendingJobApplication.status === 'rejected' ? 'text-red-400' :
                                       life.pendingJobApplication.status === 'accepted' ? 'text-emerald-400' :
                                         'text-blue-400'
                                     }`}>
                                     {life.pendingJobApplication.status === 'rejected' ? 'Đã bị từ chối' :
                                       life.pendingJobApplication.status === 'accepted' ? 'Đã trúng tuyển' :
                                         life.pendingJobApplication.status === 'interview_ready' ? 'Sẵn sàng phỏng vấn' :
-                                          'Đang xét duyệt hồ sơ'}
+                                          'Đang xét duyệt'}
                                   </div>
-                                  <div className="text-xl font-black text-white tracking-tight">{JOBS.find(j => j.id === life.pendingJobApplication?.jobId)?.name}</div>
+                                  <div className="text-base sm:text-xl font-black text-white tracking-tight truncate max-w-[150px] sm:max-w-none">{JOBS.find(j => j.id === life.pendingJobApplication?.jobId)?.name}</div>
                                 </div>
                               </div>
 
-                              <div className="flex items-center gap-3">
+                              <div className="flex items-center gap-3 w-full sm:w-auto">
                                 {life.pendingJobApplication.status === 'interview_ready' && (
                                   <button
                                     onClick={startInterview}
-                                    className="px-8 py-3 bg-blue-500 hover:bg-blue-400 text-white text-[10px] font-black uppercase tracking-widest rounded-2xl shadow-xl transition-all active:scale-95 flex items-center gap-2"
+                                    className="w-full sm:w-auto px-6 py-2.5 sm:px-8 sm:py-3 bg-blue-500 hover:bg-blue-400 text-white text-[9px] sm:text-[10px] font-black uppercase tracking-widest rounded-xl sm:rounded-2xl shadow-xl transition-all active:scale-95 flex items-center justify-center gap-2"
                                   >
-                                    <Play className="w-4 h-4 fill-current" />
+                                    <Play className="w-3.5 h-3.5 fill-current" />
                                     Bắt đầu phỏng vấn
                                   </button>
                                 )}
 
                                 {life.pendingJobApplication.status === 'accepted' && (
-                                  <div className="text-right">
-                                    <div className="text-[10px] text-emerald-500 font-black uppercase mb-1">Dự kiến bắt đầu</div>
-                                    <div className="text-sm font-bold text-white tabular-nums">
+                                  <div className="text-right w-full sm:w-auto">
+                                    <div className="text-[8px] sm:text-[10px] text-emerald-500 font-black uppercase mb-1">Dự kiến bắt đầu</div>
+                                    <div className="text-xs sm:text-sm font-bold text-white tabular-nums">
                                       {Math.max(0, life.pendingJobApplication.scheduledStartTime! - life.time)} ngày nữa
                                     </div>
                                   </div>
                                 )}
 
                                 {life.pendingJobApplication.status === 'rejected' && (
-                                  <div className="flex flex-col items-end gap-2">
-                                    <div className="text-[10px] text-red-500 font-bold uppercase">Hãy cải thiện bản thân</div>
+                                  <div className="flex flex-row sm:flex-col items-center sm:items-end gap-2 w-full sm:w-auto justify-between sm:justify-start">
+                                    <div className="text-[8px] sm:text-[10px] text-red-500 font-bold uppercase">Cần cải thiện</div>
                                     <div className="flex gap-2">
-                                      <button
-                                        onClick={retakeJobInterview}
-                                        className="px-6 py-2 bg-red-500 hover:bg-red-400 text-white text-[9px] font-black uppercase tracking-widest rounded-xl transition-all"
-                                      >
-                                        Thi lại
-                                      </button>
-                                      <button
-                                        onClick={dismissJobApplication}
-                                        className="px-6 py-2 bg-white/5 border border-white/10 hover:bg-white/10 text-white text-[9px] font-black uppercase tracking-widest rounded-xl transition-all"
-                                      >
-                                        Đóng
-                                      </button>
+                                      <button onClick={retakeJobInterview} className="px-4 py-1.5 bg-red-500 text-white text-[8px] font-black uppercase rounded-lg">Thi lại</button>
+                                      <button onClick={dismissJobApplication} className="px-4 py-1.5 bg-white/5 border border-white/10 text-white text-[8px] font-black uppercase rounded-lg">Đóng</button>
                                     </div>
                                   </div>
                                 )}
 
                                 {life.pendingJobApplication.status === 'pending' && (
-                                  <div className="text-right">
-                                    <div className="text-[10px] text-slate-500 font-bold uppercase mb-1">Thời gian chờ</div>
-                                    <div className="text-sm font-bold text-white tabular-nums">
+                                  <div className="text-right w-full sm:w-auto">
+                                    <div className="text-[8px] sm:text-[10px] text-slate-500 font-bold uppercase mb-1">Xét duyệt</div>
+                                    <div className="text-xs sm:text-sm font-bold text-white tabular-nums">
                                       ~{life.pendingJobApplication.applyTime + life.pendingJobApplication.waitDuration - life.time} ngày
                                     </div>
                                   </div>
@@ -3127,37 +3117,37 @@ export default function App() {
                         )}
 
                         {/* Công việc chính */}
-                        <div className="space-y-4">
-                          <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] pl-2">Vị trí hiện tại</h3>
+                        <div className="space-y-3 sm:space-y-4">
+                          <h3 className="text-[9px] sm:text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] pl-2">Vị trí hiện tại</h3>
                           {life.currentJob ? (
-                            <div className="bg-gradient-to-br from-emerald-500/10 to-blue-500/10 border border-white/10 p-8 rounded-3xl flex flex-wrap justify-between items-center shadow-inner gap-6">
+                            <div className="bg-gradient-to-br from-emerald-500/10 to-blue-500/10 border border-white/10 p-4 sm:p-8 rounded-2xl sm:rounded-3xl flex flex-col sm:flex-row justify-between items-start sm:items-center shadow-inner gap-4 sm:gap-6">
                               <div>
-                                <div className="text-[10px] text-emerald-400 font-black uppercase tracking-widest mb-2">Đang công tác</div>
-                                <div className="text-3xl font-black text-white tracking-tighter">{life.currentJob.name}</div>
+                                <div className="text-[8px] sm:text-[10px] text-emerald-400 font-black uppercase tracking-widest mb-1 sm:mb-2">Đang công tác</div>
+                                <div className="text-xl sm:text-3xl font-black text-white tracking-tighter">{life.currentJob.name}</div>
                               </div>
-                              <div className="flex items-center gap-8">
-                                <div className="text-right">
-                                  <div className="text-[10px] text-slate-500 uppercase font-black tracking-widest mb-2">Lương ngày</div>
-                                  <div className="text-2xl font-mono font-black text-white">{(life.currentJob.salary).toLocaleString()} <span className="text-xs text-slate-500">VND</span></div>
+                              <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-4 sm:gap-8">
+                                <div className="text-left sm:text-right">
+                                  <div className="text-[8px] sm:text-[10px] text-slate-500 uppercase font-black tracking-widest mb-1">Lương ngày</div>
+                                  <div className="text-lg sm:text-2xl font-mono font-black text-white">{(life.currentJob.salary).toLocaleString()} <span className="text-[10px] text-slate-500">VND</span></div>
                                 </div>
                                 <button
                                   onClick={() => setLife(prev => ({ ...prev, currentJob: null, history: [...prev.history, `[Ngày ${prev.time}] Bạn đã quyết định nghỉ việc tại ${prev.currentJob?.name}.`] }))}
-                                  className="px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest bg-red-500/10 text-red-500 border border-red-500/20 hover:bg-red-500 hover:text-white transition-all self-center"
+                                  className="px-4 py-2 sm:px-6 sm:py-2 rounded-xl text-[8px] sm:text-[10px] font-black uppercase tracking-widest bg-red-500/10 text-red-500 border border-red-500/20 hover:bg-red-500 hover:text-white transition-all"
                                 >
-                                  Nghỉ việc
+                                  Nghỉ
                                 </button>
                               </div>
                             </div>
                           ) : (
-                            <div className="bg-white/5 border border-dashed border-white/10 p-8 rounded-3xl text-center">
-                              <p className="text-slate-500 font-medium italic text-sm">Bạn đang thất nghiệp hoặc chỉ làm Freelance.</p>
+                            <div className="bg-white/5 border border-dashed border-white/10 p-6 sm:p-8 rounded-2xl sm:rounded-3xl text-center">
+                              <p className="text-slate-500 font-medium italic text-xs sm:text-sm">Thất nghiệp hoặc Freelance.</p>
                             </div>
                           )}
                         </div>
 
                         {/* Công việc Freelancer */}
                         <div className="space-y-4">
-                          <div className="flex justify-between items-center pl-2">
+                          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pl-2">
                             <div className="flex flex-col items-start gap-1">
                               <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">Cơ hội Freelancer</h3>
                               <div className="text-[9px] font-bold text-emerald-500/60 uppercase tracking-tighter">
@@ -3167,25 +3157,27 @@ export default function App() {
                                 })()}
                               </div>
                             </div>
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto no-scrollbar pb-1 sm:pb-0">
                               <button
                                 onClick={() => setFreelanceSort(prev => prev === 'default' ? 'salary' : 'default')}
-                                className={`flex items-center gap-2 px-4 py-1.5 rounded-xl border text-[10px] font-black uppercase tracking-wider transition-all ${
+                                className={`flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-xl border text-[10px] font-black uppercase tracking-wider transition-all shrink-0 ${
                                   freelanceSort === 'salary' 
                                   ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400' 
                                   : 'bg-white/5 border-white/5 text-slate-500 hover:bg-white/10'
                                 }`}
                               >
                                 <ArrowUpDown className="w-3 h-3" />
-                                {freelanceSort === 'salary' ? 'Lương cao nhất' : 'Sắp xếp'}
+                                <span className="hidden xs:inline">{freelanceSort === 'salary' ? 'Lương cao nhất' : 'Sắp xếp'}</span>
+                                <span className="xs:hidden">{freelanceSort === 'salary' ? 'Lương ↑' : 'Xếp'}</span>
                               </button>
                               <button
                                 onClick={refreshBrokerJobs}
                                 disabled={life.money < BROKER_FEE}
-                                className="flex items-center gap-2 px-4 py-1.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-[10px] font-black uppercase tracking-wider hover:bg-indigo-500/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-[10px] font-black uppercase tracking-wider hover:bg-indigo-500/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
                               >
                                 <Sparkles className="w-3 h-3" />
-                                Thuê môi giới ({BROKER_FEE.toLocaleString()}đ)
+                                <span className="hidden xs:inline">Thuê môi giới ({BROKER_FEE.toLocaleString()}đ)</span>
+                                <span className="xs:hidden">Môi giới</span>
                               </button>
                             </div>
                           </div>
@@ -3216,14 +3208,14 @@ export default function App() {
                             {[...life.availablePartTimeJobs]
                               .sort((a, b) => freelanceSort === 'salary' ? b.salary - a.salary : 0)
                               .map(job => (
-                              <div key={job.id} className="p-5 rounded-2xl border border-white/5 bg-white/5 flex items-center justify-between gap-4">
-                                <div>
-                                  <div className="font-bold text-white text-sm">{job.name}</div>
+                              <div key={job.id} className="p-4 sm:p-5 rounded-2xl border border-white/5 bg-white/5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                                <div className="min-w-0 flex-1">
+                                  <div className="font-bold text-white text-sm sm:text-base truncate">{job.name}</div>
                                   <div className="text-[10px] text-slate-500 font-medium uppercase mt-1 flex flex-wrap gap-x-3 gap-y-1">
-                                    <span>{job.salary.toLocaleString()} VND / ngày • {job.duration} ngày</span>
-                                    {job.requiredSkill && <span className={life.skills.includes(job.requiredSkill) ? 'text-emerald-500' : 'text-red-400'}>Cần: {SKILLS.find(s => s.id === job.requiredSkill)?.name}</span>}
+                                    <span className="text-emerald-400/80">{job.salary.toLocaleString()}đ / ngày • {job.duration} ngày</span>
+                                    {job.requiredSkill && <span className={life.skills.includes(job.requiredSkill) ? 'text-emerald-500' : 'text-red-400/80'}>Cần: {SKILLS.find(s => s.id === job.requiredSkill)?.name}</span>}
                                     {job.requiredAssetTypes?.map(type => (
-                                      <span key={type} className={life.assets.some(a => a.type === type) ? 'text-emerald-500' : 'text-orange-400'}>
+                                      <span key={type} className={life.assets.some(a => a.type === type) ? 'text-emerald-500' : 'text-orange-400/80'}>
                                         Cần: {getAssetTypeLabel(type)}
                                       </span>
                                     ))}
@@ -3236,19 +3228,19 @@ export default function App() {
                                     (job.requiredSkill ? !life.skills.includes(job.requiredSkill) : false) ||
                                     !(life.lifestyle.transportLevel > 0 || life.assets.some(a => a.type.startsWith('Vehicle_')))
                                   }
-                                  className={`px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${(life.currentPartTime ||
+                                  className={`w-full sm:w-auto px-6 py-3 sm:py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all shrink-0 ${(life.currentPartTime ||
                                       (job.requiredSkill && !life.skills.includes(job.requiredSkill)) ||
                                       !(life.lifestyle.transportLevel > 0 || life.assets.some(a => a.type.startsWith('Vehicle_'))))
                                       ? 'bg-white/5 text-slate-600 cursor-not-allowed'
-                                      : 'bg-white text-black hover:scale-105 active:scale-95'
+                                      : 'bg-white text-black hover:scale-105 active:scale-95 shadow-lg'
                                     }`}
                                 >
                                   {life.currentPartTime
-                                    ? 'Đang làm việc khác'
+                                    ? 'Đang bận'
                                     : (job.requiredSkill && !life.skills.includes(job.requiredSkill))
-                                      ? 'Thiếu kỹ năng'
+                                      ? 'Thiếu KN'
                                       : !(life.lifestyle.transportLevel > 0 || life.assets.some(a => a.type.startsWith('Vehicle_')))
-                                        ? 'Thiếu phương tiện di chuyển'
+                                        ? 'Thiếu xe'
                                         : 'Nhận việc'}
                                 </button>
                               </div>
@@ -3308,71 +3300,48 @@ export default function App() {
                           const isCooldown = lastRejection && life.time < lastRejection + 30;
 
                           return (
-                            <div key={job.id} id={job.id} className={`group p-6 rounded-3xl border transition-all flex flex-wrap items-center justify-between gap-6 ${isCurrent ? 'bg-emerald-500/10 border-emerald-500/30' :
+                            <div key={job.id} id={job.id} className={`group p-4 sm:p-6 rounded-2xl sm:rounded-3xl border transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6 ${isCurrent ? 'bg-emerald-500/10 border-emerald-500/30' :
                                 isPending ? 'bg-blue-500/5 border-blue-500/20' :
                                   isCooldown ? 'bg-red-500/5 border-red-500/10 opacity-70' :
                                     isFullyQualified ? 'bg-white/5 border-white/5 hover:bg-white/10' :
                                       'bg-zinc-900/40 border-white/5 opacity-60 grayscale-[0.5]'
                               }`}>
-                              <div className="flex-1 min-w-[200px]">
-                                <div className="flex items-center gap-2">
-                                  <div className={`font-bold text-lg ${isCurrent ? 'text-emerald-400' : isPending ? 'text-blue-400' : isCooldown ? 'text-red-400' : isFullyQualified ? 'text-white' : 'text-slate-400'}`}>{job.name}</div>
-                                  {isCurrent && <span className="bg-emerald-500 text-white text-[8px] font-black px-2 py-0.5 rounded-full uppercase tracking-widest">Đang làm</span>}
-                                  {isPending && <span className="bg-blue-500 text-white text-[8px] font-black px-2 py-0.5 rounded-full uppercase tracking-widest">Đang chờ</span>}
-                                  {isCooldown && <span className="bg-red-500/20 text-red-400 text-[8px] font-black px-2 py-0.5 rounded-full uppercase tracking-widest select-none">Hồi hồ sơ ({lastRejection + 30 - life.time} ngày)</span>}
-                                  {isFullyQualified && !isCurrent && !isPending && !isCooldown && (
-                                    <div className="flex items-center gap-1 bg-emerald-500/20 text-emerald-400 text-[8px] font-black px-2 py-0.5 rounded-full uppercase tracking-widest border border-emerald-500/30">
-                                      <Check className="w-2.5 h-2.5" />
-                                      Đủ điều kiện
-                                    </div>
-                                  )}
-                                  {!isFullyQualified && !isCurrent && !isPending && !isCooldown && <div className="p-1 rounded bg-white/5"><Clock className="w-3 h-3 text-slate-500" /></div>}
+                              <div className="flex-1 min-w-0 w-full sm:w-auto">
+                                <div className="flex flex-wrap items-center gap-2 mb-2">
+                                  <div className={`font-bold text-base sm:text-lg ${isCurrent ? 'text-emerald-400' : isPending ? 'text-blue-400' : isCooldown ? 'text-red-400' : isFullyQualified ? 'text-white' : 'text-slate-400'}`}>{job.name}</div>
+                                  {isCurrent && <span className="bg-emerald-500 text-white text-[7px] sm:text-[8px] font-black px-1.5 sm:px-2 py-0.5 rounded-full uppercase tracking-widest">Đang làm</span>}
+                                  {isPending && <span className="bg-blue-500 text-white text-[7px] sm:text-[8px] font-black px-1.5 sm:px-2 py-0.5 rounded-full uppercase tracking-widest">Đang chờ</span>}
+                                  {isCooldown && <span className="bg-red-500/20 text-red-400 text-[7px] sm:text-[8px] font-black px-1.5 sm:px-2 py-0.5 rounded-full uppercase tracking-widest">Hồi ({lastRejection + 30 - life.time} ngày)</span>}
                                 </div>
 
-                                <div className="flex flex-wrap items-center gap-3 mt-1">
-                                  <span className={`text-[10px] uppercase font-bold ${isQualified ? 'text-blue-400/60' : 'text-red-400'}`}>
-                                    Bậc: {job.requiredEducation === 'JuniorHigh' ? 'Cấp 2 (THCS)' :
-                                      job.requiredEducation === 'Highschool' ? 'Cấp 3 (THPT)' :
-                                        job.requiredEducation === 'Vocational' ? 'Trung cấp/Nghề' :
-                                          job.requiredEducation === 'University' ? 'Đại học' : 'Tiến sĩ'}
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                                  <span className={`text-[9px] sm:text-[10px] uppercase font-bold ${isQualified ? 'text-blue-400/60' : 'text-red-400'}`}>
+                                    {job.requiredEducation === 'JuniorHigh' ? 'C2' :
+                                      job.requiredEducation === 'Highschool' ? 'C3' :
+                                        job.requiredEducation === 'Vocational' ? 'Nghề' :
+                                          job.requiredEducation === 'University' ? 'ĐH' : 'TS'}
                                   </span>
                                   {job.requiredSkill && (
-                                    <span className={`text-[10px] uppercase font-bold ${hasSkill ? 'text-emerald-500/60' : 'text-red-400'}`}>
+                                    <span className={`text-[9px] sm:text-[10px] uppercase font-bold ${hasSkill ? 'text-emerald-500/60' : 'text-red-400'}`}>
                                       + {SKILLS.find(s => s.id === job.requiredSkill)?.name}
                                     </span>
                                   )}
-                                  {job.requiredAssetTypes?.map(type => (
-                                    <span key={type} className={`text-[10px] uppercase font-bold ${life.assets.some(a => a.type === type) ? 'text-emerald-500/60' : 'text-orange-400'}`}>
-                                      + {getAssetTypeLabel(type)}
-                                    </span>
-                                  ))}
-                                  {!hasTransport && (
-                                    <span className="text-[10px] uppercase font-bold text-red-400">⚠ Cần phương tiện</span>
-                                  )}
-                                  {isStudying && (
-                                    <span className="text-[10px] uppercase font-bold text-orange-400">⚠ Đang đi học</span>
-                                  )}
-                                  <span className="w-1 h-1 rounded-full bg-slate-700" />
-                                  <span className="text-[10px] text-emerald-500 font-bold">{(job.salary).toLocaleString()} đ/ngày</span>
-                                  <span className="text-[10px] text-slate-500 font-medium">Lệ phí hồ sơ: {(job.applicationFee || 0).toLocaleString()}đ</span>
-                                  {job.rewardSkill && (
-                                    <div className="mt-2 flex items-center gap-1.5 px-2 py-0.5 bg-emerald-500/5 rounded-md border border-emerald-500/10">
-                                      <Sparkles className="w-2.5 h-2.5 text-emerald-400" />
-                                      <span className="text-[9px] font-black text-emerald-400/80 uppercase">Thưởng: Học {SKILLS.find(s => s.id === job.rewardSkill)?.name} sau {job.daysToReward} ngày làm</span>
-                                    </div>
+                                  <span className="text-[9px] sm:text-[10px] text-emerald-500 font-bold tabular-nums">{(job.salary).toLocaleString()}đ/n</span>
+                                  {isFullyQualified && !isCurrent && !isPending && !isCooldown && (
+                                    <span className="text-[8px] sm:text-[9px] font-black text-emerald-400 uppercase tracking-widest">Sẵn sàng</span>
                                   )}
                                 </div>
                               </div>
                               <button
                                 onClick={() => applyJob(job)}
                                 disabled={isCurrent || isPending || isCooldown}
-                                className={`px-8 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all ${isCurrent ? 'bg-emerald-500 text-black cursor-default' :
+                                className={`w-full sm:w-auto px-6 py-3 sm:py-2.5 rounded-xl sm:rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all shrink-0 ${isCurrent ? 'bg-emerald-500 text-black cursor-default' :
                                     isPending ? 'bg-blue-500 text-white animate-pulse' :
                                       isCooldown ? 'bg-white/5 text-red-400/50 cursor-not-allowed' :
-                                        'bg-white text-black hover:scale-105 active:scale-95 shadow-lg border-b-4 border-slate-300'
+                                        'bg-white text-black hover:scale-105 active:scale-95 shadow-lg border-b-2 sm:border-b-4 border-slate-300'
                                   }`}
                               >
-                                {isCurrent ? 'Đang làm' : isPending ? 'Đang xét' : isCooldown ? 'Từ chối' : 'Ứng tuyển'}
+                                {isCurrent ? 'Đang làm' : isPending ? 'Đang xét' : isCooldown ? 'Hết lượt' : 'Ứng tuyển'}
                               </button>
                             </div>
                           );
