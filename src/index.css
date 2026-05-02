@@ -113,8 +113,9 @@
 .game-shell {
   display: flex;
   flex-direction: column;
-  height: 100dvh;
   height: 100vh; /* fallback */
+  height: -webkit-fill-available; /* iOS Safari fallback */
+  height: 100dvh; /* modern browsers - accounts for URL bar */
   overflow: hidden;
   position: relative;
 }

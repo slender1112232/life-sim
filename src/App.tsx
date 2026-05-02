@@ -2000,7 +2000,8 @@ export default function App() {
             key="game-playing-phase"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="game-shell max-w-4xl mx-auto flex flex-col h-screen overflow-hidden"
+            className="game-shell max-w-4xl mx-auto flex flex-col h-dvh overflow-hidden"
+            style={{ height: '100dvh' }}
           >
 
             {/* Sticky Header & Nav Section */}
@@ -3631,16 +3632,16 @@ export default function App() {
                         </div>
 
                         {/* Market Tabs */}
-                        <div className="flex gap-2 p-1.5 bg-white/[0.03] border border-white/5 rounded-3xl w-fit">
+                        <div className="flex gap-2 p-1.5 bg-white/[0.03] border border-white/5 rounded-3xl w-full sm:w-fit">
                           {[
                             { id: 'Apparel', label: 'Trang phục', icon: Shirt },
                             { id: 'Vehicle', label: 'Phương tiện', icon: CarIcon },
-                            { id: 'House', label: 'Bất động sản', icon: Building2 },
+                            { id: 'House', label: 'Nhà đất', icon: Building2 },
                           ].map((tab) => (
                             <button
                               key={tab.id}
                               onClick={() => setMarketTab(tab.id as any)}
-                              className={`flex items-center gap-3 px-6 py-3 rounded-2xl text-[11px] font-black uppercase tracking-widest transition-all ${
+                              className={`flex-1 sm:flex-none flex items-center justify-center gap-2 sm:gap-3 px-3 sm:px-6 py-3 rounded-2xl text-[10px] sm:text-[11px] font-black uppercase tracking-widest transition-all ${
                                 marketTab === tab.id
                                   ? 'bg-white text-black shadow-lg shadow-white/10'
                                   : 'text-slate-500 hover:text-white hover:bg-white/5'
