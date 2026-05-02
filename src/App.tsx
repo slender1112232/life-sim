@@ -6,34 +6,34 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
-  User, 
-  Briefcase, 
-  Home, 
-  GraduationCap, 
+  User,
+  Briefcase,
+  Home,
+  GraduationCap,
   Wallet,
   Calendar,
   Sparkles,
   Clock,
+  History,
   ArrowUpRight,
   ArrowDownRight,
   TrendingUp,
-  Heart,
+  ShoppingBag,
+  Building2,
+  BookOpen,
+  Check,
+  AlertCircle,
   Pizza,
   Zap,
   Shirt,
   Car as CarIcon,
-  ShoppingBag,
-  Building2,
   Package,
-  Coins,
   Globe,
   Code,
   Palette,
-  Check,
   Pause,
   Play,
-  BookOpen,
-  AlertCircle
+  Heart
 } from 'lucide-react';
 import { 
   LifeState, 
@@ -67,7 +67,8 @@ import {
   INTERVIEW_QUESTIONS,
   EDUCATION_LABELS,
   BOOK_POOL,
-  RANDOM_EVENTS
+  RANDOM_EVENTS,
+  BOOK_EVENTS
 } from './constants';
 
 const RETAKE_FEE = 500000;
@@ -421,6 +422,10 @@ export default function App() {
         if (newTime % 30 === 0 && Math.random() < 0.4) {
           const event = RANDOM_EVENTS[Math.floor(Math.random() * RANDOM_EVENTS.length)];
           newState.money += event.impact;
+          newState.transactions = [
+            ...newState.transactions,
+            { time: newTime, amount: event.impact, description: event.name, type: event.impact >= 0 ? 'income' : 'expense' }
+          ].slice(-30);
           newState.history = [...newState.history, `[Ngày ${newTime}] SỰ KIỆN: ${event.name}. ${event.description}`].slice(-50);
           showNotification(`Sự kiện: ${event.name}`);
         }
@@ -941,6 +946,10 @@ export default function App() {
       ...prev,
       money: prev.money - asset.price,
       assets: [...prev.assets, asset],
+      transactions: [
+        ...prev.transactions,
+        { time: prev.time, amount: -asset.price, description: `Mua ${asset.name}`, type: 'expense' }
+      ].slice(-30),
       history: [...prev.history, `[Ngày ${prev.time}] Đã mua ${asset.name}.`].slice(-50)
     }));
   };
@@ -968,6 +977,18 @@ export default function App() {
         const skillName = SKILLS.find(s => s.id === skillRewardId)?.name || skillRewardId;
         historyMsg += ` Nhận kỹ năng mới: ${skillName}!`;
         showNotification(`Bạn đã học được: ${skillName}!`);
+      }
+
+      // Special triggered events from books
+      if (asset.triggerEventId && BOOK_EVENTS[asset.triggerEventId]) {
+        const event = BOOK_EVENTS[asset.triggerEventId];
+        newState.money += event.impact;
+        newState.transactions = [
+          ...newState.transactions,
+          { time: prev.time, amount: event.impact, description: `Sách: ${event.name}`, type: event.impact >= 0 ? 'income' : 'expense' }
+        ].slice(-30);
+        historyMsg += ` [SỰ KIỆN: ${event.name}] ${event.description}`;
+        showNotification(`Sự kiện: ${event.name}`);
       }
 
       // Consuming the book
@@ -1605,23 +1626,42 @@ export default function App() {
                 </div>
 
                 <div className="space-y-6">
-                  {/* Lifestyle Summary */}
-                  <div className="bg-zinc-900 border border-white/5 p-6 rounded-3xl">
-                    <div className="flex justify-between items-center mb-4">
-                      <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">Lối sống hiện tại</h3>
-                      <button onClick={() => setActiveTab('assets')} className="text-[9px] font-black uppercase text-blue-400 hover:underline">Chi tiết &rarr;</button>
+                  {/* Transaction History - Bank Statement Style */}
+                  <div className="bg-zinc-900 border border-white/5 p-6 rounded-3xl flex flex-col h-[300px]">
+                    <div className="flex justify-between items-center mb-6">
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 bg-blue-500/10 rounded-xl flex items-center justify-center">
+                          <History className="w-4 h-4 text-blue-400" />
+                        </div>
+                        <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Sao kê giao dịch</h3>
+                      </div>
+                      <span className="text-[9px] font-bold text-slate-600 uppercase tabular-nums">Gần đây</span>
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="flex items-center gap-2 p-2 bg-white/2 rounded-xl border border-white/5">
-                        <Pizza className="w-3.5 h-3.5 text-orange-400" />
-                        <span className="text-[10px] text-white font-bold">{FOOD_LEVELS[life.lifestyle.foodLevel].name}</span>
-                      </div>
-                      <div className="flex items-center gap-2 p-2 bg-white/2 rounded-xl border border-white/5">
-                        <Home className="w-3.5 h-3.5 text-blue-400" />
-                        <span className="text-[10px] text-white font-bold truncate">
-                          {life.assets.some(a => a.type === 'House') ? 'Sở hữu nhà' : RENT_LEVELS[life.lifestyle.rentLevel].name}
-                        </span>
-                      </div>
+                    
+                    <div className="flex-1 overflow-y-auto space-y-3 pr-2 scrollbar-hide">
+                      {life.transactions.length === 0 ? (
+                        <div className="h-full flex flex-col items-center justify-center text-center opacity-30">
+                          <History className="w-8 h-8 mb-2" />
+                          <p className="text-[10px] font-bold uppercase tracking-widest">Chưa có giao dịch nào</p>
+                        </div>
+                      ) : (
+                        life.transactions.slice().reverse().map((t, i) => (
+                          <motion.div 
+                            key={i}
+                            initial={{ opacity: 0, y: 5 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className="flex items-center justify-between p-3 bg-white/[0.02] border border-white/5 rounded-2xl group hover:bg-white/5 transition-all"
+                          >
+                            <div className="flex flex-col gap-0.5">
+                              <span className="text-[11px] text-white font-bold tracking-tight leading-tight group-hover:text-blue-400 transition-colors">{t.description}</span>
+                              <span className="text-[9px] text-slate-500 font-mono">Ngày {t.time}</span>
+                            </div>
+                            <div className={`text-[11px] font-black tabular-nums font-mono ${t.type === 'income' ? 'text-emerald-500' : 'text-red-500'}`}>
+                              {t.type === 'income' ? '+' : '-'}{Math.abs(t.amount).toLocaleString()}
+                            </div>
+                          </motion.div>
+                        ))
+                      )}
                     </div>
                   </div>
 
@@ -1668,6 +1708,47 @@ export default function App() {
                       Thi lại ({RETAKE_FEE.toLocaleString()}đ)
                     </button>
                   )}
+                </div>
+              )}
+
+              {/* Kệ sách cá nhân (sách đã mua) - Đưa lên đầu */}
+              {life.assets.filter(a => a.type.startsWith('Book_')).length > 0 && (
+                <div className="bg-zinc-900 border border-emerald-500/10 rounded-3xl p-8 ring-1 ring-emerald-500/20">
+                  <div className="flex items-center justify-between mb-6">
+                    <h3 className="text-[10px] font-black text-emerald-400 uppercase tracking-[0.3em]">
+                      Kệ sách của bạn ({life.assets.filter(a => a.type.startsWith('Book_')).length} cuốn chưa đọc)
+                    </h3>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {life.assets.map((asset, i) => {
+                      if (!asset.type.startsWith('Book_')) return null;
+                      return (
+                        <motion.div 
+                          key={i}
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          className="flex items-center justify-between p-4 bg-white/[0.03] border border-white/5 rounded-2xl hover:bg-white/5 hover:border-emerald-500/20 transition-all group"
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                              asset.type === 'Book_IQ' ? 'bg-blue-500/10 text-blue-400' :
+                              asset.type === 'Book_EQ' ? 'bg-pink-500/10 text-pink-400' :
+                              'bg-orange-500/10 text-orange-400'
+                            }`}>
+                              <Sparkles className="w-5 h-5" />
+                            </div>
+                            <span className="text-white font-bold text-sm tracking-tight group-hover:text-emerald-400 transition-colors">{asset.name}</span>
+                          </div>
+                          <button 
+                            onClick={() => readBook(i.toString())}
+                            className="px-5 py-2 bg-emerald-500 hover:bg-emerald-400 text-black text-[10px] font-black uppercase rounded-xl transition-all shadow-lg active:scale-95"
+                          >
+                            Đọc ngay
+                          </button>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
 
@@ -1752,44 +1833,7 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Kệ sách cá nhân (sách đã mua) */}
-              {life.assets.filter(a => a.type.startsWith('Book_')).length > 0 && (
-                <div className="bg-zinc-900 border border-white/5 rounded-3xl p-8">
-                  <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-6">
-                    Kệ sách của bạn ({life.assets.filter(a => a.type.startsWith('Book_')).length} cuốn)
-                  </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {life.assets.map((asset, i) => {
-                      if (!asset.type.startsWith('Book_')) return null;
-                      return (
-                        <motion.div 
-                          key={i}
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          className="flex items-center justify-between p-4 bg-white/[0.03] border border-white/5 rounded-2xl hover:border-white/10 transition-all"
-                        >
-                          <div className="flex items-center gap-3">
-                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                              asset.type === 'Book_IQ' ? 'bg-blue-500/10 text-blue-400' :
-                              asset.type === 'Book_EQ' ? 'bg-pink-500/10 text-pink-400' :
-                              'bg-orange-500/10 text-orange-400'
-                            }`}>
-                              <Sparkles className="w-5 h-5" />
-                            </div>
-                            <span className="text-white font-bold text-sm tracking-tight">{asset.name}</span>
-                          </div>
-                          <button 
-                            onClick={() => readBook(i.toString())}
-                            className="px-5 py-2 bg-orange-500 hover:bg-orange-600 text-black text-[10px] font-black uppercase rounded-xl transition-all shadow-lg active:scale-95"
-                          >
-                            Đọc
-                          </button>
-                        </motion.div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
+
 
               {/* Cây kỹ năng (Skill Tree ẩn dưới dạng khóa học) */}
               <div className="bg-zinc-900 border border-white/5 rounded-3xl p-8">

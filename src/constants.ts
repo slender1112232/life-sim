@@ -37,6 +37,7 @@ export const INITIAL_LIFE_STATE = {
   },
   examState: null,
   interviewState: null,
+  transactions: [],
   isGameOver: false
 };
 
@@ -362,6 +363,13 @@ export const BOOK_POOL = [
   { name: '1Q84', category: 'Fiction', price: 1800000, type: 'Book_EQ', impact: 3 },
   { name: 'Sự im lặng của bầy cừu', category: 'Fiction', price: 900000, type: 'Book_IQ', impact: 2 },
   { name: 'Bố già (The Godfather)', category: 'Fiction', price: 1500000, type: 'Book_EQ', impact: 4 },
+  
+  // --- Special "Surprise" Books ---
+  { name: 'Nghệ thuật ảo thuật đường phố', category: 'Arts', price: 200000, type: 'Book_EQ', impact: 2, triggerEventId: 'event_book_magic' },
+  { name: 'Cơ bản về tấn công mạng', category: 'Science', price: 1500000, type: 'Book_IQ', impact: 5, triggerEventId: 'event_book_hack' },
+  { name: 'Bí kíp trúng số độc đắc', category: 'Finance', price: 50000, type: 'Book_EQ', impact: 1, triggerEventId: 'event_book_lottery' },
+  { name: 'Cách trở nên vô hình trước đám đông', category: 'Arts', price: 300000, type: 'Book_IQ', impact: 1, triggerEventId: 'event_book_invisible' },
+  { name: 'Làm giàu không khó (Phiên bản giới hạn)', category: 'Finance', price: 1000000, type: 'Book_EQ', impact: 1, triggerEventId: 'event_book_rich' },
 ];
 
 // Thêm hàng trăm đầu sách ngẫu nhiên khác để tạo cảm giác khổng lồ và vui vẻ
@@ -465,3 +473,31 @@ export const RANDOM_EVENTS = [
   { id: 'event_sick', name: 'Cảm cúm nhẹ', impact: -300000, description: 'Thời tiết thay đổi, bạn bị cảm. Tốn 300k tiền thuốc men.' },
   { id: 'event_lost_wallet', name: 'Rơi ví tiền', impact: -200000, description: 'Sơ suất làm rơi ví, may là chỉ mất một ít tiền lẻ: 200k.' },
 ];
+
+export const BOOK_EVENTS: Record<string, { name: string; impact: number; description: string }> = {
+  'event_book_magic': { 
+    name: 'Ảo thuật gia lỗi', 
+    impact: -100000, 
+    description: 'Bạn thử làm ảo thuật biến mất tờ tiền 100k và... nó biến mất thật, không tìm thấy lại được.' 
+  },
+  'event_book_hack': { 
+    name: 'Triệu tập FBI', 
+    impact: -5000000, 
+    description: 'Vừa đọc xong sách Hack ngân hàng, bạn thử log-in vào web ngân hàng và bị khóa tài khoản, tốn 5tr chi phí gỡ rối.' 
+  },
+  'event_book_invisible': { 
+    name: 'Vô hình quá đà', 
+    impact: -200000, 
+    description: 'Bạn tưởng mình vô hình nên đi nghênh ngang giữa đường, kết quả là bị xe đạp tông trúng. Tốn 200k bông băng.' 
+  },
+  'event_book_lottery': { 
+    name: 'Vận may bất ngờ', 
+    impact: 500000, 
+    description: 'Đọc sách bí kíp trúng số, bạn thử mua một tờ vé số và trúng ngay giải khuyến khích 500k!' 
+  },
+  'event_book_rich': { 
+    name: 'Ảo tưởng sức mạnh', 
+    impact: -50000, 
+    description: 'Đọc xong sách làm giàu, bạn đi mua ngay một bộ vest trả góp nhưng nhận ra mình... chưa có tiền trả đợt đầu.' 
+  },
+};

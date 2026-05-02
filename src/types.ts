@@ -115,5 +115,11 @@ export interface LifeState {
     currentQuestionIndex: number;
     strikes: number;
   } | null;
+  transactions: {
+    time: number;
+    amount: number;
+    description: string;
+    type: 'income' | 'expense';
+  }[];
   isGameOver: boolean;
 }
