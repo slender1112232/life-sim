@@ -92,7 +92,7 @@ const getAssetTypeLabel = (type: string) => {
     'Vehicle_Motorbike': 'Xe máy',
     'Vehicle_Truck': 'Xe tải chuyên dụng',
     'Vehicle_Car': 'Xe hơi riêng',
-    'House': 'Bất động sản',
+    'House': 'Nhà đất',
     'Apparel': 'Trang phục',
     'Car': 'Phương tiện'
   };
@@ -1958,7 +1958,7 @@ export default function App() {
                         "{QUIZ_QUESTIONS[currentQuizIndex].q}"
                       </div>
 
-                      <div className="space-y-6">
+                <div className="space-y-6">
                         <div className="relative">
                           <textarea
                             ref={quizInputRef}
@@ -2003,141 +2003,93 @@ export default function App() {
             className="game-shell max-w-4xl mx-auto flex flex-col h-dvh overflow-hidden"
             style={{ height: '100dvh' }}
           >
-
-            {/* Sticky Header & Nav Section */}
-            <div className="flex-shrink-0 z-40 bg-[#050505]/95 backdrop-blur-md px-3 py-2 space-y-2 md:px-6 md:py-3 border-b border-white/5 transition-all">
-              <header className="bg-zinc-900 border border-white/10 rounded-xl p-2.5 sm:p-4 flex flex-row items-center justify-between shadow-2xl relative overflow-hidden group gap-2">
-                <div className="flex flex-col gap-0.5 relative z-10 min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[9px] font-black text-white bg-primary-500 px-1.5 py-0.5 rounded uppercase tracking-wider truncate max-w-[80px]">{life.playerName}</span>
-                    <span className="text-[8px] font-bold text-slate-500">IQ:<span className="text-blue-400 ml-0.5">{life.iq}</span></span>
-                    <span className="text-[8px] font-bold text-slate-500">EQ:<span className="text-pink-400 ml-0.5">{life.eq}</span></span>
-
-                    <div className="flex items-center gap-1.5 ml-auto pr-2">
-                      {/* 1. Education Slot */}
-                      <div className={`relative flex items-center gap-1 px-1.5 py-1 rounded-xl border transition-all ${
-                        !life.activeEducation ? 'bg-white/5 border-white/5 text-slate-600' :
-                        (life.activeEducation.status === 'ready_for_exam' || life.activeEducation.status === 'failed_exam') ? 'bg-red-500/20 border-red-500/40 text-red-400 animate-pulse' :
-                        life.activeEducation.isPaused ? 'bg-slate-500/10 border-white/5 text-slate-500' :
-                        life.activeEducation.isIntensive ? 'bg-purple-500/20 border-purple-500/40 text-purple-400 shadow-[0_0_15px_rgba(168,85,247,0.2)]' :
-                        'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
-                      }`} title={!life.activeEducation ? "Chưa đăng ký học" : life.activeEducation.isIntensive ? "Học tăng cường (BOOST x2)" : "Trạng thái học tập"}>
-                        {life.activeEducation && !life.activeEducation.isPaused && life.activeEducation.status === 'studying' && (
-                          <motion.div 
-                            initial={{ width: 0 }}
-                            animate={{ width: `${Math.min(100, ((life.activeEducation.totalDaysStudied || 0) / life.activeEducation.duration) * 100)}%` }}
-                            className={`absolute bottom-0 left-0 h-[1.5px] ${life.activeEducation.isIntensive ? 'bg-purple-500' : 'bg-emerald-500/50'}`}
-                          />
-                        )}
-                        <GraduationCap className={`w-3 h-3 ${life.activeEducation && !life.activeEducation.isPaused && life.activeEducation.status === 'studying' ? (life.activeEducation.isIntensive ? 'animate-bounce' : 'animate-bounce') : ''}`} />
-                        {life.activeEducation?.isIntensive && (
-                          <Sparkles className="w-2.5 h-2.5 text-purple-400 animate-pulse" />
-                        )}
-                        {life.activeEducation && (
-                          <span className="text-[7px] font-black uppercase">
-                            {life.activeEducation.level === 'Highschool' ? 'C3' : 
-                             life.activeEducation.level === 'University' ? 'ĐH' : 
-                             life.activeEducation.level === 'Vocational' ? 'TC' : 'TS'}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* 2. Job Slot (Includes Interview Alert) */}
-                      <div className={`relative flex items-center gap-1 px-1.5 py-1 rounded-xl border transition-all ${
-                        life.pendingJobApplication?.status === 'interview_ready' ? 'bg-red-500/20 border-red-500/40 text-red-400 animate-pulse' :
-                        life.currentJob ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' :
-                        'bg-white/5 border-white/5 text-slate-600'
-                      }`} title={life.currentJob ? `Đang làm: ${life.currentJob.name}` : "Chưa có việc làm chính thức"}>
-                        <Briefcase className="w-3 h-3" />
-                        {life.pendingJobApplication?.status === 'interview_ready' && (
-                           <AlertCircle className="w-2.5 h-2.5 animate-ping" />
-                        )}
-                      </div>
-
-                      {/* 3. Freelance Slot */}
-                      <div className={`relative flex items-center gap-1 px-1.5 py-1 rounded-xl border transition-all ${
-                        life.currentPartTime ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' :
-                        'bg-white/5 border-white/5 text-slate-600'
-                      }`} title={life.currentPartTime ? `Hợp đồng Freelance: ${life.currentPartTime.name}` : "Không có hợp đồng Freelance"}>
-                        <Zap className={`w-3 h-3 ${life.currentPartTime ? 'animate-pulse' : ''}`} />
-                        {life.currentPartTime && (
-                           <span className="text-[7px] font-black font-mono">
-                             {Math.max(0, life.currentPartTime.duration - (life.time - (life.currentPartTime.startTime || 0)))}D
-                           </span>
-                        )}
-                      </div>
-
-                      {/* 4. Skill Slot */}
-                      <div className={`relative flex items-center gap-1 px-1.5 py-1 rounded-xl border transition-all overflow-hidden ${
-                        life.activeLearning?.status === 'ready_for_exam' || life.activeLearning?.status === 'failed_exam' ? 'bg-red-500/20 border-red-500/40 text-red-400 animate-pulse' :
-                        life.activeLearning ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' :
-                        'bg-white/5 border-white/5 text-slate-600'
-                      }`} title={life.activeLearning ? "Đang học kỹ năng" : "Không có khóa học kỹ năng"}>
-                        {life.activeLearning && life.activeLearning.status === 'studying' && (
-                          <motion.div 
-                            initial={{ width: 0 }}
-                            animate={{ width: `${((life.activeLearning.progress || 0) / life.activeLearning.duration) * 100}%` }}
-                            className="absolute bottom-0 left-0 h-[1.5px] bg-emerald-500/50"
-                          />
-                        )}
-                        <BookOpen className="w-3 h-3" />
-                      </div>
-
-                      {/* 5. Pause/Resume Button */}
-                      <button 
-                        onClick={togglePause}
-                        className={`relative flex items-center justify-center p-1.5 rounded-xl border transition-all ${
-                          life.isPaused ? 'bg-primary-500/20 border-primary-500/40 text-primary-400 animate-pulse' : 'bg-white/5 border-white/5 text-slate-400 hover:bg-white/10'
-                        }`}
-                        title={life.isPaused ? "Tiếp tục" : "Tạm dừng"}
-                      >
-                        {life.isPaused ? <Play className="w-3.5 h-3.5 fill-current" /> : <Pause className="w-3.5 h-3.5 fill-current" />}
-                      </button>
+            {/* Sticky Header & Nav Section - Mobile Optimized */}
+            <div className="flex-shrink-0 z-40 bg-[#050505]/95 backdrop-blur-md px-2 py-2 sm:px-6 sm:py-3 border-b border-white/5 transition-all">
+              <header className="bg-zinc-900 border border-white/10 rounded-2xl p-2 sm:p-4 shadow-2xl relative overflow-hidden flex flex-col gap-3">
+                {/* Row 1: Player Info & Date */}
+                <div className="flex items-center justify-between w-full gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="text-[10px] font-black text-white bg-primary-500 px-2 py-0.5 rounded-lg uppercase tracking-wider truncate max-w-[100px]">{life.playerName}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[9px] font-bold text-slate-500 flex items-center gap-0.5">IQ:<span className="text-blue-400">{life.iq}</span></span>
+                      <span className="text-[9px] font-bold text-slate-500 flex items-center gap-0.5">EQ:<span className="text-pink-400">{life.eq}</span></span>
                     </div>
                   </div>
-
-                  <div className="relative inline-flex items-baseline gap-1 w-fit">
-                    <div className="relative">
-                      <h1 className="text-lg sm:text-2xl font-display font-black text-white tracking-tight truncate">
-                        {life.money.toLocaleString()}
-                      </h1>
-
-                      {/* Floating Money Effects - '+' starts above the last digit */}
-                      <div className="absolute left-full -top-4 -ml-3 pointer-events-none flex flex-col items-start overflow-visible">
-                        {/* Priority 1: One-off Transactions */}
-                        {life.lastTransaction && life.time <= life.lastTransaction.time + 1 ? (
-                          <div
-                            key={`trans-${life.lastTransaction.time}`}
-                            className="money-float text-[10px] sm:text-xs font-black drop-shadow-md whitespace-nowrap"
-                            style={{ color: life.lastTransaction.type === 'income' ? '#34d399' : '#f87171' }}
-                          >
-                            {life.lastTransaction.type === 'income' ? '+' : '-'}{(life.lastTransaction.amount || 0).toLocaleString()}
-                          </div>
-                        ) : (
-                          /* Priority 2: Daily Surplus */
-                          (life.lastIncomeSurplus || 0) !== 0 && (
-                            <div
-                              key={`income-${life.time}`}
-                              className="money-float text-[10px] sm:text-xs font-black drop-shadow-md whitespace-nowrap"
-                              style={{ color: (life.lastIncomeSurplus || 0) > 0 ? '#34d399' : '#f87171' }}
-                            >
-                              {(life.lastIncomeSurplus || 0) > 0 ? '+' : ''}{(life.lastIncomeSurplus || 0).toLocaleString()}
-                            </div>
-                          )
-                        )}
-                      </div>
+                  
+                  <div className="flex flex-col items-end shrink-0">
+                    <div className="text-[9px] font-black text-white/90 tracking-tighter uppercase">{formatFullDate(life.time)}</div>
+                    <div className="flex items-center gap-1">
+                      <div className="w-1 h-1 rounded-full bg-emerald-500 animate-pulse" />
+                      <span className="text-[8px] font-bold text-slate-500 uppercase tracking-widest">{life.isPaused ? 'Đang tạm dừng' : 'Đang chạy'}</span>
                     </div>
-                    <span className="text-primary-500/60 font-black uppercase text-[7px] tracking-wider">VND</span>
                   </div>
                 </div>
-                <div className="flex flex-col items-end gap-1 relative z-10 flex-shrink-0">
-                  <div className="flex items-center gap-1 px-1.5 py-0.5 bg-white/5 border border-white/10 rounded">
-                    <Clock className="w-2.5 h-2.5 text-slate-400" />
-                    <span className="text-[9px] font-bold text-slate-200 tabular-nums font-mono">
-                      {formatFullDate(life.time)}
-                    </span>
+
+                {/* Row 2: Status Slots & Controls */}
+                <div className="flex items-center justify-between gap-2 border-t border-white/5 pt-2">
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
+                    {/* Education Slot */}
+                    <div className={`relative flex items-center gap-1 px-2 py-1 rounded-xl border transition-all ${
+                      !life.activeEducation ? 'bg-white/5 border-white/5 text-slate-600' :
+                      (life.activeEducation.status === 'ready_for_exam' || life.activeEducation.status === 'failed_exam') ? 'bg-red-500/20 border-red-500/40 text-red-400 animate-pulse' :
+                      life.activeEducation.isPaused ? 'bg-slate-500/10 border-white/5 text-slate-500' :
+                      life.activeEducation.isIntensive ? 'bg-purple-500/20 border-purple-500/40 text-purple-400 shadow-[0_0_15px_rgba(168,85,247,0.2)]' :
+                      'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
+                    }`}>
+                      <GraduationCap className="w-3 h-3" />
+                      {life.activeEducation && (
+                        <span className="text-[8px] font-black uppercase">
+                          {life.activeEducation.level === 'Highschool' ? 'C3' : 
+                           life.activeEducation.level === 'University' ? 'ĐH' : 
+                           life.activeEducation.level === 'Vocational' ? 'TC' : 'TS'}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Job Slot */}
+                    <div className={`relative flex items-center gap-1 px-2 py-1 rounded-xl border transition-all ${
+                      life.pendingJobApplication?.status === 'interview_ready' ? 'bg-red-500/20 border-red-500/40 text-red-400 animate-pulse' :
+                      life.currentJob ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' :
+                      'bg-white/5 border-white/5 text-slate-600'
+                    }`}>
+                      <Briefcase className="w-3 h-3" />
+                    </div>
+
+                    {/* Freelance Slot */}
+                    <div className={`relative flex items-center gap-1 px-2 py-1 rounded-xl border transition-all ${
+                      life.currentPartTime ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' :
+                      'bg-white/5 border-white/5 text-slate-600'
+                    }`}>
+                      <Zap className="w-3 h-3" />
+                    </div>
+
+                    {/* Skill Slot */}
+                    <div className={`relative flex items-center gap-1 px-2 py-1 rounded-xl border transition-all ${
+                      life.activeLearning ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' :
+                      'bg-white/5 border-white/5 text-slate-600'
+                    }`}>
+                      <BookOpen className="w-3 h-3" />
+                    </div>
                   </div>
-                  <div className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider ${dailyStats.balance >= 0 ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-red-500/10 text-red-400 border border-red-500/20'}`}>
+
+                  <button 
+                    onClick={togglePause}
+                    className={`flex items-center justify-center p-2 rounded-xl border transition-all shrink-0 ${
+                      life.isPaused ? 'bg-primary-500/20 border-primary-500/40 text-primary-400 animate-pulse' : 'bg-white/5 border-white/5 text-slate-400 hover:bg-white/10'
+                    }`}
+                  >
+                    {life.isPaused ? <Play className="w-3.5 h-3.5 fill-current" /> : <Pause className="w-3.5 h-3.5 fill-current" />}
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-2 mt-1">
+                  <div className="relative inline-flex items-baseline gap-1">
+                    <h1 className="text-xl sm:text-2xl font-display font-black text-white tracking-tight">
+                      {life.money.toLocaleString()}
+                    </h1>
+                    <span className="text-primary-500/60 font-black uppercase text-[8px] tracking-wider">VND</span>
+                  </div>
+                  <div className={`inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${dailyStats.balance >= 0 ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-red-500/10 text-red-400 border border-red-500/20'}`}>
                     {dailyStats.balance >= 0 ? <ArrowUpRight className="w-2.5 h-2.5" /> : <ArrowDownRight className="w-2.5 h-2.5" />}
                     {Math.abs(dailyStats.balance).toLocaleString()}/ngày
                   </div>

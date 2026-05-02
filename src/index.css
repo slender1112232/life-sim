@@ -135,7 +135,7 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Mobile-specific compact overrides */
+/* Mobile-specific compact overrides & Performance */
 @media (max-width: 639px) {
   /* Compact card padding */
   .card-compact {
@@ -147,4 +147,40 @@
   .section-compact > * + * {
     margin-top: 8px;
   }
+
+  /* Performance: Slow down animations on small screens to save battery/CPU */
+  .animate-bounce, .animate-pulse, .animate-spin {
+    animation-duration: 2s !important;
+  }
+  
+  .animate-ping {
+    animation-duration: 3s !important;
+  }
+}
+
+/* GPU acceleration hints for interactive elements */
+button, .game-content, .game-shell {
+  will-change: transform, opacity;
+}
+
+/* Reduced motion for performance & accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-delay: -1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    background-attachment: initial !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* Hide scrollbar but keep functionality */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
