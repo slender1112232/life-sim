@@ -55,6 +55,7 @@ export interface Skill {
   cost: number;
   duration: number; // in days
   prerequisiteSkillId?: string;
+  buffDesc?: string;
 }
 
 export interface ActiveLearning {
