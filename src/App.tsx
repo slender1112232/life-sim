@@ -28,7 +28,8 @@ import {
   Coins,
   Globe,
   Code,
-  Palette
+  Palette,
+  Check
 } from 'lucide-react';
 import { 
   LifeState, 
@@ -91,6 +92,10 @@ export default function App() {
   const prevPartTimeRef = useRef(life.currentPartTime);
 
   const isHighSchool = life.activeEducation?.level === 'Highschool' || life.education === 'Highschool';
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [activeTab]);
 
   const showNotification = (msg: string) => {
     setNotification(msg);
@@ -1181,7 +1186,7 @@ export default function App() {
                                   {job.requiredSkill && <span className={life.skills.includes(job.requiredSkill) ? 'text-emerald-500' : 'text-red-400'}>Cần: {SKILLS.find(s => s.id === job.requiredSkill)?.name}</span>}
                                   {job.requiredAssetTypes?.map(type => (
                                     <span key={type} className={life.assets.some(a => a.type === type) ? 'text-emerald-500' : 'text-orange-400'}>
-                                      Cần: {type === 'Apparel' ? 'Trang phục' : type === 'Car' ? 'Xe' : 'Nhà'}
+                                      Cần: {type === 'Apparel' ? 'Trang phục' : type === 'Car' ? 'Phương tiện di chuyển' : 'Nhà'}
                                     </span>
                                   ))}
                                </div>
@@ -1206,7 +1211,7 @@ export default function App() {
                                 : (job.requiredSkill && !life.skills.includes(job.requiredSkill)) 
                                   ? 'Thiếu kỹ năng' 
                                   : !(life.lifestyle.transportLevel > 0 || life.assets.some(a => a.type === 'Car'))
-                                    ? 'Thiếu phương tiện'
+                                    ? 'Thiếu phương tiện di chuyển'
                                     : 'Nhận việc'}
                             </button>
                           </div>
@@ -1272,12 +1277,21 @@ export default function App() {
                              <div className={`font-bold text-lg ${isCurrent ? 'text-emerald-400' : isPending ? 'text-blue-400' : isFullyQualified ? 'text-white' : 'text-slate-400'}`}>{job.name}</div>
                              {isCurrent && <span className="bg-emerald-500 text-white text-[8px] font-black px-2 py-0.5 rounded-full uppercase tracking-widest">Đang làm</span>}
                              {isPending && <span className="bg-blue-500 text-white text-[8px] font-black px-2 py-0.5 rounded-full uppercase tracking-widest">Đang chờ</span>}
+                             {isFullyQualified && !isCurrent && !isPending && (
+                               <div className="flex items-center gap-1 bg-emerald-500/20 text-emerald-400 text-[8px] font-black px-2 py-0.5 rounded-full uppercase tracking-widest border border-emerald-500/30">
+                                 <Check className="w-2.5 h-2.5" />
+                                 Đủ điều kiện
+                               </div>
+                             )}
                              {!isFullyQualified && !isCurrent && !isPending && <div className="p-1 rounded bg-white/5"><Clock className="w-3 h-3 text-slate-500" /></div>}
                           </div>
                           
                           <div className="flex flex-wrap items-center gap-3 mt-1">
                             <span className={`text-[10px] uppercase font-bold ${isQualified ? 'text-blue-400/60' : 'text-red-400'}`}>
-                               Bậc: {job.requiredEducation}
+                               Bậc: {job.requiredEducation === 'JuniorHigh' ? 'Cấp 2 (THCS)' : 
+                                     job.requiredEducation === 'Highschool' ? 'Cấp 3 (THPT)' : 
+                                     job.requiredEducation === 'Vocational' ? 'Trung cấp/Nghề' : 
+                                     job.requiredEducation === 'University' ? 'Đại học' : 'Tiến sĩ'}
                             </span>
                             {job.requiredSkill && (
                               <span className={`text-[10px] uppercase font-bold ${hasSkill ? 'text-emerald-500/60' : 'text-red-400'}`}>
@@ -1286,7 +1300,7 @@ export default function App() {
                             )}
                             {job.requiredAssetTypes?.map(type => (
                               <span key={type} className={`text-[10px] uppercase font-bold ${life.assets.some(a => a.type === type) ? 'text-emerald-500/60' : 'text-orange-400'}`}>
-                                 + {type === 'Apparel' ? 'Trang phục' : type === 'Car' ? 'Xe' : 'BĐS'}
+                                 + {type === 'Apparel' ? 'Trang phục' : type === 'Car' ? 'Phương tiện di chuyển' : 'BĐS'}
                               </span>
                             ))}
                             <span className="w-1 h-1 rounded-full bg-slate-700" />

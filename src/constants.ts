@@ -174,24 +174,24 @@ export const SKILLS: Skill[] = [
 
 export const PART_TIME_JOBS_POOL: Omit<PartTimeJob, 'id'>[] = [
   // Entry level (No skills required)
-  { name: 'Phục vụ quán cafe', salary: 180000, duration: 30 },
-  { name: 'Phát tờ rơi', salary: 150000, duration: 15 },
-  { name: 'Rửa bát thuê', salary: 200000, duration: 30 },
-  { name: 'Bốc xếp kho bãi', salary: 300000, duration: 60 },
-  { name: 'Trông trẻ theo giờ', salary: 250000, duration: 45 },
-  { name: 'Dịch thuật tài liệu đơn giản', salary: 350000, duration: 60 },
-  { name: 'Giao cơm hộp', salary: 220000, duration: 30 },
-  { name: 'Dọn dẹp nhà cửa', salary: 280000, duration: 15 },
-  { name: 'Trực fanpage bán hàng', salary: 320000, duration: 45 },
+  { name: 'Phục vụ quán cafe', salary: 180000, duration: 20 },
+  { name: 'Phát tờ rơi', salary: 250000, duration: 2 },
+  { name: 'Rửa bát thuê', salary: 200000, duration: 10 },
+  { name: 'Bốc xếp kho bãi', salary: 450000, duration: 5 },
+  { name: 'Trông trẻ theo giờ', salary: 300000, duration: 7 },
+  { name: 'Dịch thuật tài liệu đơn giản', salary: 500000, duration: 7 },
+  { name: 'Giao cơm hộp', salary: 220000, duration: 14 },
+  { name: 'Dọn dẹp nhà cửa', salary: 350000, duration: 1 },
+  { name: 'Trực fanpage bán hàng', salary: 320000, duration: 30 },
   
   // Skilled jobs
-  { name: 'Tài xế công nghệ (GrabCar)', salary: 550000, duration: 90, requiredSkill: 'driving_b2' },
-  { name: 'Gia sư Tiếng Anh (IELTS)', salary: 950000, duration: 120, requiredSkill: 'english_ielts' },
-  { name: 'Gia sư Tiếng Anh cơ bản', salary: 450000, duration: 60, requiredSkill: 'english_comm' },
-  { name: 'Freelance Designer (UI/UX)', salary: 1300000, duration: 60, requiredSkill: 'design_graphic' }, 
-  { name: 'Content Creator (Tiếng Anh)', salary: 850000, duration: 90, requiredSkill: 'english_comm' },
-  { name: 'Cộng tác viên Code (Junior)', salary: 1150000, duration: 60, requiredSkill: 'coding_basic' },
-  { name: 'Quản trị trang Web (Hành chính)', salary: 650000, duration: 45, requiredSkill: 'office_pro' },
+  { name: 'Tài xế công nghệ (GrabCar)', salary: 650000, duration: 30, requiredSkill: 'driving_b2' },
+  { name: 'Gia sư Tiếng Anh (IELTS)', salary: 1200000, duration: 30, requiredSkill: 'english_ielts' },
+  { name: 'Gia sư Tiếng Anh cơ bản', salary: 550000, duration: 20, requiredSkill: 'english_comm' },
+  { name: 'Freelance Designer (UI/UX)', salary: 1800000, duration: 21, requiredSkill: 'design_graphic' }, 
+  { name: 'Content Creator (Tiếng Anh)', salary: 950000, duration: 30, requiredSkill: 'english_comm' },
+  { name: 'Cộng tác viên Code (Junior)', salary: 1550000, duration: 45, requiredSkill: 'coding_basic' },
+  { name: 'Quản trị trang Web (Hành chính)', salary: 750000, duration: 30, requiredSkill: 'office_pro' },
 ];
 
 export const BROKER_FEE = 1500000;
