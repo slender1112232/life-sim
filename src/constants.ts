@@ -39,6 +39,7 @@ export const INITIAL_LIFE_STATE = {
   examState: null,
   interviewState: null,
   transactions: [],
+  motivations: [],
   isGameOver: false
 };
 

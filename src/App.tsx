@@ -34,7 +34,8 @@ import {
   Pause,
   Play,
   Heart,
-  Coins
+  Coins,
+  Quote
 } from 'lucide-react';
 import { 
   LifeState, 
@@ -142,22 +143,45 @@ export default function App() {
     message: React.ReactNode;
     onConfirm: () => void;
   } | null>(null);
+  const [quizAnswers, setQuizAnswers] = useState<string[]>([]);
+  const [currentQuizText, setCurrentQuizText] = useState<string>('');
   const prevPartTimeRef = useRef(life.currentPartTime);
 
   const isHighSchool = life.activeEducation?.level === 'Highschool' || life.education === 'Highschool';
 
   const QUIZ_QUESTIONS = [
-    { q: "Bạn coi trọng điều gì nhất trong cuộc sống?", a: ["Tiền bạc & Danh vọng", "Kiến thức & Trí tuệ", "Gia đình & Hạnh phúc", "Sự tự do & Trải nghiệm"] },
-    { q: "Khi gặp một vấn đề khó, bạn thường làm gì?", a: ["Tìm kiếm sự giúp đỡ", "Tự mình nghiên cứu", "Bỏ qua và làm việc khác", "Thử sai nhiều lần"] },
-    { q: "Bạn muốn mình trở thành ai trong 10 năm tới?", a: ["Tỷ phú công nghệ", "Nhà khoa học lỗi lạc", "Người bình thường hạnh phúc", "Kẻ lãng du khắp thế giới"] }
+    { q: "Bạn khao khát điều gì nhất ở kiếp sống này?", placeholder: "Ví dụ: Tự do tài chính, sự công nhận..." },
+    { q: "Đâu là nỗi đau lớn nhất khiến bạn muốn thay đổi?", placeholder: "Ví dụ: Sự khinh miệt của kẻ khác, cái nghèo..." },
+    { q: "Lời hứa với bản thân khi thành công là gì?", placeholder: "Ví dụ: Trả ơn cha mẹ, xây dựng đế chế..." }
   ];
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [activeTab, gamePhase]);
 
-  const startGame = () => {
-    if (!tempName.trim()) return;
+
+
+  const nextMenuStep = () => {
+    if (menuStep === 0 && !tempName.trim()) return;
+    setMenuStep(prev => prev + 1);
+  };
+
+  const handleQuizAnswer = () => {
+    if (!currentQuizText.trim()) return;
+    const newAnswers = [...quizAnswers, currentQuizText.trim()];
+    setQuizAnswers(newAnswers);
+    setCurrentQuizText('');
+    
+    if (currentQuizIndex < QUIZ_QUESTIONS.length - 1) {
+      setCurrentQuizIndex(prev => prev + 1);
+    } else {
+      // Logic startGame will be called by useEffect or directly here
+      // To ensure quizAnswers is updated, let's pass it to startGame
+      finishQuiz(newAnswers);
+    }
+  };
+
+  const finishQuiz = (finalAnswers: string[]) => {
     const randomIQ = Math.floor(Math.random() * (100 - 75 + 1)) + 75;
     const randomEQ = Math.floor(Math.random() * (100 - 80 + 1)) + 80;
     
@@ -166,9 +190,11 @@ export default function App() {
       playerName: tempName,
       iq: randomIQ,
       eq: randomEQ,
+      motivations: finalAnswers,
       history: [
         `[Ngày 1] Chào mừng ${tempName}! Bạn vừa chính thức bước vào lớp 10.`,
         `Hoàn cảnh: Đang ở cùng bố mẹ, mỗi ngày được cho 20,000đ tiền tiêu vặt.`,
+        `Động lực của bạn: ${finalAnswers.join(' | ')}`,
         `Mục tiêu: Tốt nghiệp THPT và tìm kiếm cơ hội đổi đời.`
       ].slice(-50)
     }));
@@ -176,19 +202,6 @@ export default function App() {
     setTimeout(() => {
       showNotification("Chào mừng! Bố mẹ đã nạp cho bạn 20k tiền tiêu vặt ngày đầu tiên.");
     }, 1000);
-  };
-
-  const nextMenuStep = () => {
-    if (menuStep === 0 && !tempName.trim()) return;
-    setMenuStep(prev => prev + 1);
-  };
-
-  const handleQuizAnswer = () => {
-    if (currentQuizIndex < QUIZ_QUESTIONS.length - 1) {
-      setCurrentQuizIndex(prev => prev + 1);
-    } else {
-      startGame();
-    }
   };
 
   const showNotification = (msg: string) => {
@@ -1442,7 +1455,7 @@ export default function App() {
             initial={{ opacity: 0, y: -50 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -50 }}
-            className="fixed top-8 left-1/2 -translate-x-1/2 z-50 bg-red-500 text-white px-8 py-4 rounded-2xl shadow-2xl font-black uppercase tracking-widest text-xs flex items-center gap-3 border border-red-400"
+            className="fixed top-8 left-1/2 -translate-x-1/2 z-50 bg-red-500 text-white w-[90%] max-w-sm px-6 py-4 rounded-2xl shadow-2xl font-black uppercase tracking-widest text-[10px] flex items-center justify-center gap-3 border border-red-400 text-center"
           >
             <div className="w-2 h-2 rounded-full bg-white animate-ping" />
             {notification}
@@ -1483,7 +1496,7 @@ export default function App() {
                   transition={{ type: 'spring', damping: 12, delay: 0.3 }}
                   className="relative inline-block"
                 >
-                  <h1 className="text-6xl md:text-7xl font-black text-white tracking-tighter leading-none select-none">
+                  <h1 className="text-5xl sm:text-6xl md:text-7xl font-black text-white tracking-tighter leading-none select-none">
                     RENAI<span className="text-transparent bg-clip-text bg-gradient-to-b from-white to-white/10">SSANCE</span>
                   </h1>
                   <div className="absolute -bottom-2 right-0 text-[10px] font-black text-blue-500 uppercase tracking-[0.8em] bg-black px-2">
@@ -1502,7 +1515,7 @@ export default function App() {
                   {menuStep === 0 ? <User className="w-6 h-6 text-white" /> : <Sparkles className="w-6 h-6 text-blue-400" />}
                 </div>
 
-                <div className="px-8 pb-10">
+                <div className="px-5 sm:px-8 pb-8 sm:pb-10">
                   {menuStep === 0 ? (
                     <div className="space-y-8">
                       <div className="text-center space-y-2 mb-8">
@@ -1519,7 +1532,7 @@ export default function App() {
                           onChange={(e) => setTempName(e.target.value)}
                           autoFocus
                           placeholder="NHẬP TÊN TẠI ĐÂY..."
-                          className="w-full bg-black/60 border-b-2 border-white/5 p-8 pt-10 text-center text-2xl font-black text-white focus:border-blue-500 transition-all outline-none placeholder:text-white/5 uppercase tracking-tighter"
+                          className="w-full bg-black/60 border-b-2 border-white/5 p-6 sm:p-8 pt-8 sm:pt-10 text-center text-xl sm:text-2xl font-black text-white focus:border-blue-500 transition-all outline-none placeholder:text-white/5 uppercase tracking-tighter"
                         />
                       </div>
 
@@ -1544,23 +1557,27 @@ export default function App() {
                         <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Câu hỏi {currentQuizIndex + 1} / {QUIZ_QUESTIONS.length}</p>
                       </div>
 
-                      <div className="p-8 bg-white/[0.03] border border-white/5 rounded-3xl text-center text-base font-bold text-white italic leading-relaxed shadow-inner">
+                      <div className="p-6 sm:p-8 bg-white/[0.03] border border-white/5 rounded-3xl text-center text-sm sm:text-base font-bold text-white italic leading-relaxed shadow-inner">
                         "{QUIZ_QUESTIONS[currentQuizIndex].q}"
                       </div>
 
-                      <div className="grid grid-cols-1 gap-3">
-                        {QUIZ_QUESTIONS[currentQuizIndex].a.map((ans, idx) => (
-                          <button 
-                            key={idx}
-                            onClick={handleQuizAnswer}
-                            className="w-full p-5 bg-white/5 border border-white/5 hover:bg-white/10 hover:border-blue-500/30 rounded-2xl text-left text-xs font-black text-slate-400 transition-all group flex items-center justify-between active:scale-95"
-                          >
-                            <span className="group-hover:text-white transition-colors">{ans}</span>
-                            <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all transform translate-x-4 group-hover:translate-x-0">
-                              <ArrowUpRight className="w-4 h-4 text-blue-400" />
-                            </div>
-                          </button>
-                        ))}
+                      <div className="space-y-6">
+                        <div className="relative">
+                          <textarea 
+                            value={currentQuizText}
+                            onChange={(e) => setCurrentQuizText(e.target.value)}
+                            placeholder={QUIZ_QUESTIONS[currentQuizIndex].placeholder}
+                            className="w-full bg-white/[0.02] border border-white/10 p-6 rounded-3xl text-sm font-medium text-white focus:border-blue-500/50 outline-none min-h-[120px] resize-none transition-all placeholder:text-slate-600"
+                            autoFocus
+                          />
+                        </div>
+                        <button 
+                          onClick={handleQuizAnswer}
+                          disabled={!currentQuizText.trim()}
+                          className="w-full py-5 bg-blue-500 hover:bg-blue-400 disabled:opacity-30 disabled:grayscale text-white text-[10px] font-black uppercase tracking-[0.4em] rounded-2xl shadow-xl shadow-blue-500/20 transition-all active:scale-95"
+                        >
+                          {currentQuizIndex < QUIZ_QUESTIONS.length - 1 ? 'Câu tiếp theo' : 'Hoàn tất thiết lập'}
+                        </button>
                       </div>
                     </div>
                   )}
@@ -1580,13 +1597,13 @@ export default function App() {
         {/* Sticky Header & Nav Section */}
         <div className="sticky top-0 z-40 bg-[#050505]/95 backdrop-blur-md -mx-4 px-4 py-3 space-y-3 md:-mx-8 md:px-8 border-b border-white/5 transition-all">
           {/* Header Stats - Compact Version */}
-          <header className="bg-zinc-900 border border-white/10 rounded-2xl p-4 flex items-center justify-between shadow-2xl relative overflow-hidden group">
+          <header className="bg-zinc-900 border border-white/10 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between shadow-2xl relative overflow-hidden group gap-4">
             <div className="absolute top-0 left-0 w-32 h-32 bg-primary-500/10 rounded-full blur-3xl -ml-16 -mt-16 group-hover:bg-primary-500/20 transition-all duration-700" />
             
-            <div className="flex flex-col gap-1 relative z-10">
-              <div className="flex items-center gap-2 mb-1">
+            <div className="flex flex-col gap-1 relative z-10 w-full sm:w-auto">
+              <div className="flex items-center justify-between sm:justify-start gap-2 mb-1">
                 <span className="text-[10px] font-black text-white bg-primary-500 px-2 py-0.5 rounded-md uppercase tracking-widest">{life.playerName}</span>
-                <div className="flex gap-2">
+                <div className="flex gap-3">
                   <span className="text-[9px] font-bold text-slate-500 uppercase tracking-tighter">IQ: <span className="text-blue-400">{life.iq}</span></span>
                   <span className="text-[9px] font-bold text-slate-500 uppercase tracking-tighter">EQ: <span className="text-pink-400">{life.eq}</span></span>
                 </div>
@@ -1598,14 +1615,14 @@ export default function App() {
                 <div className="text-[10px] uppercase font-black tracking-[0.1em] text-slate-400">Số dư hiện tại</div>
               </div>
               <div className="flex items-baseline gap-2">
-                <h1 className="text-3xl font-display font-black text-white tracking-tight">
+                <h1 className="text-2xl sm:text-3xl font-display font-black text-white tracking-tight">
                   {life.money.toLocaleString()}
                 </h1>
                 <span className="text-primary-500/60 font-black uppercase text-[8px] tracking-[0.2em] self-end mb-1">VND</span>
               </div>
             </div>
 
-            <div className="flex flex-col items-end gap-2 relative z-10 text-right">
+            <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2 relative z-10 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-0 border-white/5">
               {/* Compact Date */}
               <div className="flex items-center gap-1.5 px-2 py-0.5 bg-white/5 border border-white/10 rounded-lg">
                 <Clock className="w-3 h-3 text-slate-400" />
@@ -1661,7 +1678,7 @@ export default function App() {
               {/* Top Stats Overview */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {/* Education Card */}
-                <div className="bg-zinc-900 border border-white/10 p-6 rounded-3xl relative overflow-hidden group hover:border-blue-500/30 transition-all">
+                <div className="bg-zinc-900 border border-white/10 p-5 sm:p-6 rounded-3xl relative overflow-hidden group hover:border-blue-500/30 transition-all">
                   <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
                     <GraduationCap className="w-16 h-16 text-blue-400" />
                   </div>
@@ -1763,7 +1780,7 @@ export default function App() {
                 </div>
 
                 {/* Job Card */}
-                <div className="bg-zinc-900 border border-white/10 p-6 rounded-3xl relative overflow-hidden group hover:border-emerald-500/30 transition-all">
+                <div className="bg-zinc-900 border border-white/10 p-5 sm:p-6 rounded-3xl relative overflow-hidden group hover:border-emerald-500/30 transition-all">
                   <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
                     <Briefcase className="w-16 h-16 text-emerald-400" />
                   </div>
@@ -1791,7 +1808,7 @@ export default function App() {
                 </div>
 
                 {/* Cashflow Card - Chi tiết */}
-                <div className="bg-zinc-900 border border-white/10 p-6 rounded-3xl relative overflow-hidden group hover:border-primary-500/30 transition-all">
+                <div className="bg-zinc-900 border border-white/10 p-5 sm:p-6 rounded-3xl relative overflow-hidden group hover:border-primary-500/30 transition-all">
                   <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
                     <TrendingUp className="w-16 h-16 text-primary-400" />
                   </div>
@@ -1872,7 +1889,7 @@ export default function App() {
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Journal - Primary Content */}
-                <div className="lg:col-span-2 bg-zinc-900 border border-white/5 p-8 rounded-3xl relative overflow-hidden flex flex-col min-h-[400px]">
+                <div className="lg:col-span-2 bg-zinc-900 border border-white/5 p-6 sm:p-8 rounded-3xl relative overflow-hidden flex flex-col min-h-[350px] sm:min-h-[400px]">
                   <div className="flex justify-between items-center mb-8">
                     <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">Nhật ký hành trình</h3>
                     <div className="flex items-center gap-2 px-3 py-1 bg-white/5 rounded-full border border-white/5">
@@ -1901,6 +1918,28 @@ export default function App() {
                 </div>
 
                 <div className="space-y-6">
+                  {/* Motivations Section */}
+                  {life.motivations && life.motivations.length > 0 && (
+                    <div className="bg-gradient-to-br from-indigo-500/10 to-purple-500/10 border border-white/5 p-6 rounded-[32px] relative overflow-hidden group shadow-xl shadow-indigo-500/5">
+                      <div className="absolute top-0 right-0 p-4 opacity-10">
+                        <Quote className="w-12 h-12 text-indigo-400" />
+                      </div>
+                      <div className="flex items-center gap-2 mb-4">
+                        <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
+                        <h3 className="text-[10px] font-black text-indigo-400 uppercase tracking-[0.3em]">Kim chỉ nam</h3>
+                      </div>
+                      <div className="space-y-4">
+                        {life.motivations.map((m, i) => (
+                          <div key={i} className="relative pl-4 border-l-2 border-indigo-500/30">
+                            <p className="text-[11px] text-slate-300 font-medium leading-relaxed italic group-hover:text-white transition-colors">
+                              "{m}"
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {/* Transaction History - Bank Statement Style */}
                   <div className="bg-zinc-900 border border-white/5 p-6 rounded-3xl flex flex-col h-[300px]">
                     <div className="flex justify-between items-center mb-6">

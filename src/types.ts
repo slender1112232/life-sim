@@ -130,5 +130,6 @@ export interface LifeState {
     description: string;
     type: 'income' | 'expense';
   }[];
+  motivations: string[];
   isGameOver: boolean;
 }
