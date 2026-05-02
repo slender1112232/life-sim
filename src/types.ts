@@ -77,11 +77,20 @@ export interface JobApplication {
   scheduledStartTime?: number;
 }
 
+export interface EventOption {
+  text: string;
+  impact?: number;
+  iqImpact?: number;
+  eqImpact?: number;
+  resultMessage?: string;
+}
+
 export interface RandomEvent {
   id: string;
   name: string;
-  impact: number;
   description: string;
+  impact?: number; // Default impact if no options
+  options?: EventOption[];
   requiresJob?: boolean;
   oneTime?: boolean;
 }
@@ -135,4 +144,8 @@ export interface LifeState {
   oneTimeEventsTriggered: string[];
   isGameOver: boolean;
   readBookNames: string[];
+  activeEvent: RandomEvent | null;
+  eventResult: { message: string; event: RandomEvent } | null;
+  lastTransaction: { amount: number, time: number, type: 'income' | 'expense' } | null;
+  lastIncomeSurplus: number;
 }

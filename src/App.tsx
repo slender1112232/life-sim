@@ -36,7 +36,8 @@ import {
   Heart,
   Coins,
   Quote,
-  Truck
+  Truck,
+  ArrowUpDown
 } from 'lucide-react';
 import {
   LifeState,
@@ -46,7 +47,9 @@ import {
   ActiveEducation,
   PartTimeJob,
   Skill,
-  ActiveLearning
+  ActiveLearning,
+  RandomEvent,
+  EventOption
 } from './types';
 import {
   INITIAL_LIFE_STATE,
@@ -168,6 +171,7 @@ export default function App() {
   const [currentQuizIndex, setCurrentQuizIndex] = useState<number>(0);
   const [tempName, setTempName] = useState<string>('');
   const [jobSort, setJobSort] = useState<'salary' | 'fee' | 'education'>('salary');
+  const [freelanceSort, setFreelanceSort] = useState<'default' | 'salary'>('default');
   const [jobEduFilter, setJobEduFilter] = useState<EducationLevel | 'All'>('All');
   const [notification, setNotification] = useState<string | null>(null);
   const [confirmDialog, setConfirmDialog] = useState<{
@@ -179,6 +183,14 @@ export default function App() {
   const [currentQuizText, setCurrentQuizText] = useState<string>('');
   const prevPartTimeRef = useRef(life.currentPartTime);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const quizInputRef = useRef<HTMLTextAreaElement>(null);
+
+  // Auto-focus quiz input when question changes
+  useEffect(() => {
+    if (menuStep === 1 && quizInputRef.current) {
+      quizInputRef.current.focus();
+    }
+  }, [currentQuizIndex, menuStep]);
 
   const isHighSchool = life.activeEducation?.level === 'Highschool' || life.education === 'Highschool';
 
@@ -210,8 +222,6 @@ export default function App() {
     if (currentQuizIndex < QUIZ_QUESTIONS.length - 1) {
       setCurrentQuizIndex(prev => prev + 1);
     } else {
-      // Logic startGame will be called by useEffect or directly here
-      // To ensure quizAnswers is updated, let's pass it to startGame
       finishQuiz(newAnswers);
     }
   };
@@ -234,7 +244,6 @@ export default function App() {
       ].slice(-50)
     }));
     setGamePhase('playing');
-    // showNotification("Chào mừng! Bố mẹ đã nạp cho bạn 20k tiền tiêu vặt ngày đầu tiên.");
   };
 
   const showNotification = (msg: string) => {
@@ -280,12 +289,10 @@ export default function App() {
       else if (r === 6) rentStudySpeed = 1.50;
     }
 
-    // IQ Buff: +1% speed per 10 points above 100
     const iqBuff = 1 + Math.max(0, (life.iq - 100) * 0.001);
     return rentStudySpeed * iqBuff;
   };
 
-  // Helper for adding a one-off transaction notification
   const triggerMoneyChange = (amount: number, type: 'income' | 'expense') => {
     setLife(prev => ({
       ...prev,
@@ -293,20 +300,12 @@ export default function App() {
     }));
   };
 
-  // Monitor Freelance completion
   useEffect(() => {
-    // if (prevPartTimeRef.current && !life.currentPartTime) {
-    //   showNotification(`Hợp đồng Freelance "${prevPartTimeRef.current.name}" đã kết thúc!`);
-    // }
     prevPartTimeRef.current = life.currentPartTime;
   }, [life.currentPartTime]);
 
-  // Tính toán tài chính hàng ngày (cho mỗi giây/tick)
-  // Giả định 1 tick = 1 ngày trong game để nhanh hơn
   const dailyStats = useMemo(() => {
     const jobGross = life.currentJob ? life.currentJob.salary : 0;
-
-    // IQ Income Buff: +1% income per 10 points above 100
     const iqMultiplier = 1 + Math.max(0, (life.iq - 100) * 0.001);
     const jobGrossAdjusted = Math.floor(jobGross * iqMultiplier);
 
@@ -333,7 +332,6 @@ export default function App() {
     const clothesCost = life.time < 360 ? 0 : DAILY_CONSUMPTION.clothes_maint;
     const livingAloneCost = life.lifestyle.hasBeenKickedOut ? 50000 : 0;
 
-    // Học tăng cường
     const intensiveStudyCost = (life.activeEducation && life.activeEducation.isIntensive && !life.activeEducation.isPaused) ? 50000 : 0;
 
     const consumption = foodCost + clothesCost + rentCost + transportCost;
@@ -345,9 +343,7 @@ export default function App() {
     const expenses = finalAssetMaintenance + finalConsumption + intensiveStudyCost + agingCost;
     return {
       income, expenses, balance: income - expenses, consumption: expenses,
-      // Chi tiết thu nhập
       jobGross, jobTax, jobNet, ptIncome, allowance,
-      // Chi tiết chi phí
       foodCost, rentCost, transportCost, clothesCost, livingAloneCost,
       intensiveStudyCost, assetMaintenance, agingCost, hasFinanceBuff
     };
@@ -371,12 +367,10 @@ export default function App() {
   const sortedJobs = useMemo(() => {
     let result = [...JOBS];
 
-    // Filter by education
     if (jobEduFilter !== 'All') {
       result = result.filter(j => j.requiredEducation === jobEduFilter);
     }
 
-    // Sort
     const eduRanks: Record<EducationLevel, number> = { 'JuniorHigh': 0, 'Highschool': 1, 'Vocational': 2, 'University': 3, 'PHD': 4 };
 
     const isFullyQualified = (job: any) => {
@@ -387,7 +381,6 @@ export default function App() {
     };
 
     result.sort((a, b) => {
-      // Prioritize fully qualified jobs
       const qA = isFullyQualified(a);
       const qB = isFullyQualified(b);
       if (qA && !qB) return -1;
@@ -406,9 +399,10 @@ export default function App() {
 
 
   useEffect(() => {
+    if (gamePhase !== 'playing' || life.isGameOver || life.activeEvent || life.eventResult) return;
     const interval = setInterval(() => {
       setLife(prev => {
-        if (prev.isGameOver) return prev;
+        if (prev.isGameOver || prev.activeEvent || prev.eventResult) return prev;
         // Nếu đang trong kỳ thi, dừng thời gian
         if (prev.examState?.isExamining) return prev;
 
@@ -585,20 +579,13 @@ export default function App() {
 
           if (possibleEvents.length > 0) {
             const event = possibleEvents[Math.floor(Math.random() * possibleEvents.length)];
-            newState.money += event.impact;
-            newState.transactions = [
-              ...newState.transactions,
-              { time: newTime, amount: event.impact, description: event.name, type: event.impact >= 0 ? 'income' : 'expense' }
-            ].slice(-30);
-
+            
+            // New logic: Trigger Modal
+            newState.activeEvent = event;
+            
             if (event.oneTime) {
               newState.oneTimeEventsTriggered = [...prev.oneTimeEventsTriggered, event.id];
-              newState.history = [...newState.history, `[SỰ KIỆN ĐẶC BIỆT] ✨ Tình huống: ${event.name}. ${event.description}`].slice(-50);
-            } else {
-              newState.history = [...newState.history, `[SỰ KIỆN] Ngày ${newTime}: ${event.name}. ${event.description}`].slice(-50);
             }
-
-            showNotification(`Sự kiện: ${event.name}`);
           }
         }
 
@@ -1156,6 +1143,37 @@ export default function App() {
     }
   };
 
+  const handleEventOption = (option: EventOption) => {
+    if (!life.activeEvent) return;
+    const event = life.activeEvent;
+
+    const moneyImpact = option.impact || 0;
+    const iqGain = option.iqImpact || 0;
+    const eqGain = option.eqImpact || 0;
+
+    setLife(prev => ({
+      ...prev,
+      money: prev.money + moneyImpact,
+      iq: prev.iq + iqGain,
+      eq: prev.eq + eqGain,
+      transactions: moneyImpact !== 0 ? [
+        ...prev.transactions,
+        { time: prev.time, amount: moneyImpact, description: `Sự kiện: ${event.name}`, type: moneyImpact >= 0 ? 'income' : 'expense' }
+      ].slice(-30) : prev.transactions,
+      history: [...prev.history, `[SỰ KIỆN] ${event.name}: Bạn đã chọn "${option.text}".`].slice(-50),
+      activeEvent: null,
+      eventResult: { message: option.resultMessage || "Mọi chuyện đã xong.", event }
+    }));
+
+    if (moneyImpact !== 0) {
+      triggerMoneyChange(Math.abs(moneyImpact), moneyImpact >= 0 ? 'income' : 'expense');
+    }
+  };
+
+  const closeEventResult = () => {
+    setLife(prev => ({ ...prev, eventResult: null }));
+  };
+
   const dismissJobApplication = () => {
     setLife(prev => ({
       ...prev,
@@ -1260,13 +1278,7 @@ export default function App() {
       // Special triggered events from books
       if (asset.triggerEventId && BOOK_EVENTS[asset.triggerEventId]) {
         const event = BOOK_EVENTS[asset.triggerEventId];
-        newState.money += event.impact;
-        newState.transactions = [
-          ...newState.transactions,
-          { time: prev.time, amount: event.impact, description: `Sách: ${event.name}`, type: event.impact >= 0 ? 'income' : 'expense' }
-        ].slice(-30);
-        historyMsg += ` [SỰ KIỆN: ${event.name}] ${event.description}`;
-        showNotification(`Sự kiện: ${event.name}`);
+        newState.activeEvent = event;
       }
 
       // Consuming the book
@@ -1539,6 +1551,85 @@ export default function App() {
           </motion.div>
         )}
       </AnimatePresence>
+      {/* Event Modal - BitLife Style */}
+      <AnimatePresence>
+        {life.activeEvent && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+          >
+            <motion.div
+              initial={{ scale: 0.9, y: 20 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.9, y: 20 }}
+              className="bg-zinc-900 border border-white/10 w-full max-w-lg rounded-[40px] overflow-hidden shadow-2xl"
+            >
+              <div className="bg-gradient-to-br from-indigo-600 to-purple-600 p-8 text-center relative">
+                <div className="absolute top-4 right-6 text-white/20 font-black italic text-4xl select-none">EVENT</div>
+                <div className="w-20 h-20 bg-white/10 rounded-3xl flex items-center justify-center mx-auto mb-6 backdrop-blur-xl border border-white/20">
+                  <Zap className="w-10 h-10 text-white fill-current" />
+                </div>
+                <h2 className="text-3xl font-black text-white tracking-tight leading-tight">{life.activeEvent.name}</h2>
+              </div>
+              
+              <div className="p-8">
+                <p className="text-lg text-slate-300 font-medium leading-relaxed text-center mb-8 italic">
+                  "{life.activeEvent.description}"
+                </p>
+                
+                <div className="space-y-3">
+                  {life.activeEvent.options?.map((option, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => handleEventOption(option)}
+                      className="w-full p-5 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 hover:border-white/20 transition-all text-left group flex items-center justify-between gap-4"
+                    >
+                      <span className="text-sm font-bold text-white group-hover:text-primary-400 transition-colors">
+                        {option.text}
+                      </span>
+                      <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-primary-500 transition-all">
+                        <Play className="w-3 h-3 text-white fill-current translate-x-0.5" />
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+
+        {life.eventResult && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[101] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ scale: 0.9, y: 20 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.9, y: 20 }}
+              className="bg-zinc-900 border border-white/10 w-full max-w-sm rounded-[40px] p-8 text-center shadow-2xl"
+            >
+              <div className="w-16 h-16 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-6 text-emerald-400">
+                <Check className="w-8 h-8" />
+              </div>
+              <h3 className="text-xl font-black text-white mb-4">{life.eventResult.event.name}</h3>
+              <p className="text-sm text-slate-400 mb-8 leading-relaxed font-medium">
+                {life.eventResult.message}
+              </p>
+              <button
+                onClick={closeEventResult}
+                className="w-full py-4 bg-emerald-500 text-black rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-emerald-500/20 active:scale-95 transition-all"
+              >
+                Xác nhận
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Exam Overlay */}
       <AnimatePresence>
@@ -1565,7 +1656,7 @@ export default function App() {
                   {[...Array(3)].map((_, i) => (
                     <div
                       key={i}
-                      className={`w-10 h-1.5 rounded-full transition-colors duration-500 ${i < (3 - life.examState!.strikes) ? 'bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.4)]' : 'bg-red-500/20'}`}
+                      className={`w-10 h-1.5 rounded-full transition-colors duration-500 ${life.examState && i < (3 - life.examState.strikes) ? 'bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.4)]' : 'bg-red-500/20'}`}
                     />
                   ))}
                 </div>
@@ -1721,7 +1812,7 @@ export default function App() {
       <AnimatePresence mode="wait">
         {gamePhase === 'menu' && (
           <motion.div
-            key="start-menu"
+            key="start-menu-phase"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, scale: 1.1, filter: 'blur(10px)' }}
@@ -1786,6 +1877,7 @@ export default function App() {
                           type="text"
                           value={tempName}
                           onChange={(e) => setTempName(e.target.value)}
+                          onKeyDown={(e) => e.key === 'Enter' && tempName.trim() && nextMenuStep()}
                           autoFocus
                           placeholder="NHẬP TÊN TẠI ĐÂY..."
                           className="w-full bg-black/60 border-b-2 border-white/5 p-6 sm:p-8 pt-8 sm:pt-10 text-center text-xl sm:text-2xl font-black text-white focus:border-blue-500 transition-all outline-none placeholder:text-white/5 uppercase tracking-tighter"
@@ -1820,8 +1912,15 @@ export default function App() {
                       <div className="space-y-6">
                         <div className="relative">
                           <textarea
+                            ref={quizInputRef}
                             value={currentQuizText}
                             onChange={(e) => setCurrentQuizText(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' && !e.shiftKey) {
+                                e.preventDefault();
+                                currentQuizText.trim() && handleQuizAnswer();
+                              }
+                            }}
                             placeholder={QUIZ_QUESTIONS[currentQuizIndex].placeholder}
                             className="w-full bg-white/[0.02] border border-white/10 p-6 rounded-3xl text-sm font-medium text-white focus:border-blue-500/50 outline-none min-h-[120px] resize-none transition-all placeholder:text-slate-600"
                             autoFocus
@@ -1846,9 +1945,14 @@ export default function App() {
             </div>
           </motion.div>
         )}
-
+        
         {gamePhase === 'playing' && (
-          <div className="game-shell max-w-4xl mx-auto flex flex-col h-screen overflow-hidden">
+          <motion.div 
+            key="game-playing-phase"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="game-shell max-w-4xl mx-auto flex flex-col h-screen overflow-hidden"
+          >
 
             {/* Sticky Header & Nav Section */}
             <div className="flex-shrink-0 z-40 bg-[#050505]/95 backdrop-blur-md px-3 py-2 space-y-2 md:px-6 md:py-3 border-b border-white/5 transition-all">
@@ -1946,17 +2050,17 @@ export default function App() {
                             className="money-float text-[10px] sm:text-xs font-black drop-shadow-md whitespace-nowrap"
                             style={{ color: life.lastTransaction.type === 'income' ? '#34d399' : '#f87171' }}
                           >
-                            {life.lastTransaction.type === 'income' ? '+' : '-'}{life.lastTransaction.amount.toLocaleString()}
+                            {life.lastTransaction.type === 'income' ? '+' : '-'}{(life.lastTransaction.amount || 0).toLocaleString()}
                           </div>
                         ) : (
                           /* Priority 2: Daily Surplus */
-                          life.lastIncomeSurplus !== 0 && (
+                          (life.lastIncomeSurplus || 0) !== 0 && (
                             <div
                               key={`income-${life.time}`}
                               className="money-float text-[10px] sm:text-xs font-black drop-shadow-md whitespace-nowrap"
-                              style={{ color: life.lastIncomeSurplus > 0 ? '#34d399' : '#f87171' }}
+                              style={{ color: (life.lastIncomeSurplus || 0) > 0 ? '#34d399' : '#f87171' }}
                             >
-                              {life.lastIncomeSurplus > 0 ? '+' : ''}{life.lastIncomeSurplus.toLocaleString()}
+                              {(life.lastIncomeSurplus || 0) > 0 ? '+' : ''}{(life.lastIncomeSurplus || 0).toLocaleString()}
                             </div>
                           )
                         )}
@@ -3051,14 +3155,27 @@ export default function App() {
                                 })()}
                               </div>
                             </div>
-                            <button
-                              onClick={refreshBrokerJobs}
-                              disabled={life.money < BROKER_FEE}
-                              className="flex items-center gap-2 px-4 py-1.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-[10px] font-black uppercase tracking-wider hover:bg-indigo-500/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                            >
-                              <Sparkles className="w-3 h-3" />
-                              Thuê môi giới ({BROKER_FEE.toLocaleString()}đ)
-                            </button>
+                            <div className="flex items-center gap-2">
+                              <button
+                                onClick={() => setFreelanceSort(prev => prev === 'default' ? 'salary' : 'default')}
+                                className={`flex items-center gap-2 px-4 py-1.5 rounded-xl border text-[10px] font-black uppercase tracking-wider transition-all ${
+                                  freelanceSort === 'salary' 
+                                  ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400' 
+                                  : 'bg-white/5 border-white/5 text-slate-500 hover:bg-white/10'
+                                }`}
+                              >
+                                <ArrowUpDown className="w-3 h-3" />
+                                {freelanceSort === 'salary' ? 'Lương cao nhất' : 'Sắp xếp'}
+                              </button>
+                              <button
+                                onClick={refreshBrokerJobs}
+                                disabled={life.money < BROKER_FEE}
+                                className="flex items-center gap-2 px-4 py-1.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-[10px] font-black uppercase tracking-wider hover:bg-indigo-500/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                              >
+                                <Sparkles className="w-3 h-3" />
+                                Thuê môi giới ({BROKER_FEE.toLocaleString()}đ)
+                              </button>
+                            </div>
                           </div>
 
                           {/* Đang làm */}
@@ -3084,7 +3201,9 @@ export default function App() {
 
                           {/* Danh sách Freelancer mới */}
                           <div className="grid gap-3">
-                            {life.availablePartTimeJobs.map(job => (
+                            {[...life.availablePartTimeJobs]
+                              .sort((a, b) => freelanceSort === 'salary' ? b.salary - a.salary : 0)
+                              .map(job => (
                               <div key={job.id} className="p-5 rounded-2xl border border-white/5 bg-white/5 flex items-center justify-between gap-4">
                                 <div>
                                   <div className="font-bold text-white text-sm">{job.name}</div>
@@ -3848,7 +3967,7 @@ export default function App() {
               </div>
             </div>
 
-          </div>
+          </motion.div>
         )}
       </AnimatePresence>
     </div>

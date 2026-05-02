@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { Career, LifeAsset, PartTimeJob, Skill, EducationLevel } from './types';
+import { Career, LifeAsset, PartTimeJob, Skill, EducationLevel, RandomEvent } from './types';
 
 export const INITIAL_LIFE_STATE = {
   playerName: '',
@@ -43,7 +43,10 @@ export const INITIAL_LIFE_STATE = {
   isGameOver: false,
   lastTransaction: null as { amount: number, time: number, type: 'income' | 'expense' } | null,
   oneTimeEventsTriggered: [],
-  readBookNames: []
+  readBookNames: [],
+  activeEvent: null,
+  eventResult: null,
+  lastIncomeSurplus: 0,
 };
 
 export const EXAM_QUESTIONS_G10 = [
@@ -480,55 +483,125 @@ export const EDUCATION_COSTS = {
   'PHD': 300000000,
 };
 
-export const RANDOM_EVENTS = [
-  { id: 'event_wedding', name: 'Bạn thân mời cưới', impact: -500000, description: 'Một người bạn thân từ cấp 3 gửi thiệp mời. Bạn phải đi phong bì 500k.', oneTime: true },
-  { id: 'event_bike_flat', name: 'Xe thủng lốp', impact: -150000, description: 'Đang đi trên đường thì xe bị thủng lốp. Phải sửa mất 150k.' },
-  { id: 'event_bonus', name: 'Thưởng nóng từ sếp', impact: 1000000, description: 'Làm việc chăm chỉ, sếp thưởng nóng cho bạn 1 triệu đồng!', requiresJob: true },
-  { id: 'event_sick', name: 'Cảm cúm nhẹ', impact: -300000, description: 'Thời tiết thay đổi, bạn bị cảm. Tốn 300k tiền thuốc men.' },
-  { id: 'event_lost_wallet', name: 'Rơi ví tiền', impact: -200000, description: 'Sơ suất làm rơi ví, may là chỉ mất một ít tiền lẻ: 200k.' },
-  { id: 'event_found_money', name: 'Nhặt được tiền rơi', impact: 100000, description: 'Sáng sớm đi bộ, bạn nhặt được tờ 100k rơi trên vỉa hè. May mắn thật!' },
-  { id: 'event_phone_crack', name: 'Rơi vỡ màn hình điện thoại', impact: -1200000, description: 'Vô tình làm rơi điện thoại khi đang đi đường. Chi phí thay màn hình là 1.2 triệu.' },
-  { id: 'event_class_reunion', name: 'Họp lớp cũ', impact: -400000, description: 'Đi họp lớp cũ để giữ mối quan hệ. Chi phí ăn uống là 400k.', oneTime: true },
-  { id: 'event_tax_refund', name: 'Hoàn thuế thu nhập', impact: 2500000, description: 'Nhận được khoản hoàn thuế từ cục thuế. Một khoản thu nhập bất ngờ!', requiresJob: true },
-  { id: 'event_scam_call', name: 'Bị lừa đảo qua mạng', impact: -1000000, description: 'Lỡ bấm vào link lạ và bị trừ mất 1 triệu trong tài khoản. Một bài học đắt giá.' },
-  { id: 'event_lottery_small', name: 'Trúng số kiến thiết', impact: 500000, description: 'Mua ủng hộ cụ già tờ vé số và trúng giải khuyến khích 500k.' },
-  { id: 'event_laptop_fix', name: 'Bảo trì máy tính', impact: -800000, description: 'Máy tính bỗng nhiên chạy chậm, bạn phải mang đi vệ sinh và cài lại Win. Tốn 800k.', oneTime: true },
-  { id: 'event_charity', name: 'Quyên góp từ thiện', impact: -200000, description: 'Bạn đóng góp một ít vào quỹ giúp đỡ trẻ em nghèo vùng cao.' },
-  { id: 'event_dentist', name: 'Khám răng định kỳ', impact: -600000, description: 'Đến nha sĩ để lấy cao răng và kiểm tra tổng quát. Chi phí 600k.' },
-  { id: 'event_family_gift', name: 'Quà biếu bố mẹ', impact: -1500000, description: 'Mua một món quà ý nghĩa biếu bố mẹ nhân dịp sinh nhật.', requiresJob: true },
-  { id: 'event_gym_promo', name: 'Đăng ký tập Gym', impact: -1200000, description: 'Mua gói tập gym 3 tháng để cải thiện sức khỏe.' },
-  { id: 'event_food_poisoning', name: 'Ngộ độc thực phẩm', impact: -450000, description: 'Ăn hàng quán không vệ sinh bị đau bụng, phải đi truyền dịch mất 450k.' },
-  { id: 'event_bonus_kpi', name: 'Vượt chỉ tiêu KPI', impact: 2000000, description: 'Tháng này bạn làm việc cực kỳ năng suất, công ty thưởng thêm 2 triệu!', requiresJob: true },
-  { id: 'event_pet_vet', name: 'Thú cưng đi bác sĩ', impact: -700000, description: 'Chú chó cưng bị ốm, chi phí khám và thuốc men là 700k.', oneTime: true },
-  { id: 'event_neighbor_party', name: 'Tiệc tân gia hàng xóm', impact: -300000, description: 'Đi mừng tân gia nhà hàng xóm mới. Phong bì 300k.' },
-  { id: 'event_parking_fine', name: 'Phạt vi phạm đỗ xe', impact: -250000, description: 'Sơ ý đỗ xe sai quy định và bị phạt 250k.' },
-  { id: 'event_freelance_tip', name: 'Khách hàng Tip thêm', impact: 500000, description: 'Khách hàng Freelance rất hài lòng với sản phẩm và gửi thêm 500k tiền cafe.', requiresJob: false },
+export const RANDOM_EVENTS: RandomEvent[] = [
+  {
+    id: 'event_wedding',
+    name: 'Bạn thân mời cưới',
+    description: 'Thằng bạn thân chí cốt từ thời "cởi truồng tắm mưa" vừa gửi thiệp mời cưới. Bạn sẽ làm gì?',
+    options: [
+      { text: 'Đi phong bì 500k', impact: -500000, eqImpact: 2, resultMessage: 'Bạn được ngồi mâm vip và ăn uống no nê.' },
+      { text: 'Đi phong bì 2tr (Chơi lớn)', impact: -2000000, eqImpact: 10, resultMessage: 'Cả hội bạn nể phục, bạn là tâm điểm của buổi tiệc!' },
+      { text: 'Lấy lý do bận, gửi lời chúc', impact: 0, eqImpact: -5, resultMessage: 'Bạn tiết kiệm được tiền nhưng quan hệ bạn bè sứt mẻ nhẹ.' }
+    ],
+    oneTime: true
+  },
+  {
+    id: 'event_boss_angry',
+    name: 'Sếp đang cáu kỉnh',
+    description: 'Sếp vừa bị vợ mắng và đang tìm chỗ trút giận trong văn phòng. Bạn lỡ tay làm đổ cafe lên tài liệu của sếp!',
+    requiresJob: true,
+    options: [
+      { text: 'Xin lỗi rối rít và thức đêm làm lại', impact: 0, eqImpact: 5, iqImpact: 2, resultMessage: 'Sếp nguôi giận nhưng bạn kiệt sức.' },
+      { text: 'Đổ lỗi cho con mèo của công ty', impact: 0, eqImpact: -10, resultMessage: 'Sếp không tin, bạn bị trừ 1 ngày lương vì nói dối.' },
+      { text: 'Mời sếp đi nhậu giải sầu', impact: -1000000, eqImpact: 15, resultMessage: 'Sếp tâm sự hết nỗi lòng, bạn trở thành "đệ cứng"!' }
+    ]
+  },
+  {
+    id: 'event_crypto_scam',
+    name: 'Cơ hội làm giàu "Lùa gà"',
+    description: 'Một người quen cũ nhắn tin rủ rê đầu tư vào đồng coin "ElonMuskCat" hứa hẹn x100 tài sản.',
+    options: [
+      { text: 'Đầu tư 5tr cầu may', impact: -5000000, resultMessage: 'Coin sập sau 2 tiếng, bạn mất trắng. Bài học đắt giá!' },
+      { text: 'Block ngay và luôn', impact: 0, iqImpact: 5, resultMessage: 'Bạn quá tỉnh táo! IQ tăng nhẹ.' },
+      { text: 'Báo cáo lừa đảo', impact: 0, eqImpact: 5, resultMessage: 'Bạn là công dân gương mẫu.' }
+    ]
+  },
+  {
+    id: 'event_old_crush',
+    name: 'Gặp lại Crush cũ',
+    description: 'Bạn vô tình chạm mặt Crush thời cấp 3 tại quán cafe. Crush trông vẫn rất xinh/đẹp trai.',
+    options: [
+      { text: 'Tự tin lại gần chào hỏi', eqImpact: 10, resultMessage: 'Hai bạn trò chuyện vui vẻ và trao đổi số điện thoại!' },
+      { text: 'Giả vờ không thấy, cúi đầu ăn mì', eqImpact: -5, resultMessage: 'Crush lướt qua như một cơn gió, lòng bạn thắt lại.' },
+      { text: 'Khoe khoang về tài sản hiện có', eqImpact: -20, resultMessage: 'Crush nhìn bạn bằng ánh mắt khinh bỉ rồi bỏ đi.' }
+    ]
+  },
+  {
+    id: 'event_strange_box',
+    name: 'Chiếc hộp kỳ bí',
+    description: 'Bạn nhặt được một chiếc hộp khóa kín bốc mùi lạ ở bãi rác gần nhà.',
+    options: [
+      { text: 'Mở ra xem thử', impact: 1000000, resultMessage: 'Bên trong là... 1 triệu đồng tiền lẻ bị ai đó bỏ quên! May mắn quá.' },
+      { text: 'Giao cho công an', eqImpact: 10, resultMessage: 'Công an khen ngợi sự trung thực của bạn.' },
+      { text: 'Đá nó sang một bên', iqImpact: 2, resultMessage: 'An toàn là trên hết, bạn tiếp tục hành trình của mình.' }
+    ]
+  },
+  {
+    id: 'event_health_check',
+    name: 'Kiểm tra sức khỏe',
+    description: 'Cơ thể bạn có dấu hiệu mệt mỏi sau những ngày cày cuốc.',
+    options: [
+      { text: 'Đi khám tổng quát (2tr)', impact: -2000000, iqImpact: 5, resultMessage: 'Mọi thứ đều ổn, bạn yên tâm hơn để làm việc.' },
+      { text: 'Tự mua thuốc uống (200k)', impact: -200000, iqImpact: -2, resultMessage: 'Hết triệu chứng nhưng bác sĩ cảnh báo không nên lạm dụng.' },
+      { text: 'Kệ nó, đi ngủ sớm', impact: 0, resultMessage: 'Giấc ngủ giúp bạn hồi phục phần nào.' }
+    ]
+  },
+  {
+    id: 'event_phone_upgrade',
+    name: 'Cám dỗ công nghệ',
+    description: 'iPhone 15 Pro Max Ultra Plus vừa ra mắt. Bạn đang dùng iPhone 6s nứt màn hình.',
+    options: [
+      { text: 'Mua trả góp ngay!', impact: -30000000, eqImpact: 10, resultMessage: 'Oai với bạn bè nhưng ví tiền khóc thét mỗi tháng.' },
+      { text: 'Thay pin dùng tiếp', impact: -500000, iqImpact: 5, resultMessage: 'Tiết kiệm là quốc sách. Bạn cảm thấy mình rất thông minh.' },
+      { text: 'Chờ đời sau giảm giá', iqImpact: 2, resultMessage: 'Sự kiên nhẫn là chìa khóa của thành công.' }
+    ]
+  }
 ];
 
-export const BOOK_EVENTS: Record<string, { name: string; impact: number; description: string }> = {
+export const BOOK_EVENTS: Record<string, RandomEvent> = {
   'event_book_magic': { 
+    id: 'event_book_magic',
     name: 'Ảo thuật gia lỗi', 
-    impact: -100000, 
-    description: 'Bạn thử làm ảo thuật biến mất tờ tiền 100k và... nó biến mất thật, không tìm thấy lại được.' 
+    description: 'Bạn thử làm ảo thuật biến mất tờ tiền 100k và... nó biến mất thật, không tìm thấy lại được. Bạn sẽ làm gì?',
+    options: [
+      { text: 'Chấp nhận số phận', impact: -100000, resultMessage: 'Bạn mất 100k nhưng học được bài học về sự thực tế.' },
+      { text: 'Đòi nợ... chính mình', iqImpact: -2, resultMessage: 'Bạn trông thật ngớ ngẩn khi tự cãi nhau với bản thân.' }
+    ]
   },
   'event_book_hack': { 
+    id: 'event_book_hack',
     name: 'Triệu tập FBI', 
-    impact: -5000000, 
-    description: 'Vừa đọc xong sách Hack ngân hàng, bạn thử log-in vào web ngân hàng và bị khóa tài khoản, tốn 5tr chi phí gỡ rối.' 
+    description: 'Vừa đọc xong sách Hack ngân hàng, bạn thử log-in vào một trang web lạ và bị khóa tài khoản ngân hàng!',
+    options: [
+      { text: 'Nộp phạt 5tr để gỡ khóa', impact: -5000000, resultMessage: 'Tài khoản đã được gỡ, nhưng ví bạn thì rỗng.' },
+      { text: 'Sử dụng kiến thức vừa học để tự hack lại', impact: -10000000, iqImpact: 10, resultMessage: 'Bạn bị bắt và phải đóng phạt nặng hơn, nhưng trình độ hacker tăng vọt!' }
+    ]
   },
   'event_book_invisible': { 
+    id: 'event_book_invisible',
     name: 'Vô hình quá đà', 
-    impact: -200000, 
-    description: 'Bạn tưởng mình vô hình nên đi nghênh ngang giữa đường, kết quả là bị xe đạp tông trúng. Tốn 200k bông băng.' 
+    description: 'Bạn tưởng mình vô hình nên đi nghênh ngang giữa đường và bị một chiếc xe đạp tông trúng.',
+    options: [
+      { text: 'Bắt đền người đi xe', eqImpact: -5, resultMessage: 'Người ta nhìn bạn như kẻ điên. Bạn tốn 200k tiền bông băng.' },
+      { text: 'Âm thầm đi hiệu thuốc (200k)', impact: -200000, iqImpact: 2, resultMessage: 'Bạn nhận ra mình vẫn là người trần mắt thịt.' }
+    ]
   },
   'event_book_lottery': { 
+    id: 'event_book_lottery',
     name: 'Vận may bất ngờ', 
-    impact: 500000, 
-    description: 'Đọc sách bí kíp trúng số, bạn thử mua một tờ vé số và trúng ngay giải khuyến khích 500k!' 
+    description: 'Đọc sách bí kíp trúng số, bạn thử mua một tờ vé số và trúng ngay giải khuyến khích!',
+    options: [
+      { text: 'Lĩnh thưởng 500k', impact: 500000, resultMessage: 'Tiền về tay, tối nay ăn mừng thôi!' },
+      { text: 'Đổi thêm 50 tờ vé số khác', impact: -500000, iqImpact: -5, resultMessage: 'Kết quả là bạn mất sạch số tiền vừa trúng. Lòng tham thật đáng sợ!' }
+    ]
   },
   'event_book_rich': { 
+    id: 'event_book_rich',
     name: 'Ảo tưởng sức mạnh', 
-    impact: -50000, 
-    description: 'Đọc xong sách làm giàu, bạn đi mua ngay một bộ vest trả góp nhưng nhận ra mình... chưa có tiền trả đợt đầu.' 
+    description: 'Đọc xong sách làm giàu, bạn đi mua ngay một bộ vest trả góp nhưng nhận ra mình... chưa có tiền trả đợt đầu.',
+    options: [
+      { text: 'Trả lại bộ vest (Phí 50k)', impact: -50000, resultMessage: 'Bài học: Hãy giàu trước khi tỏ ra giàu.' },
+      { text: 'Cầm cố điện thoại để lấy tiền trả', impact: -2000000, eqImpact: -10, resultMessage: 'Bạn có bộ vest đẹp nhưng không có điện thoại để dùng.' }
+    ]
   },
 };
