@@ -122,6 +122,12 @@ export default function App() {
     setTimeout(() => setNotification(null), 3000);
   };
 
+  // --- LIFESTYLE BUFFS ---
+  const foodBuff = life.lifestyle.foodLevel >= 5 ? 0.15 : life.lifestyle.foodLevel === 4 ? 0.10 : life.lifestyle.foodLevel === 3 ? 0.05 : 0;
+  const maxInterviewStrikes = 2 + (life.lifestyle.rentLevel >= 3 ? 2 : life.lifestyle.rentLevel >= 2 ? 1 : 0);
+  const transportWaitReduction = life.lifestyle.transportLevel >= 4 ? 2 : life.lifestyle.transportLevel >= 3 ? 1 : 0;
+  // -----------------------
+
   const formatSemester = (days: number) => {
     // 180 days per semester
     const grade = Math.floor((days - 1) / 360) + 10;
@@ -162,7 +168,7 @@ export default function App() {
     const allowance = life.time < 360 ? 20000 : 0;
     const income = jobIncome + ptIncome + allowance;
     
-    const assetMaintenance = life.assets.reduce((acc, a) => acc + a.monthlyCost, 0);
+    const assetMaintenance = life.assets.reduce((acc, a) => acc + a.dailyMaintenanceCost, 0);
     const hasHouse = life.assets.some(a => a.type === 'House');
     
     const foodCost = FOOD_LEVELS[life.lifestyle.foodLevel].cost;
@@ -237,6 +243,7 @@ export default function App() {
   useEffect(() => {
     const interval = setInterval(() => {
       setLife(prev => {
+        if (prev.isGameOver) return prev;
         // Nếu đang trong kỳ thi, dừng thời gian
         if (prev.examState?.isExamining) return prev;
 
@@ -281,7 +288,7 @@ export default function App() {
         const dailyIncome = jobIncome + ptIncome + allowance;
         
         // Chi phí
-        const assetMaintenance = prev.assets.reduce((acc, a) => acc + a.monthlyCost, 0);
+        const assetMaintenance = prev.assets.reduce((acc, a) => acc + a.dailyMaintenanceCost, 0);
         const hasHouse = prev.assets.some(a => a.type === 'House');
         
         let hasBeenKickedOut = prev.lifestyle.hasBeenKickedOut;
@@ -308,11 +315,18 @@ export default function App() {
 
         const dailyExpenses = assetMaintenance + consumption + (newTime > 5400 ? 166666 : 0);
         const newMoney = prev.money + dailyIncome - dailyExpenses;
+        
+        let isGameOver = prev.isGameOver;
+        if (newMoney <= -5000000) {
+           isGameOver = true;
+           showNotification("BẠN ĐÃ PHÁ SẢN! Trò chơi kết thúc do nợ vượt quá 5,000,000 VND.");
+        }
 
         let newState = { 
           ...prev, 
           time: newTime, 
           money: newMoney,
+          isGameOver,
           examState: newExamState,
           activeEducation: updatedActiveEducation,
           lifestyle: {
@@ -404,13 +418,26 @@ export default function App() {
       if (life.examState!.currentExamQuestionIndex >= 2) {
         // Đã hoàn thành 3 câu hỏi -> Qua môn
         const currentGrade = life.examState!.grade || 10;
-        setLife(prev => ({
-          ...prev,
-          examState: null,
-          passedGrades: [...prev.passedGrades, currentGrade],
-          history: [...prev.history, `[Ngày ${prev.time}] Chúc mừng! Bạn đã vượt qua kỳ thi Lớp ${currentGrade}.`].slice(-50)
-        }));
-        showNotification(`Chúc mừng! Bạn đã vượt qua kỳ thi Lớp ${currentGrade}!`);
+        setLife(prev => {
+          let newState = {
+            ...prev,
+            examState: null,
+            passedGrades: [...prev.passedGrades, currentGrade],
+            history: [...prev.history, `[Ngày ${prev.time}] Chúc mừng! Bạn đã vượt qua kỳ thi Lớp ${currentGrade}.`].slice(-50)
+          };
+          
+          if (currentGrade === 12) {
+            newState.education = 'Highschool';
+            newState.activeEducation = null;
+            newState.lifestyle.foodLevel = 0;
+            newState.history = [...newState.history, `[Ngày ${prev.time}] Chúc mừng! Bạn đã Tốt nghiệp THPT.`].slice(-50);
+            showNotification("Tuyệt vời! Bạn đã Tốt nghiệp THPT!");
+          } else {
+            showNotification(`Chúc mừng! Bạn đã vượt qua kỳ thi Lớp ${currentGrade}!`);
+          }
+          
+          return newState;
+        });
       } else {
         setLife(prev => ({
           ...prev,
@@ -455,22 +482,19 @@ export default function App() {
     if (life.activeEducation) return;
     
     // Strict Academic Progression
-    const eduRanks: Record<EducationLevel, number> = { 'JuniorHigh': 0, 'Highschool': 1, 'Vocational': 1, 'University': 2, 'PHD': 3 };
-    const currentEduRank = life.education === 'JuniorHigh' ? 0 : 
-                          life.education === 'Highschool' ? 1 :
-                          life.education === 'Vocational' ? 1 :
-                          life.education === 'University' ? 2 : 3;
+    const eduRanks: Record<EducationLevel, number> = { 'JuniorHigh': 0, 'Highschool': 1, 'Vocational': 2, 'University': 3, 'PHD': 4 };
+    const currentEduRank = eduRanks[life.education];
     
     // Check prerequisites
-    if (level === 'Highschool' && life.education !== 'JuniorHigh') {
+    if (level === 'Highschool' && currentEduRank < 0) {
       showNotification("Cần tốt nghiệp Cấp 2 (THCS) trước!");
       return;
     }
-    if ((level === 'University' || level === 'Vocational') && (life.education !== 'Highschool')) {
+    if ((level === 'University' || level === 'Vocational') && currentEduRank < 1) {
       showNotification("Cần tốt nghiệp Cấp 3 (THPT) trước!");
       return;
     }
-    if (level === 'PHD' && life.education !== 'University') {
+    if (level === 'PHD' && currentEduRank < 3) {
       showNotification("Cần tốt nghiệp Đại học trước!");
       return;
     }
@@ -634,7 +658,7 @@ export default function App() {
         pendingJobApplication: {
           jobId: job.id,
           applyTime: prev.time,
-          waitDuration: Math.floor(Math.random() * 4) + 3, // 3-7 ngày
+          waitDuration: Math.max(1, (Math.floor(Math.random() * 4) + 3) - transportWaitReduction), // 3-7 ngày trừ đi buff
           status: 'pending'
         },
         history: [...prev.history, `[Ngày ${prev.time}] Đã nộp đơn ứng tuyển: ${job.name}. Lệ phí hồ sơ: ${fee.toLocaleString()}đ.`].slice(-50)
@@ -686,7 +710,7 @@ export default function App() {
       }
     } else {
       const newStrikes = life.interviewState.strikes + 1;
-      if (newStrikes >= 2) {
+      if (newStrikes >= maxInterviewStrikes) {
         // Failed
         const jobId = life.interviewState.jobId;
         setLife(prev => ({
@@ -780,7 +804,7 @@ export default function App() {
     // Chance of success depends on education level. Higher level = harder.
     const eduRanks: Record<EducationLevel, number> = { 'JuniorHigh': 0, 'Highschool': 1, 'Vocational': 2, 'University': 3, 'PHD': 4 };
     const difficulty = eduRanks[life.activeEducation.level] * 0.05;
-    const successChance = 0.85 - difficulty;
+    const successChance = 0.85 - difficulty + foodBuff;
     
     const success = Math.random() < successChance;
     if (success) {
@@ -837,7 +861,7 @@ export default function App() {
   const takeSkillExam = () => {
     if (!life.activeLearning || life.activeLearning.status !== 'ready_for_exam') return;
     
-    const success = Math.random() < 0.8;
+    const success = Math.random() < (0.8 + foodBuff);
     if (success) {
       const skill = SKILLS.find(s => s.id === life.activeLearning!.skillId);
       setLife(prev => ({
@@ -873,21 +897,25 @@ export default function App() {
 
   const retakeJobInterview = () => {
     if (!life.pendingJobApplication || life.pendingJobApplication.status !== 'rejected') return;
-    if (life.money < RETAKE_FEE) {
-      showNotification(`Không đủ tiền để nộp lệ phí thi lại (${RETAKE_FEE.toLocaleString()}đ)!`);
+    
+    const job = JOBS.find(j => j.id === life.pendingJobApplication?.jobId);
+    const retakeFee = job?.applicationFee || RETAKE_FEE;
+    
+    if (life.money < retakeFee) {
+      showNotification(`Không đủ tiền để nộp lệ phí thi lại (${retakeFee.toLocaleString()}đ)!`);
       return;
     }
     
     setLife(prev => ({
       ...prev,
-      money: prev.money - RETAKE_FEE,
+      money: prev.money - retakeFee,
       pendingJobApplication: {
         ...prev.pendingJobApplication!,
         status: 'pending',
         applyTime: prev.time,
-        waitDuration: Math.floor(Math.random() * 3) + 2 
+        waitDuration: Math.max(1, (Math.floor(Math.random() * 3) + 2) - transportWaitReduction)
       },
-      history: [...prev.history, `[Ngày ${prev.time}] Đã nộp ${RETAKE_FEE.toLocaleString()}đ để thi lại phỏng vấn.`].slice(-50)
+      history: [...prev.history, `[Ngày ${prev.time}] Đã nộp ${retakeFee.toLocaleString()}đ để thi lại phỏng vấn.`].slice(-50)
     }));
   };
 
@@ -904,6 +932,31 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#050505] text-slate-200 font-sans p-4 md:p-8 selection:bg-primary-500 selection:text-white">
+      {/* Game Over Overlay */}
+      <AnimatePresence>
+        {life.isGameOver && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-xl flex flex-col items-center justify-center p-6"
+          >
+            <div className="text-red-500 mb-6">
+              <TrendingUp className="w-24 h-24 rotate-180" />
+            </div>
+            <h1 className="text-5xl font-black text-white mb-4 tracking-tighter">PHÁ SẢN</h1>
+            <p className="text-slate-400 text-center max-w-md mb-8">
+              Bạn đã nợ quá 5,000,000 VND. Xã hội đen đã xiết nợ và bạn không còn cơ hội làm lại trong cuộc đời này nữa.
+            </p>
+            <button 
+              onClick={() => window.location.reload()}
+              className="px-8 py-4 bg-red-500 text-white font-black uppercase tracking-widest rounded-2xl hover:bg-red-400 transition-all"
+            >
+              Đầu thai lại (Restart)
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      
       {/* Exam Overlay */}
       <AnimatePresence>
         {life.examState?.isExamining && (
@@ -978,14 +1031,14 @@ export default function App() {
                 </div>
                 <h2 className="text-2xl font-display font-black text-white">Câu hỏi {life.interviewState.currentQuestionIndex + 1}/{INTERVIEW_QUESTIONS[life.interviewState.jobId]?.length || 2}</h2>
                 <div className="flex justify-center gap-2 mt-4">
-                  {[...Array(2)].map((_, i) => (
+                  {[...Array(maxInterviewStrikes)].map((_, i) => (
                     <div 
                       key={i} 
-                      className={`w-10 h-1.5 rounded-full transition-colors duration-500 ${i < (2 - life.interviewState!.strikes) ? 'bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.4)]' : 'bg-red-500/20'}`} 
+                      className={`w-10 h-1.5 rounded-full transition-colors duration-500 ${i < (maxInterviewStrikes - life.interviewState!.strikes) ? 'bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.4)]' : 'bg-red-500/20'}`} 
                     />
                   ))}
                 </div>
-                <p className="text-[10px] text-slate-400 mt-2 font-bold uppercase tracking-tight">Số lần sai cho phép còn lại: {2 - life.interviewState.strikes}</p>
+                <p className="text-[10px] text-slate-400 mt-2 font-bold uppercase tracking-tight">Số lần sai cho phép còn lại: {maxInterviewStrikes - life.interviewState.strikes}</p>
               </div>
 
               <div className="space-y-6">
@@ -1403,12 +1456,20 @@ export default function App() {
                             {life.pendingJobApplication.status === 'rejected' && (
                               <div className="flex flex-col items-end gap-2">
                                 <div className="text-[10px] text-red-500 font-bold uppercase">Hãy cải thiện bản thân</div>
-                                <button 
-                                  onClick={dismissJobApplication}
-                                  className="px-6 py-2 bg-white/5 border border-white/10 hover:bg-white/10 text-white text-[9px] font-black uppercase tracking-widest rounded-xl transition-all"
-                                >
-                                  Đóng
-                                </button>
+                                <div className="flex gap-2">
+                                  <button 
+                                    onClick={retakeJobInterview}
+                                    className="px-6 py-2 bg-red-500 hover:bg-red-400 text-white text-[9px] font-black uppercase tracking-widest rounded-xl transition-all"
+                                  >
+                                    Thi lại
+                                  </button>
+                                  <button 
+                                    onClick={dismissJobApplication}
+                                    className="px-6 py-2 bg-white/5 border border-white/10 hover:bg-white/10 text-white text-[9px] font-black uppercase tracking-widest rounded-xl transition-all"
+                                  >
+                                    Đóng
+                                  </button>
+                                </div>
                               </div>
                             )}
 
@@ -1727,16 +1788,23 @@ export default function App() {
                         <button
                           key={lvl.name}
                           onClick={() => setLifestyleLevel('transport', idx)}
-                          className={`w-full p-3 rounded-xl text-left text-[10px] font-bold transition-all flex justify-between items-center ${
+                          className={`w-full p-3 rounded-xl text-left text-[10px] font-bold transition-all flex flex-col justify-between items-start gap-1 ${
                             life.lifestyle.transportLevel === idx 
                             ? 'bg-emerald-500 text-black shadow-lg scale-[1.02]' 
                             : 'bg-white/5 text-slate-400 hover:bg-white/10'
                           }`}
                         >
-                          <span>{lvl.name}</span>
-                          <span className={`${life.lifestyle.transportLevel === idx ? 'text-black/60' : 'text-slate-600'}`}>
-                            {lvl.cost.toLocaleString()}đ/n
-                          </span>
+                          <div className="flex w-full justify-between items-center">
+                            <span>{lvl.name}</span>
+                            <span className={`${life.lifestyle.transportLevel === idx ? 'text-black/60' : 'text-slate-600'}`}>
+                              {lvl.cost.toLocaleString()}đ/n
+                            </span>
+                          </div>
+                          {lvl.buffDesc && (
+                            <span className={`text-[9px] ${life.lifestyle.transportLevel === idx ? 'text-black/80 font-black' : 'text-emerald-500'}`}>
+                              {lvl.buffDesc}
+                            </span>
+                          )}
                         </button>
                       ))}
                     </div>
@@ -1758,16 +1826,23 @@ export default function App() {
                             key={lvl.name}
                             onClick={() => canChoice && setLifestyleLevel('food', idx)}
                             disabled={!canChoice}
-                            className={`w-full p-3 rounded-xl text-left text-[10px] font-bold transition-all flex justify-between items-center ${
+                            className={`w-full p-3 rounded-xl text-left text-[10px] font-bold transition-all flex flex-col justify-between items-start gap-1 ${
                               life.lifestyle.foodLevel === idx 
                               ? 'bg-orange-500 text-black shadow-lg scale-[1.02]' 
                               : canChoice ? 'bg-white/5 text-slate-400 hover:bg-white/10' : 'bg-white/2 text-slate-800 cursor-not-allowed opacity-30'
                             }`}
                           >
-                            <span>{lvl.name}</span>
-                            <span className={`${life.lifestyle.foodLevel === idx ? 'text-black/60' : 'text-slate-600'}`}>
-                              {lvl.cost.toLocaleString()}đ/n
-                            </span>
+                            <div className="flex w-full justify-between items-center">
+                              <span>{lvl.name}</span>
+                              <span className={`${life.lifestyle.foodLevel === idx ? 'text-black/60' : 'text-slate-600'}`}>
+                                {lvl.cost.toLocaleString()}đ/n
+                              </span>
+                            </div>
+                            {lvl.buffDesc && (
+                              <span className={`text-[9px] ${life.lifestyle.foodLevel === idx ? 'text-black/80 font-black' : 'text-orange-500'}`}>
+                                {lvl.buffDesc}
+                              </span>
+                            )}
                           </button>
                         );
                       })}
@@ -1791,16 +1866,23 @@ export default function App() {
                             key={lvl.name}
                             onClick={() => !hasHouse && canChoice && setLifestyleLevel('rent', idx)}
                             disabled={hasHouse || !canChoice}
-                            className={`w-full p-3 rounded-xl text-left text-[10px] font-bold transition-all flex justify-between items-center ${
+                            className={`w-full p-3 rounded-xl text-left text-[10px] font-bold transition-all flex flex-col justify-between items-start gap-1 ${
                               (life.lifestyle.rentLevel === idx && !hasHouse)
                               ? 'bg-blue-500 text-white shadow-lg scale-[1.02]' 
                               : (hasHouse || !canChoice) ? 'bg-white/2 text-slate-800 cursor-not-allowed opacity-30' : 'bg-white/5 text-slate-400 hover:bg-white/10'
                             }`}
                           >
-                            <span>{hasHouse && idx === 0 ? 'Đã có nhà riêng' : lvl.name}</span>
-                            <span className={`${life.lifestyle.rentLevel === idx ? 'text-white/60' : 'text-slate-600'}`}>
-                              {lvl.cost.toLocaleString()}đ/n
-                            </span>
+                            <div className="flex w-full justify-between items-center">
+                              <span>{hasHouse && idx === 0 ? 'Đã có nhà riêng' : lvl.name}</span>
+                              <span className={`${life.lifestyle.rentLevel === idx ? 'text-white/60' : 'text-slate-600'}`}>
+                                {lvl.cost.toLocaleString()}đ/n
+                              </span>
+                            </div>
+                            {lvl.buffDesc && !hasHouse && (
+                              <span className={`text-[9px] ${(life.lifestyle.rentLevel === idx && !hasHouse) ? 'text-blue-100 font-black' : 'text-blue-500'}`}>
+                                {lvl.buffDesc}
+                              </span>
+                            )}
                           </button>
                         );
                       })}
@@ -1889,7 +1971,7 @@ export default function App() {
                               <div className="flex items-center justify-between mb-6 pt-4 border-t border-white/5">
                                 <div className="flex flex-col">
                                   <span className="text-[9px] font-black uppercase text-slate-600">Duy trì / ngày</span>
-                                  <span className="text-xs font-bold text-red-400/80">{asset.monthlyCost.toLocaleString()} VND</span>
+                                  <span className="text-xs font-bold text-red-400/80">{asset.dailyMaintenanceCost.toLocaleString()} VND</span>
                                 </div>
                                 {asset.type === 'House' && (
                                   <div className="flex flex-col text-right">
@@ -1960,7 +2042,7 @@ export default function App() {
                         </div>
                         <div className="text-right">
                           <div className="text-[10px] text-red-500/60 font-black tabular-nums">
-                            -{asset.monthlyCost.toLocaleString()}đ / ngày
+                            -{asset.dailyMaintenanceCost.toLocaleString()}đ / ngày
                           </div>
                           <div className="text-[9px] text-slate-700 font-bold">Bảo trì</div>
                         </div>

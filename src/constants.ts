@@ -32,7 +32,8 @@ export const INITIAL_LIFE_STATE = {
     hasBeenKickedOut: false,
   },
   examState: null,
-  interviewState: null
+  interviewState: null,
+  isGameOver: false
 };
 
 export const EXAM_QUESTIONS_G10 = [
@@ -249,29 +250,29 @@ export const DAILY_CONSUMPTION = {
 };
 
 export const FOOD_LEVELS = [
-  { name: 'Ăn cùng gia đình', cost: 0, requiredKickedOut: false },
-  { name: 'Ăn sáng (THCS)', cost: 10000, requiredKickedOut: false },
-  { name: 'Cơm bụi / Mì gói', cost: 60000, requiredKickedOut: true },
-  { name: 'Cơm văn phòng', cost: 120000, requiredKickedOut: true },
-  { name: 'Nhà hàng sang trọng', cost: 500000, requiredKickedOut: true },
-  { name: 'Đầu bếp riêng', cost: 2000000, requiredKickedOut: true },
+  { name: 'Ăn cùng gia đình', cost: 0, requiredKickedOut: false, buffDesc: '' },
+  { name: 'Ăn sáng (THCS)', cost: 10000, requiredKickedOut: false, buffDesc: '' },
+  { name: 'Cơm bụi / Mì gói', cost: 60000, requiredKickedOut: true, buffDesc: '' },
+  { name: 'Cơm văn phòng', cost: 120000, requiredKickedOut: true, buffDesc: '+5% Tỷ lệ đỗ thi/kiểm tra' },
+  { name: 'Nhà hàng sang trọng', cost: 500000, requiredKickedOut: true, buffDesc: '+10% Tỷ lệ đỗ thi/kiểm tra' },
+  { name: 'Đầu bếp riêng', cost: 2000000, requiredKickedOut: true, buffDesc: '+15% Tỷ lệ đỗ thi/kiểm tra' },
 ];
 
 export const RENT_LEVELS = [
-  { name: 'Ở với phụ huynh', cost: 0, requiredKickedOut: false },
-  { name: 'Phòng trọ sinh viên', cost: 50000, requiredKickedOut: true },
-  { name: 'Căn hộ chung cư', cost: 150000, requiredKickedOut: true },
-  { name: 'Căn hộ cao cấp', cost: 500000, requiredKickedOut: true },
-  { name: 'Penthouse', cost: 3000000, requiredKickedOut: true },
+  { name: 'Ở với phụ huynh', cost: 0, requiredKickedOut: false, buffDesc: '' },
+  { name: 'Phòng trọ sinh viên', cost: 50000, requiredKickedOut: true, buffDesc: '' },
+  { name: 'Căn hộ chung cư', cost: 150000, requiredKickedOut: true, buffDesc: '+1 lần sai (Phỏng vấn)' },
+  { name: 'Căn hộ cao cấp', cost: 500000, requiredKickedOut: true, buffDesc: '+2 lần sai (Phỏng vấn)' },
+  { name: 'Penthouse', cost: 3000000, requiredKickedOut: true, buffDesc: '+2 lần sai (Phỏng vấn)' },
 ];
 
 export const TRANSPORT_LEVELS = [
-  { name: 'Đi bộ', cost: 0 },
-  { name: 'Xe đạp', cost: 2000 },
-  { name: 'Xe buýt công cộng', cost: 14000 },
-  { name: 'Xe ôm / Grab', cost: 40000 },
-  { name: 'Taxi / Xe hơi riêng', cost: 200000 },
-  { name: 'Dịch vụ xe đưa đón', cost: 1000000 },
+  { name: 'Đi bộ', cost: 0, buffDesc: '' },
+  { name: 'Xe đạp', cost: 2000, buffDesc: '' },
+  { name: 'Xe buýt công cộng', cost: 14000, buffDesc: '' },
+  { name: 'Xe ôm / Grab', cost: 40000, buffDesc: 'Duyệt hồ sơ nhanh hơn 1 ngày' },
+  { name: 'Taxi / Xe hơi riêng', cost: 200000, buffDesc: 'Duyệt hồ sơ nhanh hơn 2 ngày' },
+  { name: 'Dịch vụ xe đưa đón', cost: 1000000, buffDesc: 'Duyệt hồ sơ nhanh hơn 2 ngày' },
 ];
 
 export const KICK_OUT_TIME = 365 * 4; // Bị đuổi khỏi nhà sau 4 năm (1440 ngày)
@@ -280,29 +281,29 @@ export const TICK_INTERVAL = 1000; // 1 giây mỗi tick
 
 export const ASSETS_MARKET: LifeAsset[] = [
   // Apparel (Trang phục)
-  { id: 'basic_clothes', name: 'Quần áo phổ thông', price: 500000, monthlyCost: 1000, type: 'Apparel_Basic' },
-  { id: 'uniform_basic', name: 'Đồng phục bảo hộ / Công nhân', price: 1000000, monthlyCost: 2000, type: 'Apparel_Worker' },
-  { id: 'office_outfit', name: 'Trang phục công sở (Sơ mi & Quần tây)', price: 3000000, monthlyCost: 5000, type: 'Apparel_Office' },
-  { id: 'office_suit', name: 'Bộ Vest công sở lịch sự', price: 15000000, monthlyCost: 20000, type: 'Apparel_Formal' },
-  { id: 'luxury_suit', name: 'Âu phục Bespoke (Cao cấp)', price: 80000000, monthlyCost: 100000, type: 'Apparel_Formal' },
+  { id: 'basic_clothes', name: 'Quần áo phổ thông', price: 500000, dailyMaintenanceCost: 1000, type: 'Apparel_Basic' },
+  { id: 'uniform_basic', name: 'Đồng phục bảo hộ / Công nhân', price: 1000000, dailyMaintenanceCost: 2000, type: 'Apparel_Worker' },
+  { id: 'office_outfit', name: 'Trang phục công sở (Sơ mi & Quần tây)', price: 3000000, dailyMaintenanceCost: 5000, type: 'Apparel_Office' },
+  { id: 'office_suit', name: 'Bộ Vest công sở lịch sự', price: 15000000, dailyMaintenanceCost: 20000, type: 'Apparel_Formal' },
+  { id: 'luxury_suit', name: 'Âu phục Bespoke (Cao cấp)', price: 80000000, dailyMaintenanceCost: 100000, type: 'Apparel_Formal' },
   
   // Vehicles (Phương tiện)
-  { id: 'old_bicycle', name: 'Xe đạp cũ', price: 1500000, monthlyCost: 500, type: 'Vehicle_Bicycle' },
-  { id: 'new_bicycle', name: 'Xe đạp thể thao', price: 8000000, monthlyCost: 2000, type: 'Vehicle_Bicycle' },
-  { id: 'electric_scooter', name: 'Xe đạp điện', price: 15000000, monthlyCost: 5000, type: 'Vehicle_Motorbike' },
-  { id: 'old_motorbike', name: 'Xe máy cũ (Số)', price: 12000000, monthlyCost: 10000, type: 'Vehicle_Motorbike' },
-  { id: 'modern_motorbike', name: 'Xe tay ga hiện đại', price: 45000000, monthlyCost: 25000, type: 'Vehicle_Motorbike' },
-  { id: 'delivery_truck', name: 'Xe tải nhẹ 1.5 tấn', price: 350000000, monthlyCost: 150000, type: 'Vehicle_Truck' },
-  { id: 'sedan_basic', name: 'Ô tô Sedan phổ thông', price: 600000000, monthlyCost: 250000, type: 'Vehicle_Car' },
-  { id: 'luxury_car', name: 'Xe sang (Mercedes/BMW)', price: 2500000000, monthlyCost: 1000000, type: 'Vehicle_Car' },
-  { id: 'super_car', name: 'Siêu xe (Ferrari/Lambo)', price: 15000000000, monthlyCost: 5000000, type: 'Vehicle_Car' },
+  { id: 'old_bicycle', name: 'Xe đạp cũ', price: 1500000, dailyMaintenanceCost: 500, type: 'Vehicle_Bicycle' },
+  { id: 'new_bicycle', name: 'Xe đạp thể thao', price: 8000000, dailyMaintenanceCost: 2000, type: 'Vehicle_Bicycle' },
+  { id: 'electric_scooter', name: 'Xe đạp điện', price: 15000000, dailyMaintenanceCost: 5000, type: 'Vehicle_Motorbike' },
+  { id: 'old_motorbike', name: 'Xe máy cũ (Số)', price: 12000000, dailyMaintenanceCost: 10000, type: 'Vehicle_Motorbike' },
+  { id: 'modern_motorbike', name: 'Xe tay ga hiện đại', price: 45000000, dailyMaintenanceCost: 25000, type: 'Vehicle_Motorbike' },
+  { id: 'delivery_truck', name: 'Xe tải nhẹ 1.5 tấn', price: 350000000, dailyMaintenanceCost: 150000, type: 'Vehicle_Truck' },
+  { id: 'sedan_basic', name: 'Ô tô Sedan phổ thông', price: 600000000, dailyMaintenanceCost: 250000, type: 'Vehicle_Car' },
+  { id: 'luxury_car', name: 'Xe sang (Mercedes/BMW)', price: 2500000000, dailyMaintenanceCost: 1000000, type: 'Vehicle_Car' },
+  { id: 'super_car', name: 'Siêu xe (Ferrari/Lambo)', price: 15000000000, dailyMaintenanceCost: 5000000, type: 'Vehicle_Car' },
   
   // Real Estate (Bất động sản)
-  { id: 'studio_apt', name: 'Căn hộ Studio mini', price: 800000000, monthlyCost: 40000, type: 'House' },
-  { id: 'basic_apt', name: 'Chung cư 2 phòng ngủ', price: 2500000000, monthlyCost: 100000, type: 'House' },
-  { id: 'garden_house', name: 'Nhà phố trung tâm', price: 8500000000, monthlyCost: 350000, type: 'House' },
-  { id: 'villa_resort', name: 'Biệt thự sân vườn', price: 35000000000, monthlyCost: 2000000, type: 'House' },
-  { id: 'luxury_mansion', name: 'Dinh thự siêu sang', price: 150000000000, monthlyCost: 10000000, type: 'House' },
+  { id: 'studio_apt', name: 'Căn hộ Studio mini', price: 800000000, dailyMaintenanceCost: 40000, type: 'House' },
+  { id: 'basic_apt', name: 'Chung cư 2 phòng ngủ', price: 2500000000, dailyMaintenanceCost: 100000, type: 'House' },
+  { id: 'garden_house', name: 'Nhà phố trung tâm', price: 8500000000, dailyMaintenanceCost: 350000, type: 'House' },
+  { id: 'villa_resort', name: 'Biệt thự sân vườn', price: 35000000000, dailyMaintenanceCost: 2000000, type: 'House' },
+  { id: 'luxury_mansion', name: 'Dinh thự siêu sang', price: 150000000000, dailyMaintenanceCost: 10000000, type: 'House' },
 ];
 
 export const JOBS: Career[] = [

@@ -19,7 +19,7 @@ export interface LifeAsset {
   id: string;
   name: string;
   price: number;
-  monthlyCost: number;
+  dailyMaintenanceCost: number;
   type: string;
 }
 
@@ -101,4 +101,5 @@ export interface LifeState {
     currentQuestionIndex: number;
     strikes: number;
   } | null;
+  isGameOver: boolean;
 }
