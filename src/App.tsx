@@ -2409,7 +2409,9 @@ export default function App() {
                       const isQualified = eduRanks[life.education] >= eduRanks[job.requiredEducation];
                       const hasSkill = !job.requiredSkill || life.skills.includes(job.requiredSkill);
                       const hasAssets = !job.requiredAssetTypes || job.requiredAssetTypes.every(type => life.assets.some(a => a.type === type));
-                      const isFullyQualified = isQualified && hasSkill && hasAssets;
+                      const hasTransport = life.lifestyle.transportLevel > 0 || life.assets.some(a => a.type.startsWith('Vehicle_'));
+                      const isStudying = life.activeEducation && !life.activeEducation.isPaused;
+                      const isFullyQualified = isQualified && hasSkill && hasAssets && hasTransport && !isStudying;
                       const isCurrent = life.currentJob?.id === job.id;
                       const isPending = life.pendingJobApplication?.jobId === job.id;
                       
@@ -2456,6 +2458,12 @@ export default function App() {
                                    + {getAssetTypeLabel(type)}
                                 </span>
                               ))}
+                              {!hasTransport && (
+                                <span className="text-[10px] uppercase font-bold text-red-400">⚠ Cần phương tiện</span>
+                              )}
+                              {isStudying && (
+                                <span className="text-[10px] uppercase font-bold text-orange-400">⚠ Đang đi học</span>
+                              )}
                               <span className="w-1 h-1 rounded-full bg-slate-700" />
                               <span className="text-[10px] text-emerald-500 font-bold">{(job.salary).toLocaleString()} đ/ngày</span>
                               <span className="text-[10px] text-slate-500 font-medium">Lệ phí hồ sơ: {(job.applicationFee || 0).toLocaleString()}đ</span>
