@@ -33,7 +33,8 @@ import {
   Palette,
   Pause,
   Play,
-  Heart
+  Heart,
+  Coins
 } from 'lucide-react';
 import { 
   LifeState, 
@@ -2938,24 +2939,20 @@ export default function App() {
                     </h3>
                     <div className="bg-white/5 border border-white/5 p-5 rounded-2xl space-y-3">
                       <p className="text-xs text-slate-300 leading-relaxed">
-                        Hệ thống thuế thu nhập cá nhân (TNCN) được tính lũy tiến dựa trên tổng thu nhập tháng của bạn:
+                        Hệ thống thuế TNCN được tính lũy tiến, ngoài ra bạn có thể theo dõi dòng tiền qua <b>Sao kê giao dịch</b>:
                       </p>
                       <ul className="space-y-2">
                         <li className="flex justify-between text-[10px] font-bold py-1 border-b border-white/5">
-                          <span className="text-slate-400">Dưới 10.000.000đ</span>
-                          <span className="text-emerald-400">0%</span>
+                          <span className="text-slate-400">Dưới 10tr</span>
+                          <span className="text-emerald-400">Miễn thuế</span>
                         </li>
                         <li className="flex justify-between text-[10px] font-bold py-1 border-b border-white/5">
-                          <span className="text-slate-400">Từ 10tr - 30tr</span>
-                          <span className="text-orange-400">10%</span>
-                        </li>
-                        <li className="flex justify-between text-[10px] font-bold py-1 border-b border-white/5">
-                          <span className="text-slate-400">Trên 30.000.000đ</span>
-                          <span className="text-red-400">20%</span>
+                          <span className="text-slate-400">Sao kê ngân hàng</span>
+                          <span className="text-blue-400">Xem ở Tổng quan</span>
                         </li>
                       </ul>
                       <p className="text-[10px] text-slate-500 italic">
-                        * Thuế được trừ trực tiếp vào lương mỗi ngày.
+                        * Sao kê ghi lại mọi biến động từ sự kiện và mua sắm.
                       </p>
                     </div>
                   </div>
@@ -3022,8 +3019,12 @@ export default function App() {
                         <p className="text-[10px] text-slate-400">Chi phí 50.000đ/ngày nhưng nhân đôi (x2) tốc độ hoàn thành khóa học.</p>
                       </div>
                       <div>
-                        <div className="text-[10px] font-black text-white uppercase mb-2">Hệ thống Thư viện</div>
-                        <p className="text-[10px] text-slate-400">Mua và đọc sách để nâng IQ/EQ hoặc học kỹ năng mà không cần đăng ký trường lớp.</p>
+                        <div className="text-[10px] font-black text-white uppercase mb-2">Thư viện 180 ngày</div>
+                        <p className="text-[10px] text-slate-400">Danh mục sách được làm mới mỗi 6 tháng (180 ngày). Hãy săn tìm các đầu sách hiếm!</p>
+                      </div>
+                      <div>
+                        <div className="text-[10px] font-black text-orange-400 uppercase mb-2">Sách đặc biệt (Risky)</div>
+                        <p className="text-[10px] text-slate-400 italic">Một số cuốn sách có thể kích hoạt sự kiện ngay khi đọc (Trúng số, hack bank...). Hãy cẩn thận!</p>
                       </div>
                     </div>
                   </div>
@@ -3057,7 +3058,7 @@ export default function App() {
                     <AlertCircle className="w-3.5 h-3.5" /> Lưu ý về Sự kiện ngẫu nhiên
                   </h4>
                   <p className="text-[10px] text-slate-400 leading-relaxed">
-                    Mỗi 30 ngày, có 40% khả năng xảy ra một sự kiện ngẫu nhiên (May mắn hoặc Rủi ro). Hãy luôn duy trì một khoản quỹ dự phòng (khoảng 5-10tr) để đối phó với những tình huống bất ngờ như sửa xe, đám cưới, hay ốm đau.
+                    Mỗi 30 ngày có 40% sự kiện ngẫu nhiên. Ngoài ra, đọc <b>sách đặc biệt</b> trong thư viện cũng kích hoạt sự kiện tức thì. Hãy duy trì dự phòng 10-20tr để an toàn trước các mức phạt nặng.
                   </p>
                 </div>
               </div>
