@@ -41,8 +41,8 @@ export const INITIAL_LIFE_STATE = {
   transactions: [],
   motivations: [],
   isGameOver: false,
-  lastIncomeSurplus: 0,
-  lastTransaction: null as { amount: number, time: number, type: 'income' | 'expense' } | null
+  lastTransaction: null as { amount: number, time: number, type: 'income' | 'expense' } | null,
+  oneTimeEventsTriggered: []
 };
 
 export const EXAM_QUESTIONS_G10 = [
@@ -472,25 +472,25 @@ export const EDUCATION_COSTS = {
 };
 
 export const RANDOM_EVENTS = [
-  { id: 'event_wedding', name: 'Bạn thân mời cưới', impact: -500000, description: 'Một người bạn thân từ cấp 3 gửi thiệp mời. Bạn phải đi phong bì 500k.' },
+  { id: 'event_wedding', name: 'Bạn thân mời cưới', impact: -500000, description: 'Một người bạn thân từ cấp 3 gửi thiệp mời. Bạn phải đi phong bì 500k.', oneTime: true },
   { id: 'event_bike_flat', name: 'Xe thủng lốp', impact: -150000, description: 'Đang đi trên đường thì xe bị thủng lốp. Phải sửa mất 150k.' },
   { id: 'event_bonus', name: 'Thưởng nóng từ sếp', impact: 1000000, description: 'Làm việc chăm chỉ, sếp thưởng nóng cho bạn 1 triệu đồng!', requiresJob: true },
   { id: 'event_sick', name: 'Cảm cúm nhẹ', impact: -300000, description: 'Thời tiết thay đổi, bạn bị cảm. Tốn 300k tiền thuốc men.' },
   { id: 'event_lost_wallet', name: 'Rơi ví tiền', impact: -200000, description: 'Sơ suất làm rơi ví, may là chỉ mất một ít tiền lẻ: 200k.' },
   { id: 'event_found_money', name: 'Nhặt được tiền rơi', impact: 100000, description: 'Sáng sớm đi bộ, bạn nhặt được tờ 100k rơi trên vỉa hè. May mắn thật!' },
   { id: 'event_phone_crack', name: 'Rơi vỡ màn hình điện thoại', impact: -1200000, description: 'Vô tình làm rơi điện thoại khi đang đi đường. Chi phí thay màn hình là 1.2 triệu.' },
-  { id: 'event_class_reunion', name: 'Họp lớp cũ', impact: -400000, description: 'Đi họp lớp cũ để giữ mối quan hệ. Chi phí ăn uống là 400k.' },
+  { id: 'event_class_reunion', name: 'Họp lớp cũ', impact: -400000, description: 'Đi họp lớp cũ để giữ mối quan hệ. Chi phí ăn uống là 400k.', oneTime: true },
   { id: 'event_tax_refund', name: 'Hoàn thuế thu nhập', impact: 2500000, description: 'Nhận được khoản hoàn thuế từ cục thuế. Một khoản thu nhập bất ngờ!', requiresJob: true },
   { id: 'event_scam_call', name: 'Bị lừa đảo qua mạng', impact: -1000000, description: 'Lỡ bấm vào link lạ và bị trừ mất 1 triệu trong tài khoản. Một bài học đắt giá.' },
   { id: 'event_lottery_small', name: 'Trúng số kiến thiết', impact: 500000, description: 'Mua ủng hộ cụ già tờ vé số và trúng giải khuyến khích 500k.' },
-  { id: 'event_laptop_fix', name: 'Bảo trì máy tính', impact: -800000, description: 'Máy tính bỗng nhiên chạy chậm, bạn phải mang đi vệ sinh và cài lại Win. Tốn 800k.' },
+  { id: 'event_laptop_fix', name: 'Bảo trì máy tính', impact: -800000, description: 'Máy tính bỗng nhiên chạy chậm, bạn phải mang đi vệ sinh và cài lại Win. Tốn 800k.', oneTime: true },
   { id: 'event_charity', name: 'Quyên góp từ thiện', impact: -200000, description: 'Bạn đóng góp một ít vào quỹ giúp đỡ trẻ em nghèo vùng cao.' },
   { id: 'event_dentist', name: 'Khám răng định kỳ', impact: -600000, description: 'Đến nha sĩ để lấy cao răng và kiểm tra tổng quát. Chi phí 600k.' },
   { id: 'event_family_gift', name: 'Quà biếu bố mẹ', impact: -1500000, description: 'Mua một món quà ý nghĩa biếu bố mẹ nhân dịp sinh nhật.', requiresJob: true },
   { id: 'event_gym_promo', name: 'Đăng ký tập Gym', impact: -1200000, description: 'Mua gói tập gym 3 tháng để cải thiện sức khỏe.' },
   { id: 'event_food_poisoning', name: 'Ngộ độc thực phẩm', impact: -450000, description: 'Ăn hàng quán không vệ sinh bị đau bụng, phải đi truyền dịch mất 450k.' },
   { id: 'event_bonus_kpi', name: 'Vượt chỉ tiêu KPI', impact: 2000000, description: 'Tháng này bạn làm việc cực kỳ năng suất, công ty thưởng thêm 2 triệu!', requiresJob: true },
-  { id: 'event_pet_vet', name: 'Thú cưng đi bác sĩ', impact: -700000, description: 'Chú chó cưng bị ốm, chi phí khám và thuốc men là 700k.' },
+  { id: 'event_pet_vet', name: 'Thú cưng đi bác sĩ', impact: -700000, description: 'Chú chó cưng bị ốm, chi phí khám và thuốc men là 700k.', oneTime: true },
   { id: 'event_neighbor_party', name: 'Tiệc tân gia hàng xóm', impact: -300000, description: 'Đi mừng tân gia nhà hàng xóm mới. Phong bì 300k.' },
   { id: 'event_parking_fine', name: 'Phạt vi phạm đỗ xe', impact: -250000, description: 'Sơ ý đỗ xe sai quy định và bị phạt 250k.' },
   { id: 'event_freelance_tip', name: 'Khách hàng Tip thêm', impact: 500000, description: 'Khách hàng Freelance rất hài lòng với sản phẩm và gửi thêm 500k tiền cafe.', requiresJob: false },

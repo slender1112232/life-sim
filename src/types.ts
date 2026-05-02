@@ -83,6 +83,7 @@ export interface RandomEvent {
   impact: number;
   description: string;
   requiresJob?: boolean;
+  oneTime?: boolean;
 }
 
 export interface LifeState {
@@ -131,5 +132,6 @@ export interface LifeState {
     type: 'income' | 'expense';
   }[];
   motivations: string[];
+  oneTimeEventsTriggered: string[];
   isGameOver: boolean;
 }
