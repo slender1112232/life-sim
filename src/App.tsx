@@ -1576,7 +1576,7 @@ export default function App() {
               animate={{ scale: 1, y: 0, rotateX: 0 }}
               exit={{ scale: 0.95, y: 30, rotateX: 10 }}
               transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="bg-[#0a0a0a] border border-white/10 w-full max-w-lg rounded-[48px] overflow-hidden shadow-[0_0_100px_rgba(0,0,0,0.8)] relative"
+              className="bg-[#0a0a0a] border border-white/10 w-full max-w-lg rounded-[32px] sm:rounded-[48px] overflow-hidden shadow-[0_0_100px_rgba(0,0,0,0.8)] relative max-h-[90dvh] overflow-y-auto no-scrollbar"
             >
               {/* Category-based Decorative Glow */}
               <div className={`absolute top-0 left-1/2 -translate-x-1/2 w-full h-1/2 blur-[100px] opacity-20 pointer-events-none ${
@@ -1586,60 +1586,60 @@ export default function App() {
                 'bg-emerald-500'
               }`} />
 
-              <div className={`p-10 text-center relative overflow-hidden ${
+              <div className={`p-6 sm:p-10 text-center relative overflow-hidden ${
                 life.activeEvent.category === 'heartwarming' ? 'bg-gradient-to-br from-rose-600 to-orange-600' :
                 life.activeEvent.category === 'humor' ? 'bg-gradient-to-br from-indigo-600 to-purple-600' :
                 life.activeEvent.category === 'critical' ? 'bg-gradient-to-br from-amber-600 to-red-600' :
                 'bg-gradient-to-br from-emerald-600 to-teal-600'
               }`}>
                 {/* Floating "EVENT" text */}
-                <div className="absolute top-6 right-8 text-white/10 font-display font-black italic text-5xl select-none uppercase tracking-tighter">
+                <div className="absolute top-4 right-6 text-white/10 font-display font-black italic text-3xl sm:text-5xl select-none uppercase tracking-tighter">
                   {life.activeEvent.category || 'EVENT'}
                 </div>
 
-                <div className="w-24 h-24 bg-white/20 rounded-[32px] flex items-center justify-center mx-auto mb-8 backdrop-blur-2xl border border-white/30 shadow-inner group">
+                <div className="w-16 h-16 sm:w-24 sm:h-24 bg-white/20 rounded-2xl sm:rounded-[32px] flex items-center justify-center mx-auto mb-4 sm:mb-8 backdrop-blur-2xl border border-white/30 shadow-inner group">
                   {life.activeEvent.category === 'heartwarming' ? (
-                    <Heart className="w-12 h-12 text-white fill-white animate-pulse" />
+                    <Heart className="w-8 h-8 sm:w-12 sm:h-12 text-white fill-white animate-pulse" />
                   ) : life.activeEvent.category === 'humor' ? (
-                    <Smile className="w-12 h-12 text-white" />
+                    <Smile className="w-8 h-8 sm:w-12 sm:h-12 text-white" />
                   ) : life.activeEvent.category === 'critical' ? (
-                    <AlertTriangle className="w-12 h-12 text-white animate-bounce" />
+                    <AlertTriangle className="w-8 h-8 sm:w-12 sm:h-12 text-white animate-bounce" />
                   ) : (
-                    <Zap className="w-12 h-12 text-white fill-current" />
+                    <Zap className="w-8 h-8 sm:w-12 sm:h-12 text-white fill-current" />
                   )}
                 </div>
                 
-                <h2 className="text-4xl font-display font-black text-white tracking-tight leading-[1.1] mb-2 drop-shadow-lg">
+                <h2 className="text-2xl sm:text-4xl font-display font-black text-white tracking-tight leading-[1.1] mb-2 drop-shadow-lg px-4">
                   {life.activeEvent.name}
                 </h2>
-                <div className="h-1.5 w-16 bg-white/30 rounded-full mx-auto mt-4" />
+                <div className="h-1 w-12 sm:h-1.5 sm:w-16 bg-white/30 rounded-full mx-auto mt-2 sm:mt-4" />
               </div>
               
-              <div className="p-10 relative z-10">
-                <p className="text-xl text-slate-200 font-medium leading-relaxed text-center mb-10 tracking-tight">
+              <div className="p-6 sm:p-10 relative z-10">
+                <p className="text-sm sm:text-xl text-slate-200 font-medium leading-relaxed text-center mb-6 sm:mb-10 tracking-tight">
                   {life.activeEvent.description}
                 </p>
                 
-                <div className="grid gap-4">
+                <div className="grid gap-3 sm:gap-4">
                   {life.activeEvent.options?.map((option, idx) => (
                     <button
                       key={idx}
                       onClick={() => handleEventOption(option)}
-                      className={`w-full p-6 rounded-[28px] bg-white/[0.03] border border-white/5 hover:bg-white/[0.08] hover:border-white/20 transition-all text-left group flex items-center justify-between gap-4 active:scale-[0.98] ${
+                      className={`w-full p-4 sm:p-6 rounded-2xl sm:rounded-[28px] bg-white/[0.03] border border-white/5 hover:bg-white/[0.08] hover:border-white/20 transition-all text-left group flex items-center justify-between gap-4 active:scale-[0.98] ${
                         life.activeEvent?.category === 'heartwarming' ? 'hover:shadow-[0_0_20px_rgba(244,63,94,0.1)]' :
                         life.activeEvent?.category === 'humor' ? 'hover:shadow-[0_0_20px_rgba(99,102,241,0.1)]' :
                         'hover:shadow-[0_0_20px_rgba(16,185,129,0.1)]'
                       }`}
                     >
-                      <span className="text-base font-bold text-slate-100 group-hover:text-white transition-colors flex-1">
+                      <span className="text-xs sm:text-base font-bold text-slate-100 group-hover:text-white transition-colors flex-1">
                         {option.text}
                       </span>
-                      <div className={`w-10 h-10 rounded-2xl flex items-center justify-center transition-all shadow-lg ${
+                      <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl flex items-center justify-center transition-all shadow-lg ${
                         life.activeEvent?.category === 'heartwarming' ? 'bg-rose-500/20 text-rose-400 group-hover:bg-rose-500 group-hover:text-white' :
                         life.activeEvent?.category === 'humor' ? 'bg-indigo-500/20 text-indigo-400 group-hover:bg-indigo-500 group-hover:text-white' :
                         'bg-emerald-500/20 text-emerald-400 group-hover:bg-emerald-500 group-hover:text-white'
                       }`}>
-                        <Play className="w-4 h-4 fill-current translate-x-0.5" />
+                        <Play className="w-3 h-3 sm:w-4 sm:h-4 fill-current translate-x-0.5" />
                       </div>
                     </button>
                   ))}
@@ -1660,18 +1660,18 @@ export default function App() {
               initial={{ scale: 0.9, y: 20 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.9, y: 20 }}
-              className="bg-zinc-900 border border-white/10 w-full max-w-sm rounded-[40px] p-8 text-center shadow-2xl"
+              className="bg-zinc-900 border border-white/10 w-full max-w-sm rounded-[32px] sm:rounded-[40px] p-6 sm:p-8 text-center shadow-2xl max-h-[90dvh] overflow-y-auto no-scrollbar"
             >
-              <div className="w-16 h-16 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-6 text-emerald-400">
-                <Check className="w-8 h-8" />
+              <div className="w-12 h-12 sm:w-16 sm:h-16 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6 text-emerald-400">
+                <Check className="w-6 h-6 sm:w-8 sm:h-8" />
               </div>
-              <h3 className="text-xl font-black text-white mb-4">{life.eventResult.event.name}</h3>
-              <p className="text-sm text-slate-400 mb-8 leading-relaxed font-medium">
+              <h3 className="text-lg sm:text-xl font-black text-white mb-2 sm:mb-4">{life.eventResult.event.name}</h3>
+              <p className="text-xs sm:text-sm text-slate-400 mb-6 sm:mb-8 leading-relaxed font-medium">
                 {life.eventResult.message}
               </p>
               <button
                 onClick={closeEventResult}
-                className="w-full py-4 bg-emerald-500 text-black rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-emerald-500/20 active:scale-95 transition-all"
+                className="w-full py-3 sm:py-4 bg-emerald-500 text-black rounded-2xl text-[9px] sm:text-[10px] font-black uppercase tracking-widest shadow-lg shadow-emerald-500/20 active:scale-95 transition-all"
               >
                 Xác nhận
               </button>
