@@ -1905,13 +1905,13 @@ export default function App() {
                 initial={{ y: 40, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ delay: 0.5 }}
-                className="bg-zinc-900/40 backdrop-blur-3xl border border-white/5 p-1 pt-12 rounded-[48px] shadow-[0_40px_100px_rgba(0,0,0,0.8)] relative"
+                className="bg-zinc-900/40 backdrop-blur-3xl border border-white/5 p-4 sm:p-6 pt-12 rounded-[32px] sm:rounded-[48px] shadow-[0_40px_100px_rgba(0,0,0,0.8)] relative"
               >
                 <div className="absolute -top-6 left-1/2 -translate-x-1/2 w-12 h-12 bg-zinc-900 border border-white/10 rounded-2xl flex items-center justify-center shadow-xl">
                   {menuStep === 0 ? <User className="w-6 h-6 text-white" /> : <Sparkles className="w-6 h-6 text-blue-400" />}
                 </div>
 
-                <div className="px-5 sm:px-8 pb-8 sm:pb-10">
+                <div className="px-2 sm:px-8 pb-4 sm:pb-10">
                   {menuStep === 0 ? (
                     <div className="space-y-8">
                       <div className="text-center space-y-2 mb-8">
@@ -2487,14 +2487,14 @@ export default function App() {
                     className="space-y-6"
                   >
                     {/* Trạng thái học tập hiện tại */}
-                    <div className="bg-zinc-900 border border-white/5 rounded-3xl p-8">
-                      <div className="flex items-center gap-3 mb-8">
-                        <div className="w-10 h-10 bg-blue-500/10 rounded-2xl flex items-center justify-center text-blue-400">
-                          <GraduationCap className="w-6 h-6" />
+                    <div className="bg-zinc-900 border border-white/5 rounded-2xl sm:rounded-3xl p-4 sm:p-8">
+                      <div className="flex items-center gap-3 mb-6 sm:mb-8">
+                        <div className="w-8 h-8 sm:w-10 sm:h-10 bg-blue-500/10 rounded-xl sm:rounded-2xl flex items-center justify-center text-blue-400">
+                          <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6" />
                         </div>
                         <div>
-                          <h2 className="text-xl font-bold text-white tracking-tight">Trung tâm Đào tạo</h2>
-                          <p className="text-[10px] text-slate-500 font-black uppercase tracking-widest mt-0.5">Quản lý lộ trình học tập của bạn</p>
+                          <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">Trung tâm Đào tạo</h2>
+                          <p className="text-[10px] text-slate-500 font-black uppercase tracking-widest mt-0.5">Quản lý lộ trình học tập</p>
                         </div>
                       </div>
 
@@ -3752,14 +3752,14 @@ export default function App() {
                     exit={{ opacity: 0, y: -20 }}
                     className="space-y-8 pb-10"
                   >
-                    <div className="bg-zinc-900 border border-white/5 rounded-3xl p-8">
-                      <div className="flex items-center gap-4 mb-10">
-                        <div className="w-12 h-12 bg-blue-500/10 rounded-2xl flex items-center justify-center text-blue-400">
-                          <BookOpen className="w-6 h-6" />
+                    <div className="bg-zinc-900 border border-white/5 rounded-2xl sm:rounded-3xl p-4 sm:p-8">
+                      <div className="flex items-center gap-4 mb-8 sm:mb-10">
+                        <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-500/10 rounded-xl sm:rounded-2xl flex items-center justify-center text-blue-400">
+                          <BookOpen className="w-5 h-5 sm:w-6 sm:h-6" />
                         </div>
                         <div>
-                          <h2 className="text-2xl font-black text-white tracking-tight">Cơ chế Simulator Wiki</h2>
-                          <p className="text-[10px] text-slate-500 font-bold uppercase tracking-[0.2em] mt-1">Cẩm nang sinh tồn và thăng tiến</p>
+                          <h2 className="text-lg sm:text-2xl font-black text-white tracking-tight">Cơ chế Simulator Wiki</h2>
+                          <p className="text-[10px] text-slate-500 font-bold uppercase tracking-[0.2em] mt-1">Cẩm nang sinh tồn</p>
                         </div>
                       </div>
 
