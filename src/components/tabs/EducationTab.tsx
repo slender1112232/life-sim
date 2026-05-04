@@ -1,0 +1,408 @@
+import React from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { 
+  GraduationCap, ArrowUpDown, Zap, Sparkles, Play, Pause, 
+  Wallet, AlertTriangle, Briefcase 
+} from 'lucide-react';
+import { useGame } from '../../contexts/GameContext';
+import { EDUCATION_LABELS, EDUCATION_TYPES } from '../../constants';
+import { getStudySpeed } from '../../utils/gameHelpers';
+
+const EducationTab: React.FC = () => {
+  const {
+    life, setLife, expandedStudySection, setExpandedStudySection, toggleIntensiveStudy,
+    toggleEducationPause, takeEducationExam, retakeEducationExam, bribeEducationExam,
+    payTuition, startEducation, RETAKE_FEE
+  } = useGame();
+
+  const studySpeed = getStudySpeed(life);
+  const currentSpeed = studySpeed * (life.activeEducation?.isIntensive ? 2 : 1);
+
+  return (
+    <motion.div
+      key="activities"
+      initial={{ opacity: 0, x: 20 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: -20 }}
+      className="space-y-6 sm:space-y-8 pb-10"
+    >
+      {/* Current Education */}
+      {life.activeEducation && (
+        <div className="space-y-4">
+          <button
+            onClick={() => setExpandedStudySection(expandedStudySection === 'current' ? 'none' : 'current')}
+            className={`w-full p-6 rounded-[32px] border transition-all flex items-center justify-between group ${expandedStudySection === 'current' ? 'bg-blue-500/10 border-blue-500/30' : 'bg-zinc-900 border-white/5 hover:border-white/20'}`}
+          >
+            <div className="flex items-center gap-4">
+              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${expandedStudySection === 'current' ? 'bg-blue-500 text-white' : 'bg-white/5 text-slate-500'}`}>
+                <GraduationCap className="w-6 h-6" />
+              </div>
+              <div className="text-left">
+                <h3 className="text-xl font-black text-white tracking-tight">Học vấn hiện tại</h3>
+                <div className="flex items-center gap-2 mt-0.5">
+                  <span className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">{EDUCATION_LABELS[life.activeEducation.level]}</span>
+                  <span className="px-1.5 py-0.5 bg-blue-500/20 text-blue-400 text-[9px] font-black rounded-lg">
+                    {Math.round(((life.activeEducation.totalDaysStudied || 0) / life.activeEducation.duration) * 100)}%
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${expandedStudySection === 'current' ? 'bg-blue-500/20 text-blue-400 rotate-180' : 'bg-white/5 text-slate-700'}`}>
+              <ArrowUpDown className="w-4 h-4" />
+            </div>
+          </button>
+
+          <AnimatePresence>
+            {expandedStudySection === 'current' && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                className="overflow-hidden"
+              >
+                <div className="bg-zinc-900/50 border border-white/5 rounded-[32px] p-6 sm:p-8 space-y-8">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    {/* Progress & Stats */}
+                    <div className="space-y-6">
+                      <div className="space-y-2">
+                        <div className="flex justify-between items-end px-1">
+                          <span className="text-[10px] text-slate-500 font-black uppercase tracking-widest">Tiến độ kỳ học</span>
+                          <span className="text-sm font-black text-white font-mono">
+                            {life.activeEducation.totalDaysStudied} / {life.activeEducation.duration} ngày
+                          </span>
+                        </div>
+                        <div className="bg-white/5 h-3 rounded-full overflow-hidden p-0.5 border border-white/5">
+                          <motion.div
+                            className="h-full bg-blue-500 rounded-full shadow-[0_0_15px_rgba(59,130,246,0.5)]"
+                            initial={{ width: 0 }}
+                            animate={{ width: `${Math.min(100, ((life.activeEducation.totalDaysStudied || 0) / life.activeEducation.duration) * 100)}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between p-4 bg-white/5 rounded-2xl border border-white/5">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 bg-blue-500/10 rounded-xl flex items-center justify-center text-blue-400">
+                            <Zap className="w-5 h-5" />
+                          </div>
+                          <div>
+                            <div className="text-[10px] text-slate-500 font-black uppercase tracking-widest">Tốc độ tiếp thu</div>
+                            <div className="text-sm font-black text-white">x{currentSpeed.toFixed(2)}</div>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-[10px] text-slate-500 font-black uppercase tracking-widest">Dự kiến hoàn thành</div>
+                          <div className="text-sm font-black text-blue-400">~{Math.ceil((life.activeEducation.duration - (life.activeEducation.totalDaysStudied || 0)) / currentSpeed)} ngày</div>
+                        </div>
+                      </div>
+
+                      {/* Buffs */}
+                      <div className="flex flex-wrap gap-2">
+                        {life.skills.includes('reading_books') && (
+                          <div className="px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center gap-2">
+                            <Sparkles className="w-3 h-3 text-emerald-400" />
+                            <span className="text-[9px] font-black text-emerald-400 uppercase">Kỹ năng đọc (+15%)</span>
+                          </div>
+                        )}
+                        {life.skills.includes('systems_thinking') && (
+                          <div className="px-3 py-1.5 bg-indigo-500/10 border border-indigo-500/20 rounded-xl flex items-center gap-2">
+                            <Zap className="w-3 h-3 text-indigo-400" />
+                            <span className="text-[9px] font-black text-indigo-400 uppercase">Tư duy hệ thống (+5%)</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Settings */}
+                    <div className="space-y-4">
+                      <div className="text-[10px] text-slate-500 font-black uppercase tracking-widest px-1">Tùy chỉnh học tập</div>
+                      <div className="grid gap-3">
+                        <button
+                          onClick={toggleIntensiveStudy}
+                          className={`p-4 rounded-2xl border transition-all flex items-center justify-between group ${life.activeEducation.isIntensive ? 'bg-blue-500 border-blue-500 text-white shadow-lg' : 'bg-white/5 border-white/10 text-slate-400 hover:border-white/20'}`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${life.activeEducation.isIntensive ? 'bg-white/20' : 'bg-white/5'}`}>
+                              <Zap className="w-5 h-5" />
+                            </div>
+                            <div className="text-left">
+                              <div className="text-[11px] font-black uppercase tracking-wider">Học tăng cường (x2)</div>
+                              <div className={`text-[9px] font-bold ${life.activeEducation.isIntensive ? 'text-blue-100' : 'text-slate-500'}`}>Chi phí: 50.000đ / ngày</div>
+                            </div>
+                          </div>
+                          <div className={`w-10 h-5 rounded-full relative transition-colors ${life.activeEducation.isIntensive ? 'bg-white/30' : 'bg-white/10'}`}>
+                            <motion.div 
+                              animate={{ x: life.activeEducation.isIntensive ? 20 : 4 }}
+                              className="absolute top-1 w-3 h-3 rounded-full bg-white shadow-sm"
+                            />
+                          </div>
+                        </button>
+
+                        <button
+                          onClick={toggleEducationPause}
+                          className={`p-4 rounded-2xl border transition-all flex items-center justify-between group ${life.activeEducation.isPaused ? 'bg-orange-500 border-orange-500 text-white shadow-lg' : 'bg-white/5 border-white/10 text-slate-400 hover:border-white/20'}`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${life.activeEducation.isPaused ? 'bg-white/20' : 'bg-white/5'}`}>
+                              {life.activeEducation.isPaused ? <Play className="w-5 h-5" /> : <Pause className="w-5 h-5" />}
+                            </div>
+                            <div className="text-left">
+                              <div className="text-[11px] font-black uppercase tracking-wider">{life.activeEducation.isPaused ? 'Tiếp tục học' : 'Tạm nghỉ / Bảo lưu'}</div>
+                              <div className={`text-[9px] font-bold ${life.activeEducation.isPaused ? 'text-orange-100' : 'text-slate-500'}`}>Dừng tích lũy ngày học</div>
+                            </div>
+                          </div>
+                          <div className={`w-10 h-5 rounded-full relative transition-colors ${life.activeEducation.isPaused ? 'bg-white/30' : 'bg-white/10'}`}>
+                            <motion.div 
+                              animate={{ x: life.activeEducation.isPaused ? 20 : 4 }}
+                              className="absolute top-1 w-3 h-3 rounded-full bg-white shadow-sm"
+                            />
+                          </div>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Alerts & Exams */}
+                  <AnimatePresence>
+                    {(life.activeEducation.status === 'ready_for_exam' || life.activeEducation.status === 'failed_exam') && (
+                      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className={`p-6 rounded-[32px] border ${life.activeEducation.status === 'failed_exam' ? 'bg-red-500/10 border-red-500/20' : 'bg-blue-500/10 border-blue-500/20'}`}>
+                        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+                          <div className="flex items-center gap-4">
+                            <div className={`w-14 h-14 rounded-2xl flex items-center justify-center ${life.activeEducation.status === 'failed_exam' ? 'bg-red-500/20 text-red-400' : 'bg-blue-500/20 text-blue-400 animate-pulse'}`}>
+                              <GraduationCap className="w-7 h-7" />
+                            </div>
+                            <div className="text-left">
+                              <h4 className={`text-lg font-black uppercase tracking-tight ${life.activeEducation.status === 'failed_exam' ? 'text-red-400' : 'text-blue-400'}`}>
+                                {life.activeEducation.status === 'failed_exam' ? 'Kết quả không đạt' : 'Kỳ thi tốt nghiệp'}
+                              </h4>
+                              <p className="text-[10px] text-slate-500 font-bold max-w-md">
+                                {life.activeEducation.status === 'failed_exam' ? 'Bạn cần nộp lệ phí để thi lại hoặc cải thiện chỉ số để tăng tỷ lệ đỗ.' : 'Đã đến lúc kiểm tra những gì bạn đã học. Hãy chuẩn bị tâm lý thật tốt!'}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex gap-3 w-full md:w-auto">
+                            <button
+                              onClick={life.activeEducation.status === 'ready_for_exam' ? takeEducationExam : retakeEducationExam}
+                              className={`flex-1 md:flex-none px-8 py-4 text-[10px] font-black uppercase tracking-widest rounded-2xl shadow-xl transition-all active:scale-95 ${life.activeEducation.status === 'failed_exam' ? 'bg-red-500 text-white' : 'bg-blue-600 text-white'}`}
+                            >
+                              {life.activeEducation.status === 'ready_for_exam' ? 'Bắt đầu dự thi' : `Thi lại (${RETAKE_FEE.toLocaleString()}đ)`}
+                            </button>
+                            <button
+                              onClick={bribeEducationExam}
+                              className="px-6 py-4 bg-amber-500/20 hover:bg-amber-500/30 text-amber-500 text-[10px] font-black uppercase tracking-widest rounded-2xl border border-amber-500/30 transition-all active:scale-95"
+                            >
+                              Hối lộ (200k)
+                            </button>
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+
+                    {life.activeEducation.status === 'awaiting_tuition' && (
+                      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="p-6 rounded-[32px] border bg-red-500/10 border-red-500/20 shadow-xl shadow-red-500/5">
+                        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+                          <div className="flex items-center gap-4">
+                            <div className="w-14 h-14 rounded-2xl bg-red-500/20 text-red-400 flex items-center justify-center">
+                              <Wallet className="w-7 h-7" />
+                            </div>
+                            <div className="text-left">
+                              <h4 className="text-lg font-black uppercase tracking-tight text-red-400">Hết hạn học phí</h4>
+                              <p className="text-[10px] text-slate-500 font-bold">Vui lòng nộp học phí kỳ tiếp theo để tiếp tục chương trình học.</p>
+                            </div>
+                          </div>
+                          <button
+                            onClick={payTuition}
+                            className="w-full md:w-auto px-10 py-4 bg-red-600 text-white text-[10px] font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-red-500/20 transition-all hover:bg-red-500 active:scale-95 animate-pulse"
+                          >
+                            Đóng học phí ({Math.floor(EDUCATION_TYPES[life.activeEducation.level][life.activeEducation.type].cost / Math.ceil(life.activeEducation.duration / 90)).toLocaleString()}đ)
+                          </button>
+                        </div>
+                      </motion.div>
+                    )}
+
+                    {life.examState && !life.examState.isExamining && (
+                      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="p-6 rounded-[32px] border bg-red-500/10 border-red-500/20 shadow-xl shadow-red-500/5">
+                        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+                          <div className="flex items-center gap-4">
+                            <div className="w-14 h-14 rounded-2xl bg-red-500/20 text-red-400 flex items-center justify-center">
+                              <AlertTriangle className="w-7 h-7" />
+                            </div>
+                            <div className="text-left">
+                              <h4 className="text-lg font-black uppercase tracking-tight text-red-400">Kỳ thi định kỳ Lớp {life.examState.grade}</h4>
+                              <p className="text-[10px] text-slate-500 font-bold">Hoàn thành bài thi để có thể tiếp tục lên lớp.</p>
+                            </div>
+                          </div>
+                          <button
+                            onClick={() => setLife(prev => ({ ...prev, examState: prev.examState ? { ...prev.examState, isExamining: true } : null }))}
+                            className="w-full md:w-auto px-10 py-4 bg-red-600 text-white text-[10px] font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-red-500/20 transition-all hover:bg-red-500 active:scale-95 animate-pulse"
+                          >
+                            Bắt đầu làm bài
+                          </button>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
+
+      {/* Enrollment Portal */}
+      <div className="space-y-4">
+        <button
+          onClick={() => setExpandedStudySection(expandedStudySection === 'enroll' ? 'none' : 'enroll')}
+          className={`w-full p-6 rounded-[32px] border transition-all flex items-center justify-between group ${expandedStudySection === 'enroll' ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-zinc-900 border-white/5 hover:border-white/20'}`}
+        >
+          <div className="flex items-center gap-4">
+            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${expandedStudySection === 'enroll' ? 'bg-emerald-500 text-white' : 'bg-white/5 text-slate-500'}`}>
+              <Sparkles className="w-6 h-6" />
+            </div>
+            <div className="text-left">
+              <h3 className="text-xl font-black text-white tracking-tight">Cổng Tuyển sinh</h3>
+              <div className="flex items-center gap-2 mt-0.5">
+                <span className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Lựa chọn con đường học vấn</span>
+                {!life.activeEducation && (
+                  <span className="px-1.5 py-0.5 bg-emerald-500/20 text-emerald-400 text-[9px] font-black rounded-lg animate-pulse">Sẵn sàng</span>
+                )}
+              </div>
+            </div>
+          </div>
+          <div className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${expandedStudySection === 'enroll' ? 'bg-emerald-500/20 text-emerald-400 rotate-180' : 'bg-white/5 text-slate-700'}`}>
+            <ArrowUpDown className="w-4 h-4" />
+          </div>
+        </button>
+
+        <AnimatePresence>
+          {expandedStudySection === 'enroll' && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              className="overflow-hidden"
+            >
+              <div className="pt-2 pb-6">
+                {life.activeEducation ? (
+                  <div className="p-8 bg-black/20 border border-dashed border-white/10 rounded-[32px] text-center">
+                    <p className="text-slate-500 font-bold italic text-sm">Bạn đang theo học một chương trình chính quy. Hãy hoàn thành nó trước khi đăng ký học vấn mới.</p>
+                  </div>
+                ) : (
+                  <div className="space-y-10">
+                    {/* 1. THPT */}
+                    {life.education === 'JuniorHigh' && (
+                      <div className="space-y-6">
+                        <div className="flex items-center gap-2 px-4 py-1.5 bg-blue-500/10 border border-blue-500/20 rounded-full w-fit">
+                          <span className="text-[9px] font-black text-blue-400 uppercase tracking-widest">Tuyển sinh Trung học Phổ thông</span>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <div className="bg-white/[0.03] border border-white/5 p-8 rounded-[32px] hover:border-blue-500/30 transition-all flex flex-col justify-between group">
+                            <div>
+                              <h3 className="text-2xl font-black text-white mb-2 group-hover:text-blue-400 transition-colors">THPT Công lập</h3>
+                              <p className="text-sm text-slate-400 mb-6">Chương trình chuẩn quốc gia, miễn phí học phí.</p>
+                            </div>
+                            <button onClick={() => startEducation('Highschool', 'Public')} className="w-full py-4 bg-white text-black text-[10px] font-black uppercase tracking-widest rounded-2xl shadow-lg hover:scale-[1.02] active:scale-95 transition-all">Nhập học ngay</button>
+                          </div>
+                          <div className="bg-white/[0.03] border border-white/5 p-8 rounded-[32px] hover:border-indigo-500/30 transition-all flex flex-col justify-between group">
+                            <div>
+                              <h3 className="text-2xl font-black text-white mb-2 group-hover:text-indigo-400 transition-colors">THPT Dân lập</h3>
+                              <p className="text-sm text-slate-400 mb-6">Học phí cao nhưng tăng nhẹ IQ/EQ mỗi tuần thông qua các hoạt động ngoại khóa.</p>
+                            </div>
+                            <button onClick={() => startEducation('Highschool', 'Private')} className="w-full py-4 bg-indigo-600 text-white text-[10px] font-black uppercase tracking-widest rounded-2xl shadow-lg hover:scale-[1.02] active:scale-95 transition-all">Nhập học (200tr)</button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* 2. Đại học & Nghề */}
+                    {life.education === 'Highschool' && (
+                      <div className="space-y-6">
+                        <div className="flex items-center gap-2 px-4 py-1.5 bg-emerald-500/10 border border-emerald-500/20 rounded-full w-fit">
+                          <span className="text-[9px] font-black text-emerald-400 uppercase tracking-widest">Đại học & Đào tạo Nghề</span>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <div className="bg-white/[0.03] border border-white/5 p-8 rounded-[32px] hover:border-blue-500/30 transition-all flex flex-col justify-between group">
+                            <div>
+                              <div className="flex justify-between items-start mb-6">
+                                <div className="w-12 h-12 bg-blue-500/10 rounded-2xl flex items-center justify-center text-blue-400">
+                                  <GraduationCap className="w-7 h-7" />
+                                </div>
+                                <div className="text-right">
+                                  <div className="text-[10px] text-slate-500 font-black uppercase mb-1">Thời gian</div>
+                                  <div className="text-lg font-black text-white">600 ngày</div>
+                                </div>
+                              </div>
+                              <h3 className="text-2xl font-black text-white mb-2 group-hover:text-blue-400 transition-colors">Đại học Chính quy</h3>
+                              <p className="text-sm text-slate-400 leading-relaxed mb-6">Mở khóa các vị trí quản lý và chuyên gia cao cấp với mức lương hấp dẫn.</p>
+                              <div className="space-y-2 mb-8 text-[11px] font-bold">
+                                <div className="flex justify-between"><span className="text-slate-500">Công lập:</span><span className="text-emerald-400">100tr</span></div>
+                                <div className="flex justify-between"><span className="text-slate-500">Dân lập:</span><span className="text-indigo-400">400tr</span></div>
+                              </div>
+                            </div>
+                            <div className="grid grid-cols-2 gap-3">
+                              <button onClick={() => startEducation('University', 'Public')} className="py-4 bg-white text-black text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all">Công lập</button>
+                              <button onClick={() => startEducation('University', 'Private')} className="py-4 bg-indigo-600 text-white text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all">Dân lập</button>
+                            </div>
+                          </div>
+
+                          <div className="bg-white/[0.03] border border-white/5 p-8 rounded-[32px] hover:border-orange-500/30 transition-all flex flex-col justify-between group">
+                            <div>
+                              <div className="flex justify-between items-start mb-6">
+                                <div className="w-12 h-12 bg-orange-500/10 rounded-2xl flex items-center justify-center text-orange-400">
+                                  <Briefcase className="w-7 h-7" />
+                                </div>
+                                <div className="text-right">
+                                  <div className="text-[10px] text-slate-500 font-black uppercase mb-1">Thời gian</div>
+                                  <div className="text-lg font-black text-white">300 ngày</div>
+                                </div>
+                              </div>
+                              <h3 className="text-2xl font-black text-white mb-2 group-hover:text-orange-400 transition-colors">Trung cấp / Nghề</h3>
+                              <p className="text-sm text-slate-400 leading-relaxed mb-6">Tập trung kỹ năng tay nghề, thời gian đào tạo ngắn, nhanh chóng tham gia thị trường lao động.</p>
+                              <div className="space-y-2 mb-8 text-[11px] font-bold">
+                                <div className="flex justify-between"><span className="text-slate-500">Công lập:</span><span className="text-emerald-400">40tr</span></div>
+                                <div className="flex justify-between"><span className="text-slate-500">Dân lập:</span><span className="text-orange-400">120tr</span></div>
+                              </div>
+                            </div>
+                            <div className="grid grid-cols-2 gap-3">
+                              <button onClick={() => startEducation('Vocational', 'Public')} className="py-4 bg-white text-black text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all">Công lập</button>
+                              <button onClick={() => startEducation('Vocational', 'Private')} className="py-4 bg-orange-600 text-white text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all">Dân lập</button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* 3. Tiến sĩ */}
+                    {life.education === 'University' && (
+                      <div className="space-y-6">
+                        <div className="flex items-center gap-2 px-4 py-1.5 bg-purple-500/10 border border-purple-500/20 rounded-full w-fit">
+                          <span className="text-[9px] font-black text-purple-400 uppercase tracking-widest">Nghiên cứu sinh Tiến sĩ</span>
+                        </div>
+                        <div className="bg-gradient-to-br from-purple-900/20 to-zinc-900 border border-purple-500/30 p-8 rounded-[40px] flex flex-col md:flex-row justify-between items-center gap-8 group">
+                          <div className="flex-1">
+                            <h3 className="text-3xl font-black text-white mb-2 group-hover:text-purple-400 transition-colors">Tiến sĩ / PHD</h3>
+                            <p className="text-sm text-slate-400 mb-6 max-w-lg">Đỉnh cao tri thức. Yêu cầu nỗ lực và IQ cực cao nhưng mở ra cơ hội trở thành chuyên gia đầu ngành hoặc CEO.</p>
+                            <div className="flex gap-8">
+                              <div><span className="text-[10px] text-slate-500 uppercase block mb-1">Thời gian</span><span className="text-xl font-black text-white">450 ngày</span></div>
+                              <div><span className="text-[10px] text-slate-500 uppercase block mb-1">Lệ phí tuyển sinh</span><span className="text-xl font-black text-purple-400">150tr - 600tr</span></div>
+                            </div>
+                          </div>
+                          <div className="flex flex-col gap-3 w-full md:w-auto">
+                            <button onClick={() => startEducation('PHD', 'Public')} className="px-10 py-4 bg-white text-black text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all shadow-xl">Hệ Công lập</button>
+                            <button onClick={() => startEducation('PHD', 'Private')} className="px-10 py-4 bg-purple-600 text-white text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all shadow-xl">Hệ Dân lập</button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </motion.div>
+  );
+};
+
+export default EducationTab;

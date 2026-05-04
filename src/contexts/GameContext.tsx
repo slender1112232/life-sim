@@ -1,0 +1,1055 @@
+import React, { createContext, useContext, useState, useMemo, useEffect, useRef } from 'react';
+import { 
+  LifeState, EducationLevel, EducationType, Skill, LifeAsset, 
+  PartTimeJob, Career, RandomEvent, EventOption 
+} from '../types';
+import {
+  INITIAL_LIFE_STATE, JOBS, TICK_INTERVAL, EDUCATION_TYPES,
+  EDUCATION_LABELS, FOOD_LEVELS, RENT_LEVELS, TRANSPORT_LEVELS,
+  DAILY_CONSUMPTION, KICK_OUT_TIME, RANDOM_EVENTS, SKILLS,
+  EXAM_QUESTIONS_G10, EXAM_QUESTIONS_G11, EXAM_QUESTIONS_G12,
+  EXAM_QUESTIONS, INTERVIEW_QUESTIONS, BROKER_FEE, BOOK_EVENTS, MAJORS,
+  RETAKE_FEE
+} from '../constants';
+import { 
+  generateRandomJobs, generateLibraryBooks, getStudySpeed, getAssetTypeLabel 
+} from '../utils/gameHelpers';
+
+interface GameContextType {
+  life: LifeState;
+  setLife: React.Dispatch<React.SetStateAction<LifeState>>;
+  activeTab: 'overview' | 'career' | 'activities' | 'library' | 'assets' | 'wiki';
+  setActiveTab: (tab: 'overview' | 'career' | 'activities' | 'library' | 'assets' | 'wiki') => void;
+  bookCategoryFilter: string;
+  setBookCategoryFilter: (filter: string) => void;
+  gamePhase: 'menu' | 'playing';
+  setGamePhase: (phase: 'menu' | 'playing') => void;
+  menuStep: number;
+  setMenuStep: (step: number) => void;
+  currentQuizIndex: number;
+  setCurrentQuizIndex: (index: number) => void;
+  tempName: string;
+  setTempName: (name: string) => void;
+  jobSort: 'salary' | 'fee' | 'education';
+  setJobSort: (sort: 'salary' | 'fee' | 'education') => void;
+  freelanceSort: 'default' | 'salary';
+  setFreelanceSort: (sort: 'default' | 'salary') => void;
+  marketTab: 'Apparel' | 'Vehicle' | 'House';
+  setMarketTab: (tab: 'Apparel' | 'Vehicle' | 'House') => void;
+  jobEduFilter: EducationLevel | 'All';
+  setJobEduFilter: (filter: EducationLevel | 'All') => void;
+  notification: string | null;
+  setNotification: (msg: string | null) => void;
+  quizAnswers: string[];
+  setQuizAnswers: (answers: string[]) => void;
+  currentQuizText: string;
+  setCurrentQuizText: (text: string) => void;
+  expandedCareerSection: 'main' | 'freelance' | 'none';
+  setExpandedCareerSection: (section: 'main' | 'freelance' | 'none') => void;
+  expandedLibrarySection: 'skills' | 'books' | 'none';
+  setExpandedLibrarySection: (section: 'skills' | 'books' | 'none') => void;
+  expandedStudySection: 'current' | 'enroll' | 'none';
+  setExpandedStudySection: (section: 'current' | 'enroll' | 'none') => void;
+  expandedAssetsSection: 'lifestyle' | 'market' | 'inventory' | 'none';
+  setExpandedAssetsSection: (section: 'lifestyle' | 'market' | 'inventory' | 'none') => void;
+  scrollContainerRef: React.RefObject<HTMLDivElement>;
+  quizInputRef: React.RefObject<HTMLTextAreaElement>;
+  showNotification: (msg: string) => void;
+  triggerMoneyChange: (amount: number, type: 'income' | 'expense') => void;
+  togglePause: () => void;
+  dailyStats: any;
+  netWorth: number;
+  sortedJobs: Career[];
+  validateApplyJob: (job: Career) => boolean;
+  applyJob: (job: Career) => void;
+  confirmApplyJob: (job: Career) => void;
+  startInterview: () => void;
+  submitInterviewAnswer: (answerIdx: number) => void;
+  resignJob: () => void;
+  applyFreelance: (job: PartTimeJob) => void;
+  refreshFreelanceMarket: () => void;
+  quitFreelance: () => void;
+  startEducation: (level: EducationLevel, type: EducationType, majorId?: string) => void;
+  payTuition: () => void;
+  toggleIntensiveStudy: () => void;
+  toggleEducationPause: () => void;
+  startLearningSkill: (skill: Skill) => void;
+  buyAsset: (asset: LifeAsset) => void;
+  sellAsset: (id: string) => void;
+  readBook: (id: string) => void;
+  setLifestyleLevel: (type: 'food' | 'transport' | 'rent', level: number) => void;
+  handleEventOption: (option: EventOption) => void;
+  closeEventResult: () => void;
+  takeEducationExam: () => void;
+  retakeEducationExam: () => void;
+  bribeEducationExam: () => void;
+  takeSkillExam: (onStepChange?: (step: string | null) => void) => Promise<void>;
+  retakeSkillExam: () => void;
+  bribeSkillExam: () => void;
+  bribeHSExam: () => void;
+  submitHSExamAnswer: (answerIdx: number) => void;
+  resetGame: () => void;
+  finishQuiz: (finalAnswers: string[]) => void;
+  confirmDialog: { title: string; message: string; onConfirm: () => void } | null;
+  setConfirmDialog: (dialog: { title: string; message: string; onConfirm: () => void } | null) => void;
+  RETAKE_FEE: number;
+}
+
+const GameContext = createContext<GameContextType | undefined>(undefined);
+
+export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [life, setLife] = useState<LifeState>(() => {
+    return {
+      ...INITIAL_LIFE_STATE,
+      availablePartTimeJobs: generateRandomJobs(INITIAL_LIFE_STATE.lifestyle.transportLevel, [], []),
+      availableBooks: generateLibraryBooks([]),
+      lifestyle: {
+        ...INITIAL_LIFE_STATE.lifestyle
+      }
+    };
+  });
+
+  const [activeTab, setActiveTab] = useState<'overview' | 'career' | 'activities' | 'library' | 'assets' | 'wiki'>('overview');
+  const [bookCategoryFilter, setBookCategoryFilter] = useState<string>('All');
+  const [gamePhase, setGamePhase] = useState<'menu' | 'playing'>('menu');
+  const [menuStep, setMenuStep] = useState<number>(0); 
+  const [currentQuizIndex, setCurrentQuizIndex] = useState<number>(0);
+  const [tempName, setTempName] = useState<string>('');
+  const [jobSort, setJobSort] = useState<'salary' | 'fee' | 'education'>('salary');
+  const [freelanceSort, setFreelanceSort] = useState<'default' | 'salary'>('default');
+  const [marketTab, setMarketTab] = useState<'Apparel' | 'Vehicle' | 'House'>('Apparel');
+  const [jobEduFilter, setJobEduFilter] = useState<EducationLevel | 'All'>('All');
+  const [notification, setNotification] = useState<string | null>(null);
+  const [quizAnswers, setQuizAnswers] = useState<string[]>([]);
+  const [currentQuizText, setCurrentQuizText] = useState<string>('');
+  const [expandedCareerSection, setExpandedCareerSection] = useState<'main' | 'freelance' | 'none'>('none');
+  const [expandedLibrarySection, setExpandedLibrarySection] = useState<'skills' | 'books' | 'none'>('skills');
+  const [expandedStudySection, setExpandedStudySection] = useState<'current' | 'enroll' | 'none'>('current');
+  const [expandedAssetsSection, setExpandedAssetsSection] = useState<'lifestyle' | 'market' | 'inventory' | 'none'>('lifestyle');
+
+  const [confirmDialog, setConfirmDialog] = useState<{ title: string; message: string; onConfirm: () => void } | null>(null);
+
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const quizInputRef = useRef<HTMLTextAreaElement>(null);
+
+  const showNotification = (msg: string) => {
+    setNotification(msg);
+    setTimeout(() => setNotification(null), 3000);
+  };
+
+  const triggerMoneyChange = (amount: number, type: 'income' | 'expense') => {
+    setLife(prev => ({
+      ...prev,
+      lastTransaction: { amount, time: prev.time, type }
+    }));
+  };
+
+  const togglePause = () => {
+    setLife(prev => ({ ...prev, isPaused: !prev.isPaused }));
+  };
+
+  const dailyStats = useMemo(() => {
+    const jobGross = life.currentJob ? life.currentJob.salary : 0;
+    const iqMultiplier = 1 + Math.max(0, (life.iq - 100) * 0.001);
+    const jobGrossAdjusted = Math.floor(jobGross * iqMultiplier);
+
+    const ptIncome = life.currentPartTime ? life.currentPartTime.salary : 0;
+    const allowance = (life.time < 360 && !life.lifestyle.hasBeenKickedOut) ? 20000 : 0;
+
+    let jobTax = 0;
+    const monthlyJobIncome = jobGrossAdjusted * 30;
+    if (monthlyJobIncome > 30000000) jobTax = Math.floor(jobGrossAdjusted * 0.2);
+    else if (monthlyJobIncome > 10000000) jobTax = Math.floor(jobGrossAdjusted * 0.1);
+
+    const hasEliteBuff = life.skills.includes('elite_network');
+    const jobNet = hasEliteBuff ? Math.floor((jobGrossAdjusted - jobTax) * 1.15) : (jobGrossAdjusted - jobTax);
+
+    const income = jobNet + ptIncome + allowance;
+
+    const assetMaintenance = life.assets.reduce((acc, a) => acc + a.dailyMaintenanceCost, 0);
+    const hasHouse = life.assets.some(a => a.type === 'House');
+
+    const foodCost = FOOD_LEVELS[life.lifestyle.foodLevel].cost;
+    const rentLevel = life.lifestyle.rentLevel;
+    const rentCost = hasHouse ? 0 : RENT_LEVELS[rentLevel].cost;
+    const transportCost = TRANSPORT_LEVELS[life.lifestyle.transportLevel].cost;
+    const clothesCost = life.time < 360 ? 0 : DAILY_CONSUMPTION.clothes_maint;
+    const livingAloneCost = life.lifestyle.hasBeenKickedOut ? 50000 : 0;
+
+    const intensiveStudyCost = (life.activeEducation && life.activeEducation.isIntensive && !life.activeEducation.isPaused) ? 50000 : 0;
+
+    const consumption = foodCost + clothesCost + rentCost + transportCost;
+    const hasFinanceBuff = life.skills.includes('finance_mindset');
+    const hasSystemsThinking = life.skills.includes('systems_thinking');
+    const agingCost = life.time > 5400 ? 166666 : 0;
+    const finalConsumption = hasFinanceBuff ? (consumption + livingAloneCost) * 0.9 : (consumption + livingAloneCost);
+    const finalAssetMaintenance = hasSystemsThinking ? assetMaintenance * 0.85 : assetMaintenance;
+    const expenses = finalAssetMaintenance + finalConsumption + intensiveStudyCost + agingCost;
+    
+    return {
+      income, expenses, balance: income - expenses, consumption: expenses,
+      jobGross, jobTax, jobNet, ptIncome, allowance,
+      foodCost, rentCost, transportCost, clothesCost, livingAloneCost,
+      intensiveStudyCost, assetMaintenance, agingCost, hasFinanceBuff
+    };
+  }, [life.currentJob, life.currentPartTime, life.assets, life.time, life.lifestyle, life.skills, life.activeEducation, life.iq]);
+
+  const netWorth = useMemo(() => {
+    const assetsValue = life.assets.reduce((acc, a) => acc + a.price, 0);
+    return life.money + assetsValue;
+  }, [life.assets, life.money]);
+
+  const sortedJobs = useMemo(() => {
+    let result = [...JOBS];
+    if (jobEduFilter !== 'All') {
+      result = result.filter(j => j.requiredEducation === jobEduFilter);
+    }
+    const eduRanks: Record<EducationLevel, number> = { 'JuniorHigh': 0, 'Highschool': 1, 'Vocational': 2, 'University': 3, 'PHD': 4 };
+
+    const isFullyQualified = (job: any) => {
+      const isEduQualified = eduRanks[life.education] >= eduRanks[job.requiredEducation as EducationLevel];
+      const hasSkill = !job.requiredSkill || life.skills.includes(job.requiredSkill);
+      const hasAssets = !job.requiredAssetTypes || job.requiredAssetTypes.every((type: string) => life.assets.some(a => a.type === type));
+      return isEduQualified && hasSkill && hasAssets;
+    };
+
+    result.sort((a, b) => {
+      const qA = isFullyQualified(a);
+      const qB = isFullyQualified(b);
+      if (qA && !qB) return -1;
+      if (!qA && qB) return 1;
+
+      if (jobSort === 'salary') return b.salary - a.salary;
+      if (jobSort === 'fee') return (a.applicationFee || 0) - (b.applicationFee || 0);
+      if (jobSort === 'education') return eduRanks[b.requiredEducation] - eduRanks[a.requiredEducation];
+      return 0;
+    });
+
+    return result;
+  }, [jobEduFilter, jobSort, life.education, life.skills, life.assets]);
+
+  // --- GAME LOOP ---
+  useEffect(() => {
+    if (gamePhase !== 'playing' || life.isGameOver || life.isRetired || life.activeEvent || life.eventResult || life.isPaused) return;
+    const interval = setInterval(() => {
+      setLife(prev => {
+        if (prev.isGameOver || prev.isRetired || prev.activeEvent || prev.eventResult || prev.isPaused) return prev;
+        if (prev.examState?.isExamining) return prev;
+
+        const newTime = prev.time + 1;
+        const currentAge = 15 + Math.floor(newTime / 360);
+        
+        if (currentAge >= 60) {
+          return {
+            ...prev,
+            time: newTime,
+            isRetired: true,
+            history: [...prev.history, `[Ngày ${newTime}] Chúc mừng! Bạn đã chính thức về hưu ở tuổi 60. Hãy tận hưởng thành quả lao động của mình.`].slice(-50)
+          };
+        }
+
+        let newExamState = prev.examState;
+        const isHighSchool = prev.activeEducation?.level === 'Highschool';
+        let updatedActiveEducation = prev.activeEducation;
+        let intensiveStudyCost = 0;
+        let iqGain = 0;
+        let eqGain = 0;
+
+        if (updatedActiveEducation && !updatedActiveEducation.isPaused && (!updatedActiveEducation.status || updatedActiveEducation.status === 'studying') && !prev.examState) {
+          const baseSpeed = updatedActiveEducation.isIntensive ? 2 : 1;
+          const finalStudySpeed = baseSpeed * getStudySpeed(prev);
+          intensiveStudyCost = updatedActiveEducation.isIntensive ? 50000 : 0;
+
+          updatedActiveEducation = {
+            ...updatedActiveEducation,
+            totalDaysStudied: (updatedActiveEducation.totalDaysStudied || 0) + finalStudySpeed
+          };
+
+          const isPrivateActual = updatedActiveEducation.type === 'Private';
+          if (isPrivateActual && newTime % 20 === 0) {
+            iqGain = Math.random() < 0.5 ? 1 : 0;
+            eqGain = Math.random() < 0.5 ? 1 : 0;
+          }
+        }
+
+        const hsElapsed = updatedActiveEducation?.level === 'Highschool' ? (updatedActiveEducation.totalDaysStudied || 0) : 0;
+        const targetGrade = hsElapsed >= 360 ? 12 : hsElapsed >= 240 ? 11 : hsElapsed >= 120 ? 10 : 0;
+        const canTriggerHSExam = isHighSchool && targetGrade > 0 && !prev.passedGrades.includes(targetGrade) && !prev.examState && updatedActiveEducation?.status !== 'failed_exam' && !updatedActiveEducation?.isPaused;
+
+        if (canTriggerHSExam) {
+          newExamState = {
+            isExamining: false,
+            currentExamQuestionIndex: 0,
+            strikes: 0,
+            semesterToRepeat: null,
+            grade: targetGrade
+          };
+        }
+
+        const baseJobGross = prev.currentJob ? prev.currentJob.salary : 0;
+        const iqMultiplierLoop = 1 + Math.max(0, (prev.iq - 100) * 0.001);
+        const jobGross = Math.floor(baseJobGross * iqMultiplierLoop);
+        const ptIncome = prev.currentPartTime ? prev.currentPartTime.salary : 0;
+        const allowance = (prev.time < 360 && !prev.lifestyle.hasBeenKickedOut) ? 20000 : 0;
+
+        let jobTax = 0;
+        const monthlyJobIncome = jobGross * 30;
+        if (monthlyJobIncome > 30000000) jobTax = Math.floor(jobGross * 0.2);
+        else if (monthlyJobIncome > 10000000) jobTax = Math.floor(jobGross * 0.1);
+
+        const hasEliteBuff = prev.skills.includes('elite_network');
+        const jobNet = hasEliteBuff ? Math.floor((jobGross - jobTax) * 1.15) : (jobGross - jobTax);
+        const dailyIncome = jobNet + ptIncome + allowance;
+
+        const assetMaintenance = prev.assets.reduce((acc, a) => acc + a.dailyMaintenanceCost, 0);
+        const hasHouse = prev.assets.some(a => a.type === 'House');
+
+        let hasBeenKickedOut = prev.lifestyle.hasBeenKickedOut;
+        let foodLevel = prev.lifestyle.foodLevel;
+        let rentLevel = prev.lifestyle.rentLevel;
+        let transportLevel = prev.lifestyle.transportLevel;
+
+        if (!hasBeenKickedOut && newTime >= KICK_OUT_TIME) {
+          hasBeenKickedOut = true;
+          if (foodLevel < 2) foodLevel = 2;
+          if (rentLevel === 0 && !hasHouse) rentLevel = 1;
+        }
+
+        const foodCost = FOOD_LEVELS[foodLevel].cost;
+        const rentCost = hasHouse ? 0 : RENT_LEVELS[rentLevel].cost;
+        const transportCost = TRANSPORT_LEVELS[transportLevel].cost;
+        const clothesCost = newTime < 360 ? 0 : DAILY_CONSUMPTION.clothes_maint;
+        const consumption = foodCost + clothesCost + rentCost + transportCost;
+        const livingAloneCost = hasBeenKickedOut ? 50000 : 0;
+
+        const hasFinanceBuff = prev.skills.includes('finance_mindset');
+        const finalConsumption = hasFinanceBuff ? (consumption + livingAloneCost) * 0.9 : (consumption + livingAloneCost);
+        const dailyExpenses = assetMaintenance + finalConsumption + intensiveStudyCost + (newTime > 5400 ? 166666 : 0);
+        let newMoney = prev.money + dailyIncome - dailyExpenses;
+
+        let isGameOver = prev.isGameOver;
+        if (newMoney <= -5000000) {
+          isGameOver = true;
+          showNotification("BẠN ĐÃ PHÁ SẢN! Trò chơi kết thúc do nợ vượt quá 5,000,000 VND.");
+        }
+
+        let newState = {
+          ...prev,
+          time: newTime,
+          money: newMoney,
+          isGameOver,
+          iq: prev.iq + iqGain,
+          eq: prev.eq + eqGain,
+          examState: newExamState,
+          activeEducation: updatedActiveEducation,
+          lifestyle: {
+            ...prev.lifestyle,
+            hasBeenKickedOut,
+            foodLevel,
+            rentLevel,
+            transportLevel
+          },
+          lastIncomeSurplus: dailyIncome > 0 ? (dailyIncome - dailyExpenses) : 0,
+          lastTransaction: (prev.lastTransaction && newTime > prev.lastTransaction.time + 1) ? null : prev.lastTransaction
+        };
+
+        const freelancerInterval = 90 + (prev.lifestyle.foodLevel * 15);
+        if (newTime % freelancerInterval === 0) {
+          newState.availablePartTimeJobs = generateRandomJobs(prev.lifestyle.transportLevel, prev.assets, prev.skills);
+        }
+
+        if (newTime % 180 === 0) {
+          newState.availableBooks = generateLibraryBooks(prev.readBookNames);
+        }
+
+        if (newTime % 50 === 0 && Math.random() < 0.3) {
+          const possibleEvents = RANDOM_EVENTS.filter(e => {
+            const meetsJobReq = !e.requiresJob || prev.currentJob;
+            const notTriggeredBefore = !prev.oneTimeEventsTriggered.includes(e.id);
+            return meetsJobReq && notTriggeredBefore;
+          });
+
+          if (possibleEvents.length > 0) {
+            const specialIds = ['event_lake_encounter', 'event_acceptance_mirror', 'event_kind_neighbor', 'event_broken_bike_help'];
+            const weightedPool: RandomEvent[] = [];
+            possibleEvents.forEach(e => {
+              const weight = specialIds.includes(e.id) ? 15 : 1;
+              for (let i = 0; i < weight; i++) weightedPool.push(e);
+            });
+            const event = weightedPool[Math.floor(Math.random() * weightedPool.length)];
+            newState.activeEvent = event;
+            newState.oneTimeEventsTriggered = [...prev.oneTimeEventsTriggered, event.id];
+          }
+        }
+
+        if (prev.currentPartTime) {
+          const ptElapsed = newTime - (prev.currentPartTime.startTime || 0);
+          if (ptElapsed >= prev.currentPartTime.duration) {
+            newState.currentPartTime = null;
+            newState.history = [...prev.history, `[Ngày ${newTime}] Công việc "${prev.currentPartTime.name}" đã kết thúc/hết hợp đồng.`].slice(-50);
+          }
+        }
+
+        if (newState.autoFreelance && newState.skills.includes('time_management') && !newState.currentPartTime && newState.availablePartTimeJobs.length > 0) {
+          const hasTransport = newState.lifestyle.transportLevel > 0 || newState.assets.some(a => a.type.startsWith('Vehicle_'));
+          if (hasTransport) {
+            const qualifiedJobs = newState.availablePartTimeJobs.filter(job => {
+              const hasSkill = !job.requiredSkill || newState.skills.includes(job.requiredSkill);
+              const hasAssets = !job.requiredAssetTypes || job.requiredAssetTypes.every(type => newState.assets.some(a => a.type === type));
+              return hasSkill && hasAssets;
+            });
+            if (qualifiedJobs.length > 0) {
+              const bestJob = qualifiedJobs.sort((a, b) => b.salary - a.salary)[0];
+              newState.currentPartTime = { ...bestJob, startTime: newTime };
+              newState.availablePartTimeJobs = newState.availablePartTimeJobs.filter(j => j.id !== bestJob.id);
+              newState.history = [...newState.history, `[Ngày ${newTime}] Tự động nhận việc: ${bestJob.name}.`].slice(-50);
+            }
+          }
+        }
+
+        if (newState.activeEducation && (!newState.activeEducation.status || newState.activeEducation.status === 'studying')) {
+          const elapsed = newState.activeEducation.totalDaysStudied || 0;
+          const daysPaidFor = newState.activeEducation.daysPaidFor || 0;
+          const totalCost = EDUCATION_TYPES[newState.activeEducation.level][newState.activeEducation.type].cost;
+          if (totalCost > 0 && elapsed >= daysPaidFor && elapsed < newState.activeEducation.duration) {
+            newState.activeEducation = { ...newState.activeEducation, status: 'awaiting_tuition' };
+            showNotification("Đến hạn đóng học phí! Hãy vào tab Học tập để thanh toán.");
+          } else if (totalCost === 0 && elapsed >= daysPaidFor) {
+            newState.activeEducation = { ...newState.activeEducation, daysPaidFor: daysPaidFor + 90 };
+          } else if (elapsed >= newState.activeEducation.duration) {
+            newState.activeEducation = { ...newState.activeEducation, status: 'ready_for_exam' };
+            newState.history = [...prev.history, `[Ngày ${newTime}] Bạn đã hoàn thành chương trình học ${EDUCATION_LABELS[newState.activeEducation.level]}. Hãy tham gia kỳ thi tốt nghiệp!`].slice(-50);
+          }
+        }
+
+        if (prev.activeLearning && (!prev.activeLearning.status || prev.activeLearning.status === 'studying')) {
+          const currentProgress = prev.activeLearning.progress || 0;
+          const newProgress = currentProgress + getStudySpeed(prev);
+          newState.activeLearning = { ...prev.activeLearning, progress: newProgress };
+          if (newProgress >= prev.activeLearning.duration) {
+            newState.activeLearning = { ...newState.activeLearning, status: 'ready_for_exam' };
+            newState.history = [...prev.history, `[Ngày ${newTime}] Đã hoàn thành khóa học kỹ năng. Hãy thực hiện bài kiểm tra cuối khóa!`].slice(-50);
+          }
+        }
+
+        if (prev.pendingJobApplication) {
+          const app = prev.pendingJobApplication;
+          const job = JOBS.find(j => j.id === app.jobId);
+          if (job) {
+            if (app.status === 'pending' && newTime >= app.applyTime + app.waitDuration) {
+              newState.pendingJobApplication = { ...app, status: 'interview_ready' };
+            }
+            if (app.status === 'accepted' && newTime >= (app.scheduledStartTime || 0)) {
+              newState.currentJob = job;
+              newState.lifestyle = {
+                ...newState.lifestyle,
+                hasBeenKickedOut: true,
+                foodLevel: newState.lifestyle.foodLevel === 0 ? 1 : newState.lifestyle.foodLevel,
+                rentLevel: (!hasHouse && newState.lifestyle.rentLevel === 0) ? 2 : newState.lifestyle.rentLevel,
+              };
+              newState.history = [...prev.history, `[Ngày ${newTime}] Chính thức bắt đầu công việc: ${job.name}. Bạn đã chuyển ra ở riêng và tự lo sinh hoạt.`].slice(-50);
+              newState.pendingJobApplication = null;
+            }
+          }
+        }
+
+        if (prev.currentJob || prev.currentPartTime) {
+          const currentJobObj = prev.currentJob || prev.currentPartTime;
+          if (currentJobObj) {
+            const currentJobKey = prev.currentJob ? currentJobObj.id : currentJobObj.name;
+            const currentExp = (prev.jobExperience[currentJobKey] || 0) + 1;
+            newState.jobExperience = { ...prev.jobExperience, [currentJobKey]: currentExp };
+            if (currentJobObj.rewardSkill && currentExp === currentJobObj.daysToReward && !prev.skills.includes(currentJobObj.rewardSkill)) {
+              const rewardedSkillObj = SKILLS.find(s => s.id === currentJobObj.rewardSkill);
+              if (rewardedSkillObj) {
+                newState.skills = [...prev.skills, currentJobObj.rewardSkill];
+                newState.history = [...prev.history, `[Ngày ${newTime}] Chúc mừng! Bạn đã nắm vững công việc "${currentJobObj.name}" và học được kỹ năng: ${rewardedSkillObj.name}!`].slice(-50);
+              }
+            }
+          }
+        }
+
+        return newState;
+      });
+    }, TICK_INTERVAL);
+    return () => clearInterval(interval);
+  }, [gamePhase, life.isGameOver, life.isRetired, life.activeEvent, life.eventResult, life.isPaused]);
+
+  // --- ACTIONS ---
+  const validateApplyJob = (job: Career) => {
+    if (life.currentJob?.id === job.id) { showNotification("Bạn đã đang làm công việc này rồi!"); return false; }
+    if (life.pendingJobApplication) { showNotification("Bạn đang có một đơn ứng tuyển chưa hoàn tất!"); return false; }
+    const lastRejection = life.jobRejections[job.id];
+    if (lastRejection && life.time < lastRejection + 30) { showNotification(`Bạn vừa bị từ chối tại đây. Hãy chờ thêm ${lastRejection + 30 - life.time} ngày để nộp lại.`); return false; }
+    const hasTransport = life.lifestyle.transportLevel > 0 || life.assets.some(a => a.type.startsWith('Vehicle_'));
+    if (!hasTransport) { showNotification("Bạn cần phương tiện đi làm! Hãy mua xe trong tab 'Tài sản' hoặc chọn 'Xe buýt' trong mục 'Lối sống'."); return false; }
+    if (job.requiredAssetTypes) {
+      for (const type of job.requiredAssetTypes) {
+        if (!life.assets.some(a => a.type === type)) { showNotification(`Bạn thiếu công cụ/trang phục yêu cầu: ${getAssetTypeLabel(type)}`); return false; }
+      }
+    }
+    if (job.requiredSkill && !life.skills.includes(job.requiredSkill)) { showNotification(`Bạn thiếu kỹ năng yêu cầu: ${SKILLS.find(s => s.id === job.requiredSkill)?.name}`); return false; }
+    const fee = job.applicationFee || 0;
+    if (life.money < fee) { showNotification(`Không đủ tiền nộp lệ phí ứng tuyển (${fee.toLocaleString()}đ)!`); return false; }
+    const eduRanks: Record<EducationLevel, number> = { 'JuniorHigh': 0, 'Highschool': 1, 'Vocational': 2, 'University': 3, 'PHD': 4 };
+    if (eduRanks[life.education] < eduRanks[job.requiredEducation]) { showNotification("Bằng cấp của bạn không đáp ứng yêu cầu của vị trí này!"); return false; }
+    if (life.activeEducation && !life.activeEducation.isPaused) { showNotification("Bạn đang đi học. Vui lòng Tạm dừng / Bảo lưu chương trình học trước khi ứng tuyển!"); return false; }
+
+    return true; 
+  };
+
+  const applyJob = (job: Career) => {
+    const canApply = validateApplyJob(job);
+    if (canApply) {
+      setConfirmDialog({
+        title: "Xác nhận ứng tuyển",
+        message: `Bạn muốn nộp đơn vào vị trí ${job.name} tại ${job.company}? Lệ phí hồ sơ là ${job.applicationFee?.toLocaleString() || 0}đ.`,
+        onConfirm: () => {
+          confirmApplyJob(job);
+        }
+      });
+    }
+  };
+
+  const confirmApplyJob = (job: Career) => {
+    const fee = job.applicationFee || 0;
+    const transportWaitReduction = life.lifestyle.transportLevel >= 4 ? 2 : life.lifestyle.transportLevel >= 3 ? 1 : 0;
+    setLife(prev => ({
+      ...prev,
+      money: prev.money - fee,
+      pendingJobApplication: {
+        jobId: job.id,
+        applyTime: prev.time,
+        waitDuration: Math.max(1, (Math.floor(Math.random() * 4) + 3) - transportWaitReduction),
+        status: 'pending'
+      },
+      history: [...prev.history, `[Ngày ${prev.time}] Đã nộp đơn ứng tuyển: ${job.name}. Lệ phí hồ sơ: ${fee.toLocaleString()}đ.`].slice(-50)
+    }));
+    triggerMoneyChange(fee, 'expense');
+  };
+
+  const startInterview = () => {
+    if (!life.pendingJobApplication || life.pendingJobApplication.status !== 'interview_ready') return;
+    setLife(prev => ({
+      ...prev,
+      interviewState: {
+        jobId: prev.pendingJobApplication!.jobId,
+        isInterviewing: true,
+        currentQuestionIndex: 0,
+        strikes: 0
+      }
+    }));
+  };
+
+  const submitInterviewAnswer = (answerIdx: number) => {
+    if (!life.interviewState) return;
+    const questions = INTERVIEW_QUESTIONS[life.interviewState.jobId] || INTERVIEW_QUESTIONS.default;
+    const question = questions[life.interviewState.currentQuestionIndex];
+    const isCorrect = answerIdx === question.correct;
+
+    const eqStrikeBonus = Math.floor(Math.max(0, life.eq - 100) / 10);
+    const singingBuff = life.skills.includes('singing_skill') ? 1 : 0;
+    const eliteBuff = life.skills.includes('elite_network') ? 2 : 0;
+    const systemsThinkingBonus = life.skills.includes('systems_thinking') ? 1 : 0;
+    const maxInterviewStrikes = 2 + (life.lifestyle.rentLevel >= 3 ? 2 : life.lifestyle.rentLevel >= 2 ? 1 : 0) + eqStrikeBonus + singingBuff + eliteBuff + systemsThinkingBonus;
+
+    if (isCorrect) {
+      if (life.interviewState.currentQuestionIndex >= questions.length - 1) {
+        setLife(prev => ({
+          ...prev,
+          interviewState: null,
+          pendingJobApplication: prev.pendingJobApplication ? {
+            ...prev.pendingJobApplication,
+            status: 'accepted',
+            scheduledStartTime: prev.time + Math.floor(Math.random() * 3) + 2
+          } : null,
+          history: [...prev.history, `[Ngày ${prev.time}] Phỏng vấn thành công cho vị trí ${JOBS.find(j => j.id === prev.interviewState?.jobId)?.name}. Chờ ngày đi làm.`].slice(-50)
+        }));
+        showNotification("Phỏng vấn thành công! Bạn sẽ bắt đầu đi làm sau vài ngày.");
+      } else {
+        setLife(prev => ({
+          ...prev,
+          interviewState: prev.interviewState ? {
+            ...prev.interviewState,
+            currentQuestionIndex: prev.interviewState.currentQuestionIndex + 1
+          } : null
+        }));
+      }
+    } else {
+      const newStrikes = life.interviewState.strikes + 1;
+      if (newStrikes >= maxInterviewStrikes) {
+        const jobId = life.interviewState.jobId;
+        setLife(prev => ({
+          ...prev,
+          interviewState: null,
+          jobRejections: { ...prev.jobRejections, [jobId]: prev.time },
+          pendingJobApplication: { ...prev.pendingJobApplication!, status: 'rejected' },
+          history: [...prev.history, `[Ngày ${prev.time}] Phỏng vấn thất bại tại ${JOBS.find(j => j.id === jobId)?.name}.`].slice(-50)
+        }));
+        showNotification("Bạn đã trượt buổi phỏng vấn.");
+      } else {
+        setLife(prev => ({
+          ...prev,
+          interviewState: prev.interviewState ? { ...prev.interviewState, strikes: newStrikes } : null
+        }));
+        showNotification("Câu trả lời chưa thuyết phục...");
+      }
+    }
+  };
+
+  const resignJob = () => {
+    if (!life.currentJob) return;
+    const jobName = life.currentJob.name;
+    setLife(prev => ({
+      ...prev,
+      currentJob: null,
+      history: [...prev.history, `[Ngày ${prev.time}] Bạn đã nghỉ việc tại ${jobName}.`].slice(-50)
+    }));
+    showNotification("Đã nghỉ việc.");
+  };
+
+  const applyFreelance = (job: PartTimeJob) => {
+    if (life.currentPartTime) { showNotification("Bạn đang có một công việc Freelance chưa hoàn thành!"); return; }
+    const hasTransport = life.lifestyle.transportLevel > 0 || life.assets.some(a => a.type.startsWith('Vehicle_'));
+    if (!hasTransport) { showNotification("Bạn cần phương tiện đi làm! Hãy mua xe trong tab 'Tài sản' hoặc chọn 'Xe buýt' trong mục 'Lối sống'."); return; }
+    if (job.requiredAssetTypes) {
+      for (const type of job.requiredAssetTypes) {
+        if (!life.assets.some(a => a.type === type)) { showNotification(`Cần sở hữu ít nhất một loại ${getAssetTypeLabel(type)} phù hợp!`); return; }
+      }
+    }
+    setLife(prev => ({
+      ...prev,
+      currentPartTime: { ...job, startTime: prev.time },
+      availablePartTimeJobs: prev.availablePartTimeJobs.filter(j => j.id !== job.id),
+      history: [...prev.history, `[Ngày ${prev.time}] Nhận việc Freelance: ${job.name}.`].slice(-50)
+    }));
+    showNotification(`Đã nhận việc: ${job.name}`);
+  };
+
+  const refreshFreelanceMarket = () => {
+    if (life.money < BROKER_FEE) { showNotification("Không đủ tiền thuê môi giới!"); return; }
+    setLife(prev => ({
+      ...prev,
+      money: prev.money - BROKER_FEE,
+      availablePartTimeJobs: generateRandomJobs(prev.lifestyle.transportLevel, prev.assets, prev.skills),
+      transactions: [...prev.transactions, { time: prev.time, amount: -BROKER_FEE, description: 'Thuê môi giới việc làm', type: 'expense' }].slice(-30),
+      history: [...prev.history, `[Ngày ${prev.time}] Đã thuê môi giới tìm việc mới (-${BROKER_FEE.toLocaleString()} VND).`].slice(-50)
+    }));
+    triggerMoneyChange(BROKER_FEE, 'expense');
+    showNotification("Đã làm mới danh sách việc làm!");
+  };
+
+  const quitFreelance = () => {
+    if (!life.currentPartTime) return;
+    setLife(prev => ({
+      ...prev,
+      currentPartTime: null,
+      history: [...prev.history, `[Ngày ${prev.time}] Bạn đã bỏ dở việc Freelance giữa chừng.`].slice(-50)
+    }));
+    showNotification("Đã nghỉ việc Freelance.");
+  };
+
+  const startEducation = (level: EducationLevel, type: EducationType, majorId?: string) => {
+    if (life.activeEducation) { showNotification("Bạn đang theo học một chương trình khác!"); return; }
+    const edu = EDUCATION_TYPES[level][type];
+    const totalTerms = Math.ceil(edu.duration / 90);
+    const termCost = totalTerms > 0 ? Math.floor(edu.cost / totalTerms) : 0;
+    if (life.money < termCost) { showNotification(`Bạn không đủ tiền để nộp học phí kỳ đầu (${termCost.toLocaleString()}đ)!`); return; }
+    const eduRanks: Record<EducationLevel, number> = { 'JuniorHigh': 0, 'Highschool': 1, 'Vocational': 2, 'University': 3, 'PHD': 4 };
+    const currentEduRank = eduRanks[life.education];
+    if (level === 'Highschool' && currentEduRank < 0) { showNotification("Cần tốt nghiệp Cấp 2 (THCS) trước!"); return; }
+    if ((level === 'University' || level === 'Vocational') && currentEduRank < 1) { showNotification("Cần tốt nghiệp Cấp 3 (THPT) trước!"); return; }
+    if (level === 'PHD' && currentEduRank < 3) { showNotification("Cần tốt nghiệp Đại học trước!"); return; }
+
+    setLife(prev => ({
+      ...prev,
+      money: prev.money - termCost,
+      activeEducation: {
+        level, type, majorId, startTime: prev.time, duration: edu.duration,
+        totalDaysStudied: 0, status: 'studying', isIntensive: false, isPaused: false,
+        daysPaidFor: termCost > 0 ? 90 : edu.duration
+      },
+      history: [...prev.history, `[Ngày ${prev.time}] Đã nhập học ${EDUCATION_LABELS[level]} (${type === 'Public' ? 'Công lập' : 'Dân lập'}). Đã đóng học phí kỳ 1: ${termCost.toLocaleString()} VND.`].slice(-50)
+    }));
+    triggerMoneyChange(termCost, 'expense');
+    showNotification(`Đã nhập học ${EDUCATION_LABELS[level]}!`);
+  };
+
+  const payTuition = () => {
+    if (!life.activeEducation || life.activeEducation.status !== 'awaiting_tuition') return;
+    const { level, type, duration } = life.activeEducation;
+    const edu = EDUCATION_TYPES[level][type];
+    const totalTerms = Math.ceil(duration / 90);
+    const termCost = totalTerms > 0 ? Math.floor(edu.cost / totalTerms) : 0;
+    if (life.money < termCost) { showNotification(`Số dư không đủ để đóng học phí kỳ tiếp theo (${termCost.toLocaleString()}đ)!`); return; }
+
+    setLife(prev => ({
+      ...prev,
+      money: prev.money - termCost,
+      activeEducation: { ...prev.activeEducation!, status: 'studying', daysPaidFor: (prev.activeEducation!.daysPaidFor || 0) + 90 },
+      history: [...prev.history, `[Ngày ${prev.time}] Đã đóng học phí kỳ tiếp theo cho chương trình ${EDUCATION_LABELS[level]}: ${termCost.toLocaleString()}đ.`].slice(-50)
+    }));
+    triggerMoneyChange(termCost, 'expense');
+    showNotification("Đã đóng học phí thành công.");
+  };
+
+  const toggleIntensiveStudy = () => {
+    if (!life.activeEducation) return;
+    setLife(prev => {
+      const newValue = !prev.activeEducation!.isIntensive;
+      return {
+        ...prev,
+        activeEducation: { ...prev.activeEducation!, isIntensive: newValue },
+        history: [...prev.history, `[Ngày ${prev.time}] Bạn đã ${newValue ? 'bật' : 'tắt'} chế độ học tăng cường (x2 tốc độ, phí 50k/ngày).`].slice(-50)
+      };
+    });
+  };
+
+  const toggleEducationPause = () => {
+    if (!life.activeEducation) return;
+    if (life.currentJob && life.activeEducation.isPaused) { showNotification("Bạn đang đi làm toàn thời gian. Vui lòng nghỉ việc trước khi đi học lại!"); return; }
+    setLife(prev => {
+      const isPaused = !prev.activeEducation!.isPaused;
+      return {
+        ...prev,
+        activeEducation: { ...prev.activeEducation!, isPaused },
+        history: [...prev.history, `[Ngày ${prev.time}] ${isPaused ? 'Tạm dừng' : 'Tiếp tục'} chương trình học ${EDUCATION_LABELS[prev.activeEducation!.level]}.`].slice(-50)
+      };
+    });
+  };
+
+  const startLearningSkill = (skill: Skill) => {
+    if (life.activeLearning || life.skills.includes(skill.id)) return;
+    if (skill.prerequisiteSkillId && !life.skills.includes(skill.prerequisiteSkillId)) {
+      const prereq = SKILLS.find(s => s.id === skill.prerequisiteSkillId);
+      showNotification(`Bạn cần hoàn thành ${prereq?.name || 'kỹ năng tiền đề'} trước!`); return;
+    }
+    if (life.money < skill.cost) { showNotification('Số dư không đủ để học kỹ năng này!'); return; }
+    setLife(prev => ({
+      ...prev,
+      money: prev.money - skill.cost,
+      activeLearning: { skillId: skill.id, startTime: prev.time, duration: skill.duration, progress: 0, status: 'studying' },
+      history: [...prev.history, `[Ngày ${prev.time}] Bắt đầu học kỹ năng: ${skill.name}. Dự kiến mất ${skill.duration} ngày.`].slice(-50)
+    }));
+    triggerMoneyChange(skill.cost, 'expense');
+    showNotification(`Đã bắt đầu học: ${skill.name}`);
+  };
+
+  const buyAsset = (asset: LifeAsset) => {
+    if (life.money < asset.price) { showNotification("Không đủ tiền mua tài sản!"); return; }
+    setLife(prev => ({
+      ...prev,
+      money: prev.money - asset.price,
+      assets: [...prev.assets, asset],
+      transactions: [...prev.transactions, { time: prev.time, amount: -asset.price, description: `Mua tài sản: ${asset.name}`, type: 'expense' }].slice(-30),
+      history: [...prev.history, `[Ngày ${prev.time}] Đã mua ${asset.name}.`].slice(-50)
+    }));
+    triggerMoneyChange(asset.price, 'expense');
+    showNotification(`Đã mua: ${asset.name}`);
+  };
+
+  const sellAsset = (id: string) => {
+    const assetIdx = parseInt(id);
+    const asset = life.assets[assetIdx];
+    if (!asset) return;
+    const refund = Math.floor(asset.price * 0.7);
+    setLife(prev => {
+      const newState = { ...prev };
+      newState.money += refund;
+      if (asset.type === 'House') newState.lifestyle.rentLevel = newState.lifestyle.hasBeenKickedOut ? 2 : 0;
+      if (asset.type.startsWith('Vehicle_')) {
+        const remainingVehicles = prev.assets.filter((a, i) => i !== assetIdx && a.type.startsWith('Vehicle_'));
+        if (remainingVehicles.length === 0) newState.lifestyle.transportLevel = 0;
+      }
+      newState.assets = prev.assets.filter((_, idx) => idx !== assetIdx);
+      newState.transactions = [...prev.transactions, { time: prev.time, amount: refund, description: `Bán ${asset.name} (70%)`, type: 'income' }].slice(-30);
+      newState.history = [...prev.history, `[Ngày ${prev.time}] Đã thanh lý ${asset.name} và thu về ${refund.toLocaleString()}đ.`].slice(-50);
+      return newState;
+    });
+    triggerMoneyChange(refund, 'income');
+    showNotification(`Đã bán ${asset.name} và nhận ${refund.toLocaleString()}đ`);
+  };
+
+  const readBook = (id: string) => {
+    const assetIdx = parseInt(id);
+    const asset = life.assets[assetIdx];
+    if (!asset) return;
+    let iqGain = asset.type === 'Book_IQ' ? (asset.impact || 2) : 0;
+    let eqGain = asset.type === 'Book_EQ' ? (asset.impact || 2) : 0;
+    let skillRewardId = asset.rewardSkillId;
+
+    setLife(prev => {
+      const newState = { ...prev };
+      newState.iq += iqGain;
+      newState.eq += eqGain;
+      let historyMsg = `[Ngày ${prev.time}] Đã đọc xong cuốn "${asset.name}".`;
+      if (iqGain > 0) historyMsg += ` IQ +${iqGain}`;
+      if (eqGain > 0) historyMsg += ` EQ +${eqGain}`;
+      if (skillRewardId && !prev.skills.includes(skillRewardId)) {
+        newState.skills = [...prev.skills, skillRewardId];
+        const skillName = SKILLS.find(s => s.id === skillRewardId)?.name || skillRewardId;
+        historyMsg += ` Nhận kỹ năng mới: ${skillName}!`;
+      }
+      if (asset.triggerEventId && BOOK_EVENTS[asset.triggerEventId]) newState.activeEvent = BOOK_EVENTS[asset.triggerEventId];
+      newState.assets = prev.assets.filter((_, idx) => idx !== assetIdx);
+      newState.readBookNames = [...prev.readBookNames, asset.name];
+      newState.history = [...prev.history, historyMsg].slice(-50);
+      return newState;
+    });
+    showNotification(`Đã đọc xong: ${asset.name}`);
+  };
+
+  const setLifestyleLevel = (type: 'food' | 'transport' | 'rent', level: number) => {
+    setLife(prev => {
+      const field = type === 'food' ? 'foodLevel' : type === 'transport' ? 'transportLevel' : 'rentLevel';
+      return {
+        ...prev,
+        lifestyle: { ...prev.lifestyle, [field]: level },
+        history: [...prev.history, `[Ngày ${prev.time}] Đã điều chỉnh mức sống ${type === 'food' ? 'Ăn uống' : type === 'transport' ? 'Di chuyển' : 'Nhà ở'} lên mức mới.`].slice(-50)
+      };
+    });
+  };
+
+  const handleEventOption = (option: EventOption) => {
+    if (!life.activeEvent) return;
+    const event = life.activeEvent;
+    const moneyImpact = option.impact || 0;
+    const iqGain = option.iqImpact || 0;
+    const eqGain = option.eqImpact || 0;
+
+    setLife(prev => ({
+      ...prev,
+      money: prev.money + moneyImpact,
+      iq: prev.iq + iqGain,
+      eq: prev.eq + eqGain,
+      transactions: moneyImpact !== 0 ? [...prev.transactions, { time: prev.time, amount: moneyImpact, description: `Sự kiện: ${event.name}`, type: moneyImpact >= 0 ? 'income' : 'expense' }].slice(-30) : prev.transactions,
+      history: [...prev.history, `[SỰ KIỆN] ${event.name}: Bạn đã chọn "${option.text}".`].slice(-50),
+      activeEvent: null,
+      eventResult: { message: option.resultMessage || "Mọi chuyện đã xong.", event }
+    }));
+    if (moneyImpact !== 0) triggerMoneyChange(Math.abs(moneyImpact), moneyImpact >= 0 ? 'income' : 'expense');
+  };
+
+  const closeEventResult = () => setLife(prev => ({ ...prev, eventResult: null }));
+
+  const calculateExamSuccessChance = (level?: EducationLevel, isSkill = false) => {
+    const currentFoodBuff = life.lifestyle.foodLevel >= 5 ? 0.15 : life.lifestyle.foodLevel === 4 ? 0.10 : life.lifestyle.foodLevel === 3 ? 0.05 : 0;
+    const hasHouse = life.assets.some(a => a.type === 'House');
+    let rentBuff = hasHouse ? 0.30 : (life.lifestyle.rentLevel === 1 ? -0.10 : life.lifestyle.rentLevel === 2 ? 0.02 : life.lifestyle.rentLevel === 3 ? 0.05 : life.lifestyle.rentLevel === 4 ? 0.10 : life.lifestyle.rentLevel === 5 ? 0.15 : life.lifestyle.rentLevel === 6 ? 0.25 : 0);
+    const readingBuff = life.skills.includes('reading_books') ? 0.05 : 0;
+    const privateEduBuff = (life.activeEducation?.type === 'Private' && !isSkill) ? 0.15 : 0;
+
+    if (isSkill) return Math.min(0.98, Math.max(0.01, 0.8 + currentFoodBuff + rentBuff + readingBuff + (life.eq - 100) * 0.002));
+    if (level) {
+      const eduRanks: Record<EducationLevel, number> = { 'JuniorHigh': 0, 'Highschool': 1, 'Vocational': 2, 'University': 3, 'PHD': 4 };
+      return Math.min(0.98, Math.max(0.01, 0.85 - eduRanks[level] * 0.05 + currentFoodBuff + rentBuff + readingBuff + privateEduBuff + (life.iq - 100) * 0.002));
+    }
+    return 0;
+  };
+
+  const takeEducationExam = () => {
+    if (!life.activeEducation || life.activeEducation.status !== 'ready_for_exam') return;
+    const success = Math.random() < calculateExamSuccessChance(life.activeEducation.level);
+    if (success) {
+      setLife(prev => {
+        const newState = { ...prev };
+        newState.education = prev.activeEducation!.level;
+        if (prev.activeEducation!.level === 'Highschool' && !newState.lifestyle.hasBeenKickedOut) newState.lifestyle.foodLevel = 0;
+        let bonusMsg = '';
+        if (prev.activeEducation!.type === 'Private') {
+          newState.iq += 5; newState.eq += 5; bonusMsg = ' (Thưởng hệ Dân lập: +5 IQ, +5 EQ)';
+          if (['University', 'PHD'].includes(prev.activeEducation!.level) && !newState.skills.includes('elite_network')) { newState.skills = [...newState.skills, 'elite_network']; bonusMsg += ' + Mạng lưới Elite!'; }
+        }
+        newState.history = [...prev.history, `[Ngày ${prev.time}] Chúc mừng! Bạn đã thi đỗ tốt nghiệp ${EDUCATION_LABELS[prev.activeEducation!.level]}.${bonusMsg}`].slice(-50);
+        if (prev.activeEducation!.majorId) {
+          const major = [...MAJORS.Vocational, ...MAJORS.University, ...MAJORS.PHD].find(m => m.id === prev.activeEducation?.majorId);
+          if (major?.skillEarned && !newState.skills.includes(major.skillEarned)) newState.skills = [...newState.skills, major.skillEarned];
+        }
+        newState.activeEducation = null;
+        return newState;
+      });
+      showNotification(`Chúc mừng! Bạn đã tốt nghiệp ${EDUCATION_LABELS[life.activeEducation.level]}!`);
+    } else {
+      setLife(prev => ({
+        ...prev,
+        activeEducation: { ...prev.activeEducation!, status: 'failed_exam' },
+        history: [...prev.history, `[Ngày ${prev.time}] Bạn đã thi trượt kỳ thi ${EDUCATION_LABELS[prev.activeEducation!.level]}. Cần nộp ${RETAKE_FEE.toLocaleString()}đ để thi lại.`].slice(-50)
+      }));
+      showNotification(`Bạn đã thi trượt kỳ thi ${EDUCATION_LABELS[life.activeEducation.level]}!`);
+    }
+  };
+
+  const bribeEducationExam = () => {
+    if (!life.activeEducation || (life.activeEducation.status !== 'ready_for_exam' && life.activeEducation.status !== 'failed_exam')) return;
+    const bribeCost = 200000;
+    if (life.money < bribeCost) { showNotification("Không đủ tiền để hối lộ!"); return; }
+    setLife(prev => {
+      const newState = { ...prev };
+      newState.money -= bribeCost;
+      newState.education = prev.activeEducation!.level;
+      if (prev.activeEducation!.level === 'Highschool' && !newState.lifestyle.hasBeenKickedOut) newState.lifestyle.foodLevel = 0;
+      let bonusMsg = ' (Nhờ "sự giúp đỡ" của bạn bè)';
+      if (prev.activeEducation!.type === 'Private') { newState.iq += 5; newState.eq += 5; bonusMsg += ' (Thưởng hệ Dân lập: +5 IQ, +5 EQ)'; }
+      newState.history = [...prev.history, `[Ngày ${prev.time}] Bạn đã tốt nghiệp ${EDUCATION_LABELS[prev.activeEducation!.level]} sau khi hối lộ bạn bè.${bonusMsg}`].slice(-50);
+      if (prev.activeEducation!.majorId) {
+        const major = [...MAJORS.Vocational, ...MAJORS.University].find(m => m.id === prev.activeEducation?.majorId);
+        if (major?.skillEarned && !newState.skills.includes(major.skillEarned)) newState.skills = [...newState.skills, major.skillEarned];
+      }
+      newState.activeEducation = null;
+      return newState;
+    });
+    triggerMoneyChange(bribeCost, 'expense');
+    showNotification(`Bạn đã "vượt qua" kỳ thi tốt nghiệp!`);
+  };
+
+  const retakeEducationExam = () => {
+    if (!life.activeEducation || life.activeEducation.status !== 'failed_exam') return;
+    if (life.money < RETAKE_FEE) { showNotification(`Không đủ tiền để nộp lệ phí thi lại (${RETAKE_FEE.toLocaleString()}đ)!`); return; }
+    setLife(prev => ({
+      ...prev,
+      money: prev.money - RETAKE_FEE,
+      activeEducation: { ...prev.activeEducation!, status: prev.activeEducation!.level === 'Highschool' ? 'studying' : 'ready_for_exam' },
+      history: [...prev.history, `[Ngày ${prev.time}] Đã nộp ${RETAKE_FEE.toLocaleString()}đ lệ phí thi lại tốt nghiệp.`].slice(-50)
+    }));
+    triggerMoneyChange(RETAKE_FEE, 'expense');
+  };
+
+  const takeSkillExam = async (onStepChange?: (step: string | null) => void) => {
+    if (!life.activeLearning || life.activeLearning.status !== 'ready_for_exam') return;
+    onStepChange?.('Đang làm bài kiểm tra...'); await new Promise(r => setTimeout(r, 1200));
+    onStepChange?.('Đang chấm điểm...'); await new Promise(r => setTimeout(r, 1000));
+    onStepChange?.('Đang nộp kết quả...'); await new Promise(r => setTimeout(r, 800));
+    const success = Math.random() < calculateExamSuccessChance(undefined, true);
+    setLife(prev => {
+      if (!prev.activeLearning) return prev;
+      if (success) {
+        const skill = SKILLS.find(s => s.id === prev.activeLearning!.skillId);
+        return { ...prev, skills: [...prev.skills, skill!.id], activeLearning: null, history: [...prev.history, `[Ngày ${prev.time}] Chúc mừng! Bạn đã vượt qua bài kiểm tra kỹ năng: ${skill!.name}.`].slice(-50) };
+      } else {
+        return { ...prev, activeLearning: { ...prev.activeLearning!, status: 'failed_exam' }, history: [...prev.history, `[Ngày ${prev.time}] Bạn đã trượt bài kiểm tra kỹ năng. Cần nộp ${RETAKE_FEE.toLocaleString()}đ để thi lại.`].slice(-50) };
+      }
+    });
+    if (success) showNotification("Chúc mừng! Bạn đã thi đỗ chứng chỉ!");
+    else showNotification("Rất tiếc, bạn đã thi trượt.");
+    onStepChange?.(null);
+  };
+
+  const retakeSkillExam = () => {
+    if (!life.activeLearning || life.activeLearning.status !== 'failed_exam') return;
+    if (life.money < RETAKE_FEE) { showNotification(`Không đủ tiền để nộp lệ phí thi lại (${RETAKE_FEE.toLocaleString()}đ)!`); return; }
+    setLife(prev => ({
+      ...prev,
+      money: prev.money - RETAKE_FEE,
+      activeLearning: { ...prev.activeLearning!, status: 'ready_for_exam' },
+      history: [...prev.history, `[Ngày ${prev.time}] Đã nộp ${RETAKE_FEE.toLocaleString()}đ lệ phí thi lại kỹ năng.`].slice(-50)
+    }));
+    triggerMoneyChange(RETAKE_FEE, 'expense');
+  };
+
+  const bribeSkillExam = () => {
+    if (life.money < 150000) { showNotification("Không đủ tiền để hối lộ!"); return; }
+    const questions = EXAM_QUESTIONS;
+    const question = questions[0]; 
+    const correctOption = question.options[question.correct];
+    setLife(prev => ({
+      ...prev,
+      money: prev.money - 150000,
+      transactions: [...prev.transactions, { time: prev.time, amount: -150000, description: 'Hối lộ bạn bè (Mách đáp án)', type: 'expense' }].slice(-30)
+    }));
+    triggerMoneyChange(150000, 'expense');
+    showNotification(`Bạn bè mách: Đáp án đúng là "${correctOption}"`);
+  };
+
+  const bribeHSExam = () => {
+    if (life.money < 150000) { showNotification("Không đủ tiền để hối lộ!"); return; }
+    const questions = life.examState?.grade === 10 ? EXAM_QUESTIONS_G10 : life.examState?.grade === 11 ? EXAM_QUESTIONS_G11 : EXAM_QUESTIONS_G12;
+    const question = questions[life.examState!.currentExamQuestionIndex];
+    const correctOption = question.options[question.correct];
+    setLife(prev => ({
+      ...prev,
+      money: prev.money - 150000,
+      transactions: [...prev.transactions, { time: prev.time, amount: -150000, description: 'Hối lộ bạn bè (Mách đáp án)', type: 'expense' }].slice(-30)
+    }));
+    triggerMoneyChange(150000, 'expense');
+    showNotification(`Bạn bè mách: Đáp án đúng là "${correctOption}"`);
+  };
+
+  const submitHSExamAnswer = (answerIdx: number) => {
+    const questions = life.examState?.grade === 10 ? EXAM_QUESTIONS_G10 : life.examState?.grade === 11 ? EXAM_QUESTIONS_G11 : EXAM_QUESTIONS_G12;
+    const question = questions[life.examState!.currentExamQuestionIndex];
+    const isCorrect = answerIdx === question.correct;
+
+    if (isCorrect) {
+      if (life.examState!.currentExamQuestionIndex >= 2) {
+        const currentGrade = life.examState!.grade || 10;
+        setLife(prev => {
+          let newState = { ...prev, examState: null, passedGrades: [...prev.passedGrades, currentGrade], history: [...prev.history, `[Ngày ${prev.time}] Chúc mừng! Bạn đã vượt qua kỳ thi Lớp ${currentGrade}.`].slice(-50) };
+          if (currentGrade === 12) {
+            newState.education = 'Highschool'; newState.activeEducation = null;
+            if (!newState.lifestyle.hasBeenKickedOut) newState.lifestyle.foodLevel = 0;
+            newState.history = [...newState.history, `[Ngày ${prev.time}] Chúc mừng! Bạn đã Tốt nghiệp THPT.`].slice(-50);
+          }
+          return newState;
+        });
+      } else {
+        setLife(prev => ({ ...prev, examState: prev.examState ? { ...prev.examState, currentExamQuestionIndex: prev.examState.currentExamQuestionIndex + 1 } : null }));
+      }
+    } else {
+      const newStrikes = life.examState!.strikes + 1;
+      if (newStrikes >= 3) {
+        setLife(prev => ({ ...prev, examState: null, activeEducation: prev.activeEducation ? { ...prev.activeEducation, status: 'failed_exam' } : null, history: [...prev.history, `[Ngày ${prev.time}] Bạn đã TRƯỢT kỳ thi! Cần nộp ${RETAKE_FEE.toLocaleString()}đ để thi lại.`].slice(-50) }));
+      } else {
+        setLife(prev => ({ ...prev, examState: prev.examState ? { ...prev.examState, strikes: newStrikes } : null }));
+      }
+    }
+  };
+
+  const resetGame = () => {
+    setLife({
+      ...INITIAL_LIFE_STATE,
+      availablePartTimeJobs: generateRandomJobs(INITIAL_LIFE_STATE.lifestyle.transportLevel, [], []),
+      availableBooks: generateLibraryBooks([]),
+    });
+    setGamePhase('menu'); setMenuStep(0); setActiveTab('overview'); setQuizAnswers([]); setCurrentQuizIndex(0); setTempName('');
+  };
+
+  const finishQuiz = (finalAnswers: string[]) => {
+    const randomIQ = Math.floor(Math.random() * (100 - 75 + 1)) + 75;
+    const randomEQ = Math.floor(Math.random() * (100 - 80 + 1)) + 80;
+    setLife(prev => ({
+      ...prev, playerName: tempName, iq: randomIQ, eq: randomEQ, motivations: finalAnswers,
+      history: [`[Ngày 1] Chào mừng ${tempName}! Bạn vừa chính thức bước vào lớp 10.`, `Hoàn cảnh: Đang ở cùng bố mẹ, mỗi ngày được cho 20,000đ tiền tiêu vặt.`, `Động lực của bạn: ${finalAnswers.join(' | ')}`, `Mục tiêu: Tốt nghiệp THPT và tìm kiếm cơ hội đổi đời.`].slice(-50)
+    }));
+    setGamePhase('playing');
+  };
+
+  return (
+    <GameContext.Provider value={{
+      life, setLife, activeTab, setActiveTab, bookCategoryFilter, setBookCategoryFilter,
+      gamePhase, setGamePhase, menuStep, setMenuStep, currentQuizIndex, setCurrentQuizIndex,
+      tempName, setTempName, jobSort, setJobSort, freelanceSort, setFreelanceSort,
+      marketTab, setMarketTab, jobEduFilter, setJobEduFilter, notification, setNotification,
+      quizAnswers, setQuizAnswers, currentQuizText, setCurrentQuizText,
+      expandedCareerSection, setExpandedCareerSection, expandedLibrarySection, setExpandedLibrarySection,
+      expandedStudySection, setExpandedStudySection, expandedAssetsSection, setExpandedAssetsSection,
+      scrollContainerRef, quizInputRef,
+      showNotification, triggerMoneyChange, togglePause, dailyStats, netWorth, sortedJobs,
+      validateApplyJob, applyJob, confirmApplyJob, startInterview, submitInterviewAnswer, resignJob, applyFreelance,
+      refreshFreelanceMarket, quitFreelance, startEducation, payTuition, toggleIntensiveStudy,
+      toggleEducationPause, startLearningSkill, buyAsset, sellAsset, readBook,
+      setLifestyleLevel, handleEventOption, closeEventResult, takeEducationExam, retakeEducationExam,
+      bribeEducationExam, takeSkillExam, retakeSkillExam, bribeSkillExam, bribeHSExam, submitHSExamAnswer,
+      resetGame, finishQuiz, confirmDialog, setConfirmDialog, RETAKE_FEE
+    }}>
+      {children}
+    </GameContext.Provider>
+  );
+};
+
+export const useGame = () => {
+  const context = useContext(GameContext);
+  if (context === undefined) {
+    throw new Error('useGame must be used within a GameProvider');
+  }
+  return context;
+};
