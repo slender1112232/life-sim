@@ -44,9 +44,13 @@ const WikiTab: React.FC = () => {
                   <span className="text-slate-400">Thanh lý tài sản cũ</span>
                   <span className="text-emerald-400">Hoàn phí 70%</span>
                 </li>
+                <li className="flex justify-between text-[10px] font-bold py-1 border-b border-white/5">
+                  <span className="text-slate-400">Buff Thu nhập (IQ)</span>
+                  <span className="text-blue-400">100 IQ = +0% | 200 IQ = +10%</span>
+                </li>
               </ul>
               <p className="text-[10px] text-slate-500 italic">
-                * Khi bán tài sản, phí bảo trì sẽ dừng ngay lập tức.
+                * Thu nhập từ công việc được nhân hệ số dựa trên chỉ số IQ của bạn.
               </p>
             </div>
 
@@ -100,8 +104,27 @@ const WikiTab: React.FC = () => {
                   <li className="text-[10px] text-slate-300 flex items-center gap-2">
                     <Check className="w-3 h-3 text-emerald-500" /> Nhận "Elite Network" sau khi tốt nghiệp ĐH/PHD
                   </li>
+                </ul>
+              </div>
+              <div className="pt-2 border-t border-white/5">
+                <div className="text-[10px] font-black text-blue-400 uppercase mb-2">Phần thưởng Khuyến học</div>
+                <ul className="space-y-1 text-[9px] text-slate-400">
+                  <li className="flex justify-between border-b border-white/5 pb-1"><span>Lớp 10 (Bà nội mừng)</span> <span className="text-emerald-400">300k</span></li>
+                  <li className="flex justify-between border-b border-white/5 pb-1"><span>Lớp 11 (Ông hàng xóm)</span> <span className="text-emerald-400">500k</span></li>
+                  <li className="flex justify-between border-b border-white/5 pb-1"><span>Lớp 12 (Họ hàng mừng)</span> <span className="text-emerald-400">2M</span></li>
+                  <li className="flex justify-between border-b border-white/5 pb-1"><span>Trung cấp / Nghề</span> <span className="text-emerald-400">3M</span></li>
+                  <li className="flex justify-between border-b border-white/5 pb-1"><span>Đại học (Cử nhân)</span> <span className="text-emerald-400">8M</span></li>
+                  <li className="flex justify-between pb-1"><span>Tiến sĩ (PHD)</span> <span className="text-emerald-400">20M</span></li>
+                </ul>
+              </div>
+              <div className="pt-2 border-t border-white/5">
+                <div className="text-[10px] font-black text-red-400 uppercase mb-2">Cơ chế Hối lộ (Bribe)</div>
+                <ul className="space-y-1.5">
                   <li className="text-[10px] text-slate-300 flex items-center gap-2">
-                    <Check className="w-3 h-3 text-emerald-500" /> Yêu cầu tốt nghiệp Đại học để thi lên Tiến sĩ (PHD)
+                    <AlertCircle className="w-3 h-3 text-red-500" /> <b>Rủi ro 30%:</b> Bị bắt sẽ phạt 1tr và trừ 10 EQ.
+                  </li>
+                  <li className="text-[10px] text-slate-300 flex items-center gap-2">
+                    <AlertCircle className="w-3 h-3 text-orange-500" /> <b>Cắt thưởng:</b> Phụ huynh sẽ không thưởng tiền nếu hối lộ.
                   </li>
                 </ul>
               </div>
@@ -186,8 +209,12 @@ const WikiTab: React.FC = () => {
                 <p className="text-[9px] text-slate-400 leading-relaxed">Sở hữu "Tư duy Hệ thống" giảm <b>15%</b> phí bảo trì tài sản, thêm <b>1 cơ hội sai</b> phỏng vấn và giảm <b>5%</b> thời gian học.</p>
               </div>
               <div className="bg-white/5 border border-white/5 p-4 rounded-2xl">
-                <div className="text-[10px] font-black text-red-500 uppercase mb-1">Cơ chế Sinh tồn</div>
-                <p className="text-[9px] text-slate-400 leading-relaxed">Sau tuổi 19 (1440 ngày), bố mẹ sẽ "tiễn" bạn ra khỏi nhà. Bạn buộc phải thuê nhà và ăn ngoài. Ngoài ra, sau tuổi 30 (5400 ngày), chi phí Y tế/Lão hóa sẽ bắt đầu xuất hiện mỗi ngày.</p>
+                <div className="text-[10px] font-black text-blue-500 uppercase mb-1">Chỉ số EQ & Thăng tiến</div>
+                <p className="text-[9px] text-slate-400 leading-relaxed">EQ cao giúp bạn xử lý các tình huống xã hội tốt hơn. Trong tương lai, EQ sẽ ảnh hưởng trực tiếp đến thời gian được <b>thăng chức</b> trong công việc.</p>
+              </div>
+              <div className="bg-white/5 border border-white/5 p-4 rounded-2xl">
+                <div className="text-[10px] font-black text-indigo-400 uppercase mb-1">Tối ưu Mobile</div>
+                <p className="text-[9px] text-slate-400 leading-relaxed">Để đảm bảo mượt mà, các hiệu ứng đổ bóng, làm mờ (blur) và hoạt ảnh liên tục sẽ được tự động giảm thiểu trên thiết bị di động.</p>
               </div>
             </div>
           </div>

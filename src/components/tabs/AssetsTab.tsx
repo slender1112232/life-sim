@@ -27,36 +27,36 @@ const AssetsTab: React.FC = () => {
       className="space-y-6 pb-10"
     >
       {/* Summary Stats Card */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 p-6 rounded-3xl relative overflow-hidden shadow-2xl">
-          <div className="absolute top-0 right-0 p-4 opacity-5">
-            <Wallet className="w-16 h-16 text-emerald-400" />
+      <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-6">
+        <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 p-3 sm:p-6 rounded-2xl sm:rounded-3xl relative overflow-hidden shadow-2xl">
+          <div className="absolute top-0 right-0 p-2 sm:p-4 opacity-5">
+            <Wallet className="w-8 h-8 sm:w-16 sm:h-16 text-emerald-400" />
           </div>
-          <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-4">Tổng tài sản</h3>
-          <div className="text-2xl font-black text-white font-mono tracking-tighter truncate">
-            {netWorth.toLocaleString()} <span className="text-[10px] text-slate-500">VND</span>
+          <h3 className="text-[8px] sm:text-[10px] font-black text-slate-500 uppercase tracking-[0.1em] sm:tracking-[0.3em] mb-1 sm:mb-4 truncate">Tổng tài sản</h3>
+          <div className="text-xs sm:text-2xl font-black text-white font-mono tracking-tighter truncate">
+            {netWorth.toLocaleString()} <span className="hidden sm:inline text-[10px] text-slate-500">VND</span>
           </div>
-          <div className="text-[9px] text-emerald-400 font-bold uppercase mt-1 tracking-widest">Net Worth</div>
+          <div className="text-[7px] sm:text-[9px] text-emerald-400 font-bold uppercase mt-0.5 sm:mt-1 tracking-widest truncate">Net Worth</div>
         </div>
 
-        <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 p-6 rounded-3xl relative overflow-hidden shadow-2xl">
-          <div className="absolute top-0 right-0 p-4 opacity-5">
-            <Package className="w-16 h-16 text-blue-400" />
+        <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 p-3 sm:p-6 rounded-2xl sm:rounded-3xl relative overflow-hidden shadow-2xl">
+          <div className="absolute top-0 right-0 p-2 sm:p-4 opacity-5">
+            <Package className="w-8 h-8 sm:w-16 sm:h-16 text-blue-400" />
           </div>
-          <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-4">Vật dụng sở hữu</h3>
-          <div className="text-2xl font-black text-white font-mono tracking-tighter truncate">{life.assets.length}</div>
-          <div className="text-[9px] text-blue-400 font-bold uppercase mt-1 tracking-widest">Items</div>
+          <h3 className="text-[8px] sm:text-[10px] font-black text-slate-500 uppercase tracking-[0.1em] sm:tracking-[0.3em] mb-1 sm:mb-4 truncate">Vật dụng</h3>
+          <div className="text-xs sm:text-2xl font-black text-white font-mono tracking-tighter truncate">{life.assets.length}</div>
+          <div className="text-[7px] sm:text-[9px] text-blue-400 font-bold uppercase mt-0.5 sm:mt-1 tracking-widest truncate">Items</div>
         </div>
 
-        <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 p-6 rounded-3xl relative overflow-hidden shadow-2xl">
-          <div className="absolute top-0 right-0 p-4 opacity-5">
-            <Coins className="w-16 h-16 text-orange-400" />
+        <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 p-3 sm:p-6 rounded-2xl sm:rounded-3xl relative overflow-hidden shadow-2xl">
+          <div className="absolute top-0 right-0 p-2 sm:p-4 opacity-5">
+            <Coins className="w-8 h-8 sm:w-16 sm:h-16 text-orange-400" />
           </div>
-          <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-4">Giá trị ước tính</h3>
-          <div className="text-2xl font-black text-white font-mono tracking-tighter truncate">
+          <h3 className="text-[8px] sm:text-[10px] font-black text-slate-500 uppercase tracking-[0.1em] sm:tracking-[0.3em] mb-1 sm:mb-4 truncate">Giá trị</h3>
+          <div className="text-xs sm:text-2xl font-black text-white font-mono tracking-tighter truncate">
             {assetsEstimatedValue.toLocaleString()}
           </div>
-          <div className="text-[9px] text-orange-400 font-bold uppercase mt-1 tracking-widest">Market Value</div>
+          <div className="text-[7px] sm:text-[9px] text-orange-400 font-bold uppercase mt-0.5 sm:mt-1 tracking-widest truncate">Market Value</div>
         </div>
       </div>
 
