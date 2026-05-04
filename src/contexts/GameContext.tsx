@@ -156,20 +156,21 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const dailyStats = useMemo(() => {
-    const jobGross = life.currentJob ? life.currentJob.salary : 0;
+    const baseJobGross = life.currentJob ? life.currentJob.salary : 0;
     const iqMultiplier = 1 + Math.max(0, (life.iq - 100) * 0.001);
-    const jobGrossAdjusted = Math.floor(jobGross * iqMultiplier);
+    const jobGross = Math.floor(baseJobGross * iqMultiplier);
+    // TODO(future): implement job promotions where time to promote depends on life.eq
 
     const ptIncome = life.currentPartTime ? life.currentPartTime.salary : 0;
     const allowance = (life.time < 360 && !life.lifestyle.hasBeenKickedOut) ? 20000 : 0;
 
     let jobTax = 0;
-    const monthlyJobIncome = jobGrossAdjusted * 30;
-    if (monthlyJobIncome > 30000000) jobTax = Math.floor(jobGrossAdjusted * 0.2);
-    else if (monthlyJobIncome > 10000000) jobTax = Math.floor(jobGrossAdjusted * 0.1);
+    const monthlyJobIncome = jobGross * 30;
+    if (monthlyJobIncome > 30000000) jobTax = Math.floor(jobGross * 0.2);
+    else if (monthlyJobIncome > 10000000) jobTax = Math.floor(jobGross * 0.1);
 
     const hasEliteBuff = life.skills.includes('elite_network');
-    const jobNet = hasEliteBuff ? Math.floor((jobGrossAdjusted - jobTax) * 1.15) : (jobGrossAdjusted - jobTax);
+    const jobNet = hasEliteBuff ? Math.floor((jobGross - jobTax) * 1.15) : (jobGross - jobTax);
 
     const income = jobNet + ptIncome + allowance;
 
@@ -195,7 +196,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     
     return {
       income, expenses, balance: income - expenses, consumption: expenses,
-      jobGross, jobTax, jobNet, ptIncome, allowance,
+      baseJobGross, iqMultiplier, jobGross, jobTax, jobNet, ptIncome, allowance,
       foodCost, rentCost, transportCost, clothesCost, livingAloneCost,
       intensiveStudyCost, assetMaintenance, agingCost, hasFinanceBuff
     };
@@ -311,19 +312,19 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           };
         }
 
-        const baseJobGross = prev.currentJob ? prev.currentJob.salary : 0;
+        const baseJobGrossLoop = prev.currentJob ? prev.currentJob.salary : 0;
         const iqMultiplierLoop = 1 + Math.max(0, (prev.iq - 100) * 0.001);
-        const jobGross = Math.floor(baseJobGross * iqMultiplierLoop);
+        const jobGrossLoop = Math.floor(baseJobGrossLoop * iqMultiplierLoop);
         const ptIncome = prev.currentPartTime ? prev.currentPartTime.salary : 0;
         const allowance = (prev.time < 360 && !prev.lifestyle.hasBeenKickedOut) ? 20000 : 0;
 
         let jobTax = 0;
-        const monthlyJobIncome = jobGross * 30;
-        if (monthlyJobIncome > 30000000) jobTax = Math.floor(jobGross * 0.2);
-        else if (monthlyJobIncome > 10000000) jobTax = Math.floor(jobGross * 0.1);
+        const monthlyJobIncome = jobGrossLoop * 30;
+        if (monthlyJobIncome > 30000000) jobTax = Math.floor(jobGrossLoop * 0.2);
+        else if (monthlyJobIncome > 10000000) jobTax = Math.floor(jobGrossLoop * 0.1);
 
         const hasEliteBuff = prev.skills.includes('elite_network');
-        const jobNet = hasEliteBuff ? Math.floor((jobGross - jobTax) * 1.15) : (jobGross - jobTax);
+        const jobNet = hasEliteBuff ? Math.floor((jobGrossLoop - jobTax) * 1.15) : (jobGrossLoop - jobTax);
         const dailyIncome = jobNet + ptIncome + allowance;
 
         const assetMaintenance = prev.assets.reduce((acc, a) => acc + a.dailyMaintenanceCost, 0);
@@ -911,15 +912,27 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           newState.iq += 5; newState.eq += 5; bonusMsg = ' (Thưởng hệ Dân lập: +5 IQ, +5 EQ)';
           if (['University', 'PHD'].includes(prev.activeEducation!.level) && !newState.skills.includes('elite_network')) { newState.skills = [...newState.skills, 'elite_network']; bonusMsg += ' + Mạng lưới Elite!'; }
         }
-        newState.history = [...prev.history, `[Ngày ${prev.time}] Chúc mừng! Bạn đã thi đỗ tốt nghiệp ${EDUCATION_LABELS[prev.activeEducation!.level]}.${bonusMsg}`].slice(-50);
-        if (prev.activeEducation!.majorId) {
-          const major = [...MAJORS.Vocational, ...MAJORS.University, ...MAJORS.PHD].find(m => m.id === prev.activeEducation?.majorId);
-          if (major?.skillEarned && !newState.skills.includes(major.skillEarned)) newState.skills = [...newState.skills, major.skillEarned];
-        }
+        const gradRewards = {
+          'Vocational': { amount: 3000000, desc: "Tiền cọc của chủ xưởng", history: `Cầm bằng nghề về, ông chủ xưởng đầu ngõ nhận vào làm luôn và tặng 3 củ 'tiền cọc'!`, notify: "Có nghề trong tay! Nhận 3 triệu tiền mừng!" },
+          'University': { amount: 8000000, desc: "Họ hàng mừng Tân Cử nhân", history: `Bố mẹ tự hào khoe khắp xóm con mình làm Cử nhân, tiền mừng của họ hàng lên tới 8 triệu!`, notify: "Cử nhân rồi! Nhận 8 triệu tiền mừng từ họ hàng!" },
+          'PHD': { amount: 20000000, desc: "Cả họ góp tiền mừng Tiến sĩ", history: `Cả dòng họ góp tiền làm lễ vinh danh Tân Tiến sĩ, trao tặng hẳn 20 triệu vào 'quỹ đen'!`, notify: "Tiến sĩ vinh quy bái tổ! Nhận 20 triệu tiền thưởng!" }
+        };
+        const reward = gradRewards[prev.activeEducation!.level as keyof typeof gradRewards] || { amount: 1000000, desc: "Tiền mừng tốt nghiệp", history: `Tốt nghiệp thành công, nhận thưởng nóng 1 triệu!`, notify: "Tốt nghiệp thành công! Nhận 1 triệu!" };
+
+        newState.money += reward.amount;
+        newState.transactions = [...prev.transactions, { time: prev.time, amount: reward.amount, description: reward.desc, type: 'income' }].slice(-30);
+        newState.educationHistory = [...(prev.educationHistory || []), { level: prev.activeEducation!.level, type: prev.activeEducation!.type, finishTime: prev.time }];
+        newState.history = [...prev.history, `[Ngày ${prev.time}] ${reward.history}${bonusMsg}`].slice(-50);
         newState.activeEducation = null;
+
+        // Trigger side effects inside setLife callback or using local variables
+        setTimeout(() => {
+          showNotification(reward.notify);
+          triggerMoneyChange(reward.amount, 'income');
+        }, 0);
+
         return newState;
       });
-      showNotification(`Chúc mừng! Bạn đã tốt nghiệp ${EDUCATION_LABELS[life.activeEducation.level]}!`);
     } else {
       setLife(prev => ({
         ...prev,
@@ -934,6 +947,31 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!life.activeEducation || (life.activeEducation.status !== 'ready_for_exam' && life.activeEducation.status !== 'failed_exam')) return;
     const bribeCost = 200000;
     if (life.money < bribeCost) { showNotification("Không đủ tiền để hối lộ!"); return; }
+
+    const isCaught = Math.random() < 0.3; // 30% chance of being caught
+
+    if (isCaught) {
+      const fine = 1000000;
+      const funnyFailures = [
+        `Bạn bị giám thị bắt quả tang khi đang dúi phong bì! Tiền mất, tật mang, lại còn phải nộp phạt 1 triệu.`,
+        `Thằng bạn nhận tiền xong... quay xe tố cáo bạn với hội đồng thi để lấy thành tích. Bạn bị phạt 1 triệu!`,
+        `Bạn đưa nhầm phong bì cho... Hiệu trưởng đang đi vi hành. Kết quả là nhận ngay vé phạt 1 triệu đồng.`
+      ];
+      const failureMsg = funnyFailures[Math.floor(Math.random() * funnyFailures.length)];
+
+      setLife(prev => ({
+        ...prev,
+        money: prev.money - bribeCost - fine,
+        eq: Math.max(0, prev.eq - 10),
+        activeEducation: { ...prev.activeEducation!, status: 'failed_exam' },
+        transactions: [...prev.transactions, { time: prev.time, amount: -(bribeCost + fine), description: 'Phạt hối lộ bất thành', type: 'expense' }].slice(-30),
+        history: [...prev.history, `[Ngày ${prev.time}] ${failureMsg} (-10 EQ)`].slice(-50)
+      }));
+      triggerMoneyChange(bribeCost + fine, 'expense');
+      showNotification(`Toang rồi! ${failureMsg}`);
+      return;
+    }
+
     setLife(prev => {
       const newState = { ...prev };
       newState.money -= bribeCost;
@@ -941,7 +979,8 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (prev.activeEducation!.level === 'Highschool' && !newState.lifestyle.hasBeenKickedOut) newState.lifestyle.foodLevel = 0;
       let bonusMsg = ' (Nhờ "sự giúp đỡ" của bạn bè)';
       if (prev.activeEducation!.type === 'Private') { newState.iq += 5; newState.eq += 5; bonusMsg += ' (Thưởng hệ Dân lập: +5 IQ, +5 EQ)'; }
-      newState.history = [...prev.history, `[Ngày ${prev.time}] Bạn đã tốt nghiệp ${EDUCATION_LABELS[prev.activeEducation!.level]} sau khi hối lộ bạn bè.${bonusMsg}`].slice(-50);
+      newState.educationHistory = [...(prev.educationHistory || []), { level: prev.activeEducation!.level, type: prev.activeEducation!.type, finishTime: prev.time }];
+      newState.history = [...prev.history, `[Ngày ${prev.time}] Bạn đã tốt nghiệp ${EDUCATION_LABELS[prev.activeEducation!.level]} sau khi hối lộ bạn bè.${bonusMsg}. Tuy nhiên, phụ huynh thấy bảng điểm "ảo" quá nên không thưởng đồng nào!`].slice(-50);
       if (prev.activeEducation!.majorId) {
         const major = [...MAJORS.Vocational, ...MAJORS.University].find(m => m.id === prev.activeEducation?.majorId);
         if (major?.skillEarned && !newState.skills.includes(major.skillEarned)) newState.skills = [...newState.skills, major.skillEarned];
@@ -950,7 +989,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return newState;
     });
     triggerMoneyChange(bribeCost, 'expense');
-    showNotification(`Bạn đã "vượt qua" kỳ thi tốt nghiệp!`);
+    showNotification(`Tốt nghiệp thành công (bằng cách hối lộ)! Phụ huynh nghi ngờ nên không có thưởng đâu nhé.`);
   };
 
   const retakeEducationExam = () => {
@@ -1033,15 +1072,33 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (isCorrect) {
       if (life.examState!.currentExamQuestionIndex >= 2) {
         const currentGrade = life.examState!.grade || 10;
+        const rewards = {
+          10: { amount: 300000, desc: "Bà nội mừng cháu vào Lớp 10", history: `Bà nội thấy cháu lên Lớp 10 liền rút tiền 'dưỡng già' cho 300k mua sách vở!`, notify: "Bà nội mừng cháu lên lớp 10, tặng 300k!" },
+          11: { amount: 500000, desc: "Ông hàng xóm trúng lô mừng cháu", history: `Ông hàng xóm trúng lô nên 'lì xì' cho cháu 500k vì thấy cháu đeo kính cận trông trí thức!`, notify: "Ông hàng xóm trúng số, cho 500k vì trông cháu 'có học'!" },
+          12: { amount: 2000000, desc: "Họ hàng mừng tốt nghiệp Cấp 3", history: `Cả họ mở tiệc linh đình mừng cháu tốt nghiệp Cấp 3, gom được hẳn 2 củ tiền mừng!`, notify: "Tốt nghiệp Cấp 3! Họ hàng mừng hẳn 2 triệu!" }
+        };
+        const reward = rewards[currentGrade as keyof typeof rewards] || { amount: 500000, desc: "Phần thưởng thi đỗ", history: `Bạn đã khoe phụ huynh và được thưởng 500k!`, notify: "Thi đỗ rồi! Nhận thưởng 500k!" };
+
         setLife(prev => {
-          let newState = { ...prev, examState: null, passedGrades: [...prev.passedGrades, currentGrade], history: [...prev.history, `[Ngày ${prev.time}] Chúc mừng! Bạn đã vượt qua kỳ thi Lớp ${currentGrade}.`].slice(-50) };
+          let newState = { 
+            ...prev, 
+            money: prev.money + reward.amount,
+            examState: null, 
+            passedGrades: [...prev.passedGrades, currentGrade], 
+            transactions: [...prev.transactions, { time: prev.time, amount: reward.amount, description: reward.desc, type: 'income' }].slice(-30),
+            history: [...prev.history, `[Ngày ${prev.time}] ${reward.history}`].slice(-50) 
+          };
           if (currentGrade === 12) {
-            newState.education = 'Highschool'; newState.activeEducation = null;
+            newState.education = 'Highschool'; 
+            newState.activeEducation = null;
+            newState.educationHistory = [...(prev.educationHistory || []), { level: 'Highschool', type: prev.activeEducation!.type, finishTime: prev.time }];
             if (!newState.lifestyle.hasBeenKickedOut) newState.lifestyle.foodLevel = 0;
-            newState.history = [...newState.history, `[Ngày ${prev.time}] Chúc mừng! Bạn đã Tốt nghiệp THPT.`].slice(-50);
+            newState.history = [...newState.history, `[Ngày ${prev.time}] Chúc mừng! Bạn đã chính thức hóa rồng với tấm bằng Tốt nghiệp THPT.`].slice(-50);
           }
           return newState;
         });
+        showNotification(reward.notify);
+        triggerMoneyChange(reward.amount, 'income');
       } else {
         setLife(prev => ({ ...prev, examState: prev.examState ? { ...prev.examState, currentExamQuestionIndex: prev.examState.currentExamQuestionIndex + 1 } : null }));
       }

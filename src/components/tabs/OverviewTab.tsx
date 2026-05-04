@@ -13,6 +13,8 @@ const OverviewTab: React.FC = () => {
     life, dailyStats, takeEducationExam, retakeEducationExam, bribeEducationExam, RETAKE_FEE 
   } = useGame();
 
+  const [subTab, setSubTab] = React.useState<'dashboard' | 'education'>('dashboard');
+
   return (
     <motion.div
       key="overview"
@@ -43,7 +45,25 @@ const OverviewTab: React.FC = () => {
         </div>
       )}
 
-      {/* Top Stats Overview */}
+      {/* Sub Tabs Toggle */}
+      <div className="flex items-center gap-2 bg-black/20 p-1.5 rounded-2xl border border-white/5 w-fit">
+        <button
+          onClick={() => setSubTab('dashboard')}
+          className={`px-6 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all ${subTab === 'dashboard' ? 'bg-white text-black shadow-lg shadow-white/10' : 'text-slate-400 hover:text-white hover:bg-white/5'}`}
+        >
+          Bảng điều khiển
+        </button>
+        <button
+          onClick={() => setSubTab('education')}
+          className={`px-6 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all ${subTab === 'education' ? 'bg-white text-black shadow-lg shadow-white/10' : 'text-slate-400 hover:text-white hover:bg-white/5'}`}
+        >
+          Hồ sơ Học vấn
+        </button>
+      </div>
+
+      {subTab === 'dashboard' ? (
+        <>
+          {/* Top Stats Overview */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
         {/* Education Card */}
         <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 p-3 sm:p-6 rounded-xl sm:rounded-3xl relative overflow-hidden group hover:border-blue-500/30 hover:bg-zinc-900/60 transition-all">
@@ -149,11 +169,27 @@ const OverviewTab: React.FC = () => {
               </div>
             </div>
             {life.currentJob && (
-              <div className="flex justify-between items-center bg-white/5 p-2 rounded-xl border border-white/5">
-                <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Lương</span>
-                <span className="text-[10px] text-emerald-400 font-black font-mono">
-                  +{life.currentJob.salary.toLocaleString()}đ
-                </span>
+              <div className="bg-white/5 p-3 rounded-xl border border-white/5 space-y-2">
+                <div className="flex justify-between items-center">
+                  <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Lương cứng</span>
+                  <span className="text-[10px] text-slate-300 font-bold font-mono">
+                    {dailyStats.baseJobGross?.toLocaleString() || 0}đ
+                  </span>
+                </div>
+                {dailyStats.iqMultiplier > 1 && (
+                  <div className="flex justify-between items-center">
+                    <span className="text-[9px] font-black text-blue-400 uppercase tracking-widest">Thưởng năng lực (IQ)</span>
+                    <span className="text-[10px] text-blue-400 font-bold font-mono">
+                      +{(Math.round((dailyStats.iqMultiplier - 1) * 100))}%
+                    </span>
+                  </div>
+                )}
+                <div className="pt-2 border-t border-white/10 flex justify-between items-center">
+                  <span className="text-[9px] font-black text-emerald-500 uppercase tracking-widest">Tổng (Gross)</span>
+                  <span className="text-[11px] text-emerald-400 font-black font-mono">
+                    +{dailyStats.jobGross.toLocaleString()}đ
+                  </span>
+                </div>
               </div>
             )}
 
@@ -357,6 +393,54 @@ const OverviewTab: React.FC = () => {
           </div>
         </div>
       </div>
+      </>
+      ) : (
+        <div className="space-y-6">
+          <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/5 p-6 sm:p-10 rounded-[32px] shadow-2xl relative overflow-hidden">
+            <div className="absolute top-0 right-0 p-8 opacity-5">
+              <GraduationCap className="w-32 h-32 text-indigo-400" />
+            </div>
+            <h3 className="text-2xl font-black text-white mb-2">Lịch sử Học vấn</h3>
+            <p className="text-sm text-slate-400 mb-8">Hành trình tri thức và các quyết định giáo dục của bạn.</p>
+
+            {(!life.educationHistory || life.educationHistory.length === 0) ? (
+              <div className="text-center py-10 opacity-50 border border-dashed border-white/10 rounded-3xl">
+                <GraduationCap className="w-12 h-12 mx-auto mb-3 text-slate-500" />
+                <p className="text-[11px] font-black uppercase tracking-widest text-slate-500">Chưa có dữ liệu tốt nghiệp</p>
+              </div>
+            ) : (
+              <div className="relative">
+                <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-white/5 rounded-full"></div>
+                <div className="space-y-6 relative z-10">
+                  {life.educationHistory.map((edu, idx) => (
+                    <div key={idx} className="flex items-start gap-6">
+                      <div className={`w-12 h-12 rounded-2xl flex-shrink-0 flex items-center justify-center shadow-lg ${edu.type === 'Private' ? 'bg-indigo-500/20 text-indigo-400 border border-indigo-500/30' : 'bg-blue-500/20 text-blue-400 border border-blue-500/30'}`}>
+                        {edu.type === 'Private' ? <Sparkles className="w-5 h-5" /> : <GraduationCap className="w-5 h-5" />}
+                      </div>
+                      <div className={`flex-1 p-5 rounded-3xl border transition-all hover:scale-[1.01] ${edu.type === 'Private' ? 'bg-indigo-500/5 border-indigo-500/20 hover:bg-indigo-500/10' : 'bg-blue-500/5 border-blue-500/20 hover:bg-blue-500/10'}`}>
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                          <h4 className="text-lg font-black text-white">{EDUCATION_LABELS[edu.level]}</h4>
+                          <span className="text-[10px] font-mono text-slate-400 bg-black/20 px-2 py-1 rounded-md w-fit">Ngày {edu.finishTime}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className={`text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-lg ${edu.type === 'Private' ? 'bg-indigo-500/20 text-indigo-400' : 'bg-blue-500/20 text-blue-400'}`}>
+                            Hệ {edu.type === 'Private' ? 'Dân lập' : 'Công lập'}
+                          </span>
+                          {edu.type === 'Private' && (
+                            <span className="text-[9px] font-bold text-indigo-300 italic">
+                              (Đã nhận Thưởng Đặc quyền Dân lập)
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </motion.div>
   );
 };

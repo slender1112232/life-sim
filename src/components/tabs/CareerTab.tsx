@@ -16,7 +16,7 @@ const CareerTab: React.FC = () => {
     expandedCareerSection, setExpandedCareerSection, applyJob, applyFreelance,
     quitFreelance, startInterview, refreshFreelanceMarket, 
     freelanceSort, setFreelanceSort, showOnlyQualified, setShowOnlyQualified, sortedFreelanceJobs,
-    showNotification, setConfirmDialog, RETAKE_FEE, retakeJobInterview, dismissJobApplication
+    showNotification, setConfirmDialog, RETAKE_FEE, retakeJobInterview, dismissJobApplication, dailyStats
   } = useGame();
 
   return (
@@ -43,8 +43,11 @@ const CareerTab: React.FC = () => {
               </p>
             </div>
             <div className="text-right flex flex-col items-end flex-shrink-0 relative z-10 px-2">
-              <span className="text-[8px] text-slate-500 font-black uppercase mb-0.5 tracking-tighter">Thu nhập</span>
-              <span className="text-base font-black text-emerald-400 font-mono">{(life.currentJob.salary * (1 + Math.max(0, (life.iq - 100) * 0.001))).toLocaleString()}đ</span>
+              <span className="text-[8px] text-slate-500 font-black uppercase mb-0.5 tracking-tighter">Thu nhập (Gross)</span>
+              <span className="text-base font-black text-emerald-400 font-mono">{dailyStats.jobGross.toLocaleString()}đ</span>
+              {dailyStats.iqMultiplier > 1 && (
+                <span className="text-[8px] text-blue-400 font-bold tracking-tight">Gồm +{Math.round((dailyStats.iqMultiplier - 1) * 100)}% IQ</span>
+              )}
             </div>
             <button
               onClick={() => {
@@ -213,13 +216,21 @@ const CareerTab: React.FC = () => {
                       <div className="text-[9px] text-emerald-500 font-bold uppercase tracking-tight">Cài đặt: Cao nhất</div>
                     )}
                   </div>
-                  <button
-                    onClick={refreshFreelanceMarket}
-                    className="flex items-center gap-2 text-[10px] font-black text-slate-500 hover:text-white transition-colors group"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5 group-hover:rotate-180 transition-transform duration-500" />
-                    THUÊ MÔI GIỚI ({BROKER_FEE.toLocaleString()}đ)
-                  </button>
+                  <div className="flex flex-col items-end gap-1.5">
+                    <button
+                      onClick={refreshFreelanceMarket}
+                      className="flex items-center gap-2 text-[10px] font-black text-slate-500 hover:text-white transition-colors group"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5 group-hover:rotate-180 transition-transform duration-500" />
+                      MÔI GIỚI ({BROKER_FEE.toLocaleString()}đ)
+                    </button>
+                    <div className="flex items-center gap-2 justify-end opacity-70" title="Tiến độ làm mới danh sách tự động">
+                      <div className="text-[7px] font-black text-slate-500 uppercase tracking-widest">Tự động Reset</div>
+                      <div className="w-16 h-1.5 bg-white/10 rounded-full overflow-hidden">
+                        <div className="h-full bg-emerald-500 rounded-full transition-all duration-1000 ease-linear" style={{ width: `${(life.time % (90 + (life.lifestyle.foodLevel * 15))) / (90 + (life.lifestyle.foodLevel * 15)) * 100}%` }} />
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 px-2">

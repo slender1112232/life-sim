@@ -21,6 +21,7 @@ export const INITIAL_LIFE_STATE: LifeState = {
   assets: [],
   history: ['[Ngày 1] Chào mừng bạn đến với Lớp 10! Hành trình Cấp 3 chính thức bắt đầu. Hãy cố gắng học tập và vượt qua các kỳ thi nhé.'],
   passedGrades: [],
+  educationHistory: [],
   jobRejections: {},
   iq: 100,
   eq: 100,

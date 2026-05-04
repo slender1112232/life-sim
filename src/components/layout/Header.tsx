@@ -20,7 +20,9 @@ const Header: React.FC = () => {
                 <div className="text-sm font-black text-white tracking-tight">{life.playerName || 'Vô danh'}</div>
               </div>
             </div>
-            <div className="text-[8px] font-bold text-slate-500 uppercase tracking-widest mt-0.5">{formatFullDate(life.time)}</div>
+            <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-1">
+              TUỔI {15 + Math.floor(life.time / 360)} • {formatFullDate(life.time)}
+            </div>
           </div>
           <div className="flex items-center gap-4">
             <div className="text-right hidden xs:block">

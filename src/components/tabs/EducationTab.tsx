@@ -99,6 +99,12 @@ const EducationTab: React.FC = () => {
 
                       {/* Buffs */}
                       <div className="flex flex-wrap gap-2">
+                        {life.activeEducation.type === 'Private' && (
+                          <div className="px-3 py-1.5 bg-indigo-500/10 border border-indigo-500/20 rounded-xl flex items-center gap-2">
+                            <Sparkles className="w-3 h-3 text-indigo-400" />
+                            <span className="text-[9px] font-black text-indigo-400 uppercase">Đặc quyền Dân lập</span>
+                          </div>
+                        )}
                         {life.skills.includes('reading_books') && (
                           <div className="px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center gap-2">
                             <Sparkles className="w-3 h-3 text-emerald-400" />
@@ -315,15 +321,31 @@ const EducationTab: React.FC = () => {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <div className="bg-white/[0.03] backdrop-blur-md border border-white/5 p-8 rounded-[32px] hover:border-blue-500/30 hover:bg-white/[0.05] transition-all flex flex-col justify-between group shadow-xl">
                             <div>
-                              <h3 className="text-2xl font-black text-white mb-2 group-hover:text-blue-400 transition-colors">THPT Công lập</h3>
-                              <p className="text-sm text-slate-400 mb-6">Chương trình chuẩn quốc gia, miễn phí học phí.</p>
+                              <div className="flex justify-between items-start mb-4">
+                                <h3 className="text-2xl font-black text-white group-hover:text-blue-400 transition-colors">THPT Công lập</h3>
+                                <div className="text-right">
+                                  <div className="text-[10px] text-slate-500 font-black uppercase mb-0.5">Thời gian</div>
+                                  <div className="text-sm font-black text-white">360 ngày</div>
+                                </div>
+                              </div>
+                              <p className="text-sm text-slate-400 mb-6">Chương trình chuẩn quốc gia, miễn phí học phí hoàn toàn.</p>
                             </div>
                             <button onClick={() => startEducation('Highschool', 'Public')} className="w-full py-4 bg-white text-black text-[10px] font-black uppercase tracking-widest rounded-2xl shadow-lg hover:scale-[1.02] active:scale-95 transition-all">Nhập học ngay</button>
                           </div>
                           <div className="bg-white/[0.03] backdrop-blur-md border border-white/5 p-8 rounded-[32px] hover:border-indigo-500/30 hover:bg-white/[0.05] transition-all flex flex-col justify-between group shadow-xl">
                             <div>
-                              <h3 className="text-2xl font-black text-white mb-2 group-hover:text-indigo-400 transition-colors">THPT Dân lập</h3>
-                              <p className="text-sm text-slate-400 mb-6">Học phí cao nhưng tăng nhẹ IQ/EQ mỗi tuần thông qua các hoạt động ngoại khóa.</p>
+                              <div className="flex justify-between items-start mb-4">
+                                <h3 className="text-2xl font-black text-white group-hover:text-indigo-400 transition-colors">THPT Dân lập</h3>
+                                <div className="text-right">
+                                  <div className="text-[10px] text-slate-500 font-black uppercase mb-0.5">Thời gian</div>
+                                  <div className="text-sm font-black text-indigo-400">300 ngày</div>
+                                </div>
+                              </div>
+                              <div className="mb-6 space-y-2 text-[11px] text-slate-300 font-bold">
+                                <div className="flex gap-2 items-center"><Sparkles className="w-3.5 h-3.5 text-indigo-400" /> Tốt nghiệp sớm 2 tháng</div>
+                                <div className="flex gap-2 items-center"><Sparkles className="w-3.5 h-3.5 text-indigo-400" /> Tăng dần IQ/EQ khi học</div>
+                                <div className="flex gap-2 items-center"><Sparkles className="w-3.5 h-3.5 text-indigo-400" /> Thưởng +5 IQ & EQ lúc ra trường</div>
+                              </div>
                             </div>
                             <button onClick={() => startEducation('Highschool', 'Private')} className="w-full py-4 bg-indigo-600 text-white text-[10px] font-black uppercase tracking-widest rounded-2xl shadow-lg hover:scale-[1.02] active:scale-95 transition-all">Nhập học (Quý 1: 50tr)</button>
                           </div>
@@ -344,16 +366,22 @@ const EducationTab: React.FC = () => {
                                 <div className="w-12 h-12 bg-blue-500/10 rounded-2xl flex items-center justify-center text-blue-400">
                                   <GraduationCap className="w-7 h-7" />
                                 </div>
-                                <div className="text-right">
-                                  <div className="text-[10px] text-slate-500 font-black uppercase mb-1">Thời gian</div>
-                                  <div className="text-lg font-black text-white">600 ngày</div>
-                                </div>
                               </div>
                               <h3 className="text-2xl font-black text-white mb-2 group-hover:text-blue-400 transition-colors">Đại học Chính quy</h3>
-                              <p className="text-sm text-slate-400 leading-relaxed mb-6">Mở khóa các vị trí quản lý và chuyên gia cao cấp với mức lương hấp dẫn.</p>
-                              <div className="space-y-2 mb-8 text-[11px] font-bold">
-                                <div className="flex justify-between"><span className="text-slate-500">Công lập:</span><span className="text-emerald-400">100tr</span></div>
-                                <div className="flex justify-between"><span className="text-slate-500">Dân lập:</span><span className="text-indigo-400">400tr</span></div>
+                              <p className="text-[12px] text-slate-400 leading-relaxed mb-4">Mở khóa các vị trí quản lý và chuyên gia cao cấp với mức lương hấp dẫn.</p>
+                              
+                              <div className="space-y-2 mb-4 text-[11px] font-bold">
+                                <div className="flex justify-between"><span className="text-slate-500">Công lập (600 ngày):</span><span className="text-emerald-400">100tr</span></div>
+                                <div className="flex justify-between"><span className="text-slate-500">Dân lập (480 ngày):</span><span className="text-indigo-400">400tr</span></div>
+                              </div>
+
+                              <div className="mb-6 bg-indigo-500/10 border border-indigo-500/20 p-3 rounded-xl">
+                                <div className="text-[9px] font-black uppercase text-indigo-400 mb-1.5 flex items-center gap-1.5"><Sparkles className="w-3 h-3"/> Đặc quyền Dân lập</div>
+                                <ul className="text-[10px] text-indigo-200/80 space-y-1 font-bold">
+                                  <li>• Tốt nghiệp sớm hơn 4 tháng</li>
+                                  <li>• Tăng IQ/EQ liên tục & Thưởng +5 khi ra trường</li>
+                                  <li>• Miễn phí kỹ năng "Mạng lưới Elite"</li>
+                                </ul>
                               </div>
                             </div>
                             <div className="grid grid-cols-2 gap-3">
@@ -368,16 +396,21 @@ const EducationTab: React.FC = () => {
                                 <div className="w-12 h-12 bg-orange-500/10 rounded-2xl flex items-center justify-center text-orange-400">
                                   <Briefcase className="w-7 h-7" />
                                 </div>
-                                <div className="text-right">
-                                  <div className="text-[10px] text-slate-500 font-black uppercase mb-1">Thời gian</div>
-                                  <div className="text-lg font-black text-white">300 ngày</div>
-                                </div>
                               </div>
                               <h3 className="text-2xl font-black text-white mb-2 group-hover:text-orange-400 transition-colors">Trung cấp / Nghề</h3>
-                              <p className="text-sm text-slate-400 leading-relaxed mb-6">Tập trung kỹ năng tay nghề, thời gian đào tạo ngắn, nhanh chóng tham gia thị trường lao động.</p>
-                              <div className="space-y-2 mb-8 text-[11px] font-bold">
-                                <div className="flex justify-between"><span className="text-slate-500">Công lập:</span><span className="text-emerald-400">40tr</span></div>
-                                <div className="flex justify-between"><span className="text-slate-500">Dân lập:</span><span className="text-orange-400">120tr</span></div>
+                              <p className="text-[12px] text-slate-400 leading-relaxed mb-4">Tập trung kỹ năng tay nghề, thời gian đào tạo ngắn, nhanh tham gia thị trường.</p>
+                              
+                              <div className="space-y-2 mb-4 text-[11px] font-bold">
+                                <div className="flex justify-between"><span className="text-slate-500">Công lập (300 ngày):</span><span className="text-emerald-400">40tr</span></div>
+                                <div className="flex justify-between"><span className="text-slate-500">Dân lập (240 ngày):</span><span className="text-orange-400">120tr</span></div>
+                              </div>
+
+                              <div className="mb-6 bg-orange-500/10 border border-orange-500/20 p-3 rounded-xl">
+                                <div className="text-[9px] font-black uppercase text-orange-400 mb-1.5 flex items-center gap-1.5"><Sparkles className="w-3 h-3"/> Đặc quyền Dân lập</div>
+                                <ul className="text-[10px] text-orange-200/80 space-y-1 font-bold">
+                                  <li>• Tốt nghiệp sớm hơn 2 tháng</li>
+                                  <li>• Tăng IQ/EQ liên tục & Thưởng +5 khi ra trường</li>
+                                </ul>
                               </div>
                             </div>
                             <div className="grid grid-cols-2 gap-3">
@@ -398,10 +431,26 @@ const EducationTab: React.FC = () => {
                         <div className="bg-gradient-to-br from-purple-900/20 to-zinc-900/40 backdrop-blur-xl border border-purple-500/30 p-8 rounded-[40px] flex flex-col md:flex-row justify-between items-center gap-8 group shadow-2xl">
                           <div className="flex-1">
                             <h3 className="text-3xl font-black text-white mb-2 group-hover:text-purple-400 transition-colors">Tiến sĩ / PHD</h3>
-                            <p className="text-sm text-slate-400 mb-6 max-w-lg">Đỉnh cao tri thức. Yêu cầu nỗ lực và IQ cực cao nhưng mở ra cơ hội trở thành chuyên gia đầu ngành hoặc CEO.</p>
-                            <div className="flex gap-8">
-                              <div><span className="text-[10px] text-slate-500 uppercase block mb-1">Thời gian</span><span className="text-xl font-black text-white">450 ngày</span></div>
-                              <div><span className="text-[10px] text-slate-500 uppercase block mb-1">Lệ phí tuyển sinh</span><span className="text-xl font-black text-purple-400">150tr - 600tr</span></div>
+                            <p className="text-sm text-slate-400 mb-4 max-w-lg">Đỉnh cao tri thức. Yêu cầu nỗ lực và IQ cực cao nhưng mở ra cơ hội trở thành chuyên gia đầu ngành hoặc CEO.</p>
+                            
+                            <div className="grid grid-cols-2 gap-4 mb-4 max-w-md text-[11px] font-bold">
+                              <div className="bg-white/5 p-3 rounded-xl border border-white/5">
+                                <div className="text-[9px] text-slate-500 uppercase mb-1">Công lập (450 ngày)</div>
+                                <div className="text-emerald-400 text-sm">150tr</div>
+                              </div>
+                              <div className="bg-white/5 p-3 rounded-xl border border-white/5">
+                                <div className="text-[9px] text-slate-500 uppercase mb-1">Dân lập (360 ngày)</div>
+                                <div className="text-purple-400 text-sm">600tr</div>
+                              </div>
+                            </div>
+
+                            <div className="bg-purple-500/10 border border-purple-500/20 p-3 rounded-xl max-w-md mb-6 md:mb-0">
+                              <div className="text-[9px] font-black uppercase text-purple-400 mb-1.5 flex items-center gap-1.5"><Sparkles className="w-3 h-3"/> Đặc quyền Dân lập</div>
+                              <ul className="text-[10px] text-purple-200/80 space-y-1 font-bold">
+                                <li>• Tốt nghiệp sớm hơn 3 tháng</li>
+                                <li>• Tăng IQ/EQ liên tục & Thưởng +5 khi ra trường</li>
+                                <li>• Miễn phí kỹ năng "Mạng lưới Elite"</li>
+                              </ul>
                             </div>
                           </div>
                           <div className="flex flex-col gap-3 w-full md:w-auto">
