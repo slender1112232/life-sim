@@ -106,12 +106,12 @@ const generateRandomJobs = (transportLevel: number = 0, assets: LifeAsset[] = []
   let entryBonus = 0;
   let skilledBonus = 0;
 
-  // 1. Base bonus from Lifestyle Level (REBALANCED)
-  if (transportLevel === 1) entryBonus = 1; // Bus: +1 PT
-  if (transportLevel === 2) entryBonus = 2; // Grab: +2 PT
-  if (transportLevel === 3) { entryBonus = 3; skilledBonus = 1; } // Bicycle: +3 PT, +1 Skill
-  if (transportLevel === 4) { entryBonus = 4; skilledBonus = 2; } // Motorbike: +4 PT, +2 Skill
-  if (transportLevel === 5) { entryBonus = 5; skilledBonus = 4; } // Private Car: +5 PT, +4 Skill
+  // 1. Base bonus from Lifestyle Level (REBALANCED to account for stacking)
+  if (transportLevel === 1) entryBonus = 1; // Bus: +1 PT (Total 3)
+  if (transportLevel === 2) entryBonus = 2; // Grab: +2 PT (Total 4)
+  if (transportLevel === 3) { entryBonus = 2; skilledBonus = 1; } // Bicycle: +2 Level + 1 Asset = +3 PT (Total 5)
+  if (transportLevel === 4) { entryBonus = 3; skilledBonus = 1; } // Motorbike: +3 Level + 1 Asset = +4 PT (Total 6)
+  if (transportLevel === 5) { entryBonus = 5; skilledBonus = 2; } // Private Car: +5 Level + 2 Asset = +4 Skill (Total 5)
 
   // 2. Extra bonus from owned Assets (Stacked) - Requires Licenses
   const ownedTypes = assets.map(a => a.type);
