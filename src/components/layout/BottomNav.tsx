@@ -61,7 +61,7 @@ const BottomNav: React.FC = () => {
       </div>
 
       {/* Bottom Navigation Bar - Mobile Game Style */}
-      <div className="game-bottom-nav flex-shrink-0 bg-black/40 backdrop-blur-2xl border-t border-white/10 px-1 pt-1.5 pb-1.5 sm:hidden z-50">
+      <div className="game-bottom-nav flex-shrink-0 bg-black/40 backdrop-blur-2xl border-t border-white/10 px-1 pt-1 pb-1 sm:hidden z-50">
         <div className="flex justify-around items-center">
           {tabs.map(tab => (
             <button
@@ -78,8 +78,8 @@ const BottomNav: React.FC = () => {
                     : 'text-slate-600'
                 }`}
             >
-              <tab.icon className={`w-4 h-4 ${activeTab === tab.id ? 'text-primary-400' : tab.notify ? (tab.notifyType === 'critical' ? 'text-red-500' : tab.notifyType === 'warning' ? 'text-amber-500' : 'text-blue-500') : ''}`} />
-              <span className={`text-[8px] font-bold leading-none ${activeTab === tab.id ? 'text-primary-400' : tab.notify ? (tab.notifyType === 'critical' ? 'text-red-500' : tab.notifyType === 'warning' ? 'text-amber-500' : 'text-blue-500') : ''}`}>{tab.label}</span>
+              <tab.icon className={`w-3.5 h-3.5 ${activeTab === tab.id ? 'text-primary-400' : tab.notify ? (tab.notifyType === 'critical' ? 'text-red-500' : tab.notifyType === 'warning' ? 'text-amber-500' : 'text-blue-500') : ''}`} />
+              <span className={`text-[7px] font-bold leading-none mt-0.5 ${activeTab === tab.id ? 'text-primary-400' : tab.notify ? (tab.notifyType === 'critical' ? 'text-red-500' : tab.notifyType === 'warning' ? 'text-amber-500' : 'text-blue-500') : ''}`}>{tab.label}</span>
               {activeTab === tab.id && <div className="w-1 h-1 rounded-full bg-primary-400 mt-0.5" />}
               {tab.notify && activeTab !== tab.id && (
                 <div className={`absolute top-1 right-1 w-1.5 h-1.5 rounded-full shadow-[0_0_5px_rgba(0,0,0,0.5)] ${

@@ -8,10 +8,10 @@ const Header: React.FC = () => {
 
   return (
     <div className="flex-shrink-0 bg-black/20 backdrop-blur-2xl border-b border-white/5 pb-1 z-20 sticky top-0">
-      <header className="px-6 py-4">
+      <header className="px-4 py-2 sm:px-6 sm:py-4">
         <div className="flex justify-between items-start mb-1">
           <div>
-            <div className="flex items-center gap-3 mb-0.5">
+            <div className="flex items-center gap-2 sm:gap-3 mb-0.5">
               <div className="bg-primary-500/10 p-1.5 rounded-lg border border-primary-500/20">
                 <div className="w-2 h-2 rounded-full bg-primary-500 animate-pulse shadow-[0_0_10px_rgba(59,130,246,0.5)]" />
               </div>
@@ -50,10 +50,10 @@ const Header: React.FC = () => {
 
         <div className="flex items-center gap-2 mt-1">
           <div className="relative inline-flex items-baseline gap-1">
-            <h1 className="text-2xl sm:text-3xl font-display font-black text-transparent bg-clip-text bg-gradient-to-r from-white to-white/70 tracking-tighter drop-shadow-sm">
+            <h1 className="text-xl sm:text-3xl font-display font-black text-transparent bg-clip-text bg-gradient-to-r from-white to-white/70 tracking-tighter drop-shadow-sm">
               {life.money.toLocaleString()}
             </h1>
-            <span className="text-primary-500/60 font-black uppercase text-[8px] tracking-wider">VND</span>
+            <span className="text-primary-500/60 font-black uppercase text-[8px] sm:text-[10px] tracking-wider">VND</span>
           </div>
           <div className={`inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${dailyStats.balance >= 0 ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-red-500/10 text-red-400 border border-red-500/20'}`}>
             {dailyStats.balance >= 0 ? <ArrowUpRight className="w-2.5 h-2.5" /> : <ArrowDownRight className="w-2.5 h-2.5" />}

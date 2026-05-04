@@ -96,13 +96,13 @@ const StartMenu: React.FC = () => {
               exit={{ opacity: 0, y: -30 }}
               className="text-center"
             >
-              <div className="w-20 h-20 bg-gradient-to-tr from-primary-500 to-emerald-500 rounded-3xl mx-auto mb-8 flex items-center justify-center shadow-2xl shadow-primary-500/20 rotate-12">
-                <Sparkles className="w-10 h-10 text-white fill-white" />
+              <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-tr from-primary-500 to-emerald-500 rounded-2xl sm:rounded-3xl mx-auto mb-6 sm:mb-8 flex items-center justify-center shadow-2xl shadow-primary-500/20 rotate-12">
+                <Sparkles className="w-8 h-8 sm:w-10 sm:h-10 text-white fill-white" />
               </div>
-              <h1 className="text-6xl sm:text-8xl font-black text-white mb-4 tracking-tighter leading-none italic uppercase">
+              <h1 className="text-4xl sm:text-6xl font-black text-white mb-4 tracking-tighter leading-none italic uppercase">
                 LIFE<br /><span className="text-transparent bg-clip-text bg-gradient-to-r from-primary-500 to-emerald-500">SIMULATOR</span>
               </h1>
-              <p className="text-slate-500 font-bold uppercase tracking-[0.3em] mb-12 text-[10px] sm:text-xs">
+              <p className="text-slate-500 font-bold uppercase tracking-[0.2em] sm:tracking-[0.3em] mb-8 sm:mb-12 text-[10px] sm:text-xs">
                 Hành trình tìm lại chính mình
               </p>
 

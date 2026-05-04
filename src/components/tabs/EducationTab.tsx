@@ -32,14 +32,14 @@ const EducationTab: React.FC = () => {
         <div className="space-y-4">
           <button
             onClick={() => setExpandedStudySection(expandedStudySection === 'current' ? 'none' : 'current')}
-            className={`w-full p-6 rounded-[32px] border transition-all flex items-center justify-between group ${expandedStudySection === 'current' ? 'bg-blue-500/10 border-blue-500/30 backdrop-blur-md' : 'bg-zinc-900/40 backdrop-blur-xl border-white/5 hover:border-white/20 hover:bg-zinc-900/60'}`}
+            className={`w-full p-4 sm:p-6 rounded-2xl sm:rounded-[32px] border transition-all flex items-center justify-between group ${expandedStudySection === 'current' ? 'bg-blue-500/10 border-blue-500/30 backdrop-blur-md' : 'bg-zinc-900/40 backdrop-blur-xl border-white/5 hover:border-white/20 hover:bg-zinc-900/60'}`}
           >
-            <div className="flex items-center gap-4">
-              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${expandedStudySection === 'current' ? 'bg-blue-500 text-white' : 'bg-white/5 text-slate-500'}`}>
-                <GraduationCap className="w-6 h-6" />
+            <div className="flex items-center gap-3 sm:gap-4">
+              <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center transition-all ${expandedStudySection === 'current' ? 'bg-blue-500 text-white' : 'bg-white/5 text-slate-500'}`}>
+                <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
               <div className="text-left">
-                <h3 className="text-xl font-black text-white tracking-tight">Học vấn hiện tại</h3>
+                <h3 className="text-lg sm:text-xl font-black text-white tracking-tight">Học vấn hiện tại</h3>
                 <div className="flex items-center gap-2 mt-0.5">
                   <span className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">{EDUCATION_LABELS[life.activeEducation.level]}</span>
                   <span className="px-1.5 py-0.5 bg-blue-500/20 text-blue-400 text-[9px] font-black rounded-lg">
@@ -61,7 +61,7 @@ const EducationTab: React.FC = () => {
                 exit={{ height: 0, opacity: 0 }}
                 className="overflow-hidden"
               >
-                <div className="bg-zinc-900/50 border border-white/5 rounded-[32px] p-6 sm:p-8 space-y-8">
+                <div className="bg-zinc-900/50 border border-white/5 rounded-2xl sm:rounded-[32px] p-4 sm:p-8 space-y-6 sm:space-y-8">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     {/* Progress & Stats */}
                     <div className="space-y-6">
@@ -126,11 +126,11 @@ const EducationTab: React.FC = () => {
                       <div className="grid gap-3">
                         <button
                           onClick={toggleIntensiveStudy}
-                          className={`p-4 rounded-2xl border transition-all flex items-center justify-between group ${life.activeEducation.isIntensive ? 'bg-blue-500 border-blue-500 text-white shadow-lg' : 'bg-white/5 border-white/10 text-slate-400 hover:border-white/20'}`}
+                          className={`p-3 sm:p-4 rounded-2xl border transition-all flex items-center justify-between group ${life.activeEducation.isIntensive ? 'bg-blue-500 border-blue-500 text-white shadow-lg' : 'bg-white/5 border-white/10 text-slate-400 hover:border-white/20'}`}
                         >
                           <div className="flex items-center gap-3">
-                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${life.activeEducation.isIntensive ? 'bg-white/20' : 'bg-white/5'}`}>
-                              <Zap className="w-5 h-5" />
+                            <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center transition-all ${life.activeEducation.isIntensive ? 'bg-white/20' : 'bg-white/5'}`}>
+                              <Zap className="w-4 h-4 sm:w-5 sm:h-5" />
                             </div>
                             <div className="text-left">
                               <div className="text-[11px] font-black uppercase tracking-wider">Học tăng cường (x2)</div>
@@ -147,11 +147,11 @@ const EducationTab: React.FC = () => {
 
                         <button
                           onClick={toggleEducationPause}
-                          className={`p-4 rounded-2xl border transition-all flex items-center justify-between group ${life.activeEducation.isPaused ? 'bg-orange-500 border-orange-500 text-white shadow-lg' : 'bg-white/5 border-white/10 text-slate-400 hover:border-white/20'}`}
+                          className={`p-3 sm:p-4 rounded-2xl border transition-all flex items-center justify-between group ${life.activeEducation.isPaused ? 'bg-orange-500 border-orange-500 text-white shadow-lg' : 'bg-white/5 border-white/10 text-slate-400 hover:border-white/20'}`}
                         >
                           <div className="flex items-center gap-3">
-                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${life.activeEducation.isPaused ? 'bg-white/20' : 'bg-white/5'}`}>
-                              {life.activeEducation.isPaused ? <Play className="w-5 h-5" /> : <Pause className="w-5 h-5" />}
+                            <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center transition-all ${life.activeEducation.isPaused ? 'bg-white/20' : 'bg-white/5'}`}>
+                              {life.activeEducation.isPaused ? <Play className="w-4 h-4 sm:w-5 sm:h-5" /> : <Pause className="w-4 h-4 sm:w-5 sm:h-5" />}
                             </div>
                             <div className="text-left">
                               <div className="text-[11px] font-black uppercase tracking-wider">{life.activeEducation.isPaused ? 'Tiếp tục học' : 'Tạm nghỉ / Bảo lưu'}</div>
@@ -318,11 +318,11 @@ const EducationTab: React.FC = () => {
                         <div className="flex items-center gap-2 px-4 py-1.5 bg-blue-500/10 border border-blue-500/20 rounded-full w-fit">
                           <span className="text-[9px] font-black text-blue-400 uppercase tracking-widest">Tuyển sinh Trung học Phổ thông</span>
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                          <div className="bg-white/[0.03] backdrop-blur-md border border-white/5 p-8 rounded-[32px] hover:border-blue-500/30 hover:bg-white/[0.05] transition-all flex flex-col justify-between group shadow-xl">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                          <div className="bg-white/[0.03] backdrop-blur-md border border-white/5 p-5 sm:p-8 rounded-2xl sm:rounded-[32px] hover:border-blue-500/30 hover:bg-white/[0.05] transition-all flex flex-col justify-between group shadow-xl">
                             <div>
-                              <div className="flex justify-between items-start mb-4">
-                                <h3 className="text-2xl font-black text-white group-hover:text-blue-400 transition-colors">THPT Công lập</h3>
+                              <div className="flex justify-between items-start mb-3 sm:mb-4">
+                                <h3 className="text-xl sm:text-2xl font-black text-white group-hover:text-blue-400 transition-colors">THPT Công lập</h3>
                                 <div className="text-right">
                                   <div className="text-[10px] text-slate-500 font-black uppercase mb-0.5">Thời gian</div>
                                   <div className="text-sm font-black text-white">360 ngày</div>
@@ -332,10 +332,10 @@ const EducationTab: React.FC = () => {
                             </div>
                             <button onClick={() => startEducation('Highschool', 'Public')} className="w-full py-4 bg-white text-black text-[10px] font-black uppercase tracking-widest rounded-2xl shadow-lg hover:scale-[1.02] active:scale-95 transition-all">Nhập học ngay</button>
                           </div>
-                          <div className="bg-white/[0.03] backdrop-blur-md border border-white/5 p-8 rounded-[32px] hover:border-indigo-500/30 hover:bg-white/[0.05] transition-all flex flex-col justify-between group shadow-xl">
+                          <div className="bg-white/[0.03] backdrop-blur-md border border-white/5 p-5 sm:p-8 rounded-2xl sm:rounded-[32px] hover:border-indigo-500/30 hover:bg-white/[0.05] transition-all flex flex-col justify-between group shadow-xl">
                             <div>
-                              <div className="flex justify-between items-start mb-4">
-                                <h3 className="text-2xl font-black text-white group-hover:text-indigo-400 transition-colors">THPT Dân lập</h3>
+                              <div className="flex justify-between items-start mb-3 sm:mb-4">
+                                <h3 className="text-xl sm:text-2xl font-black text-white group-hover:text-indigo-400 transition-colors">THPT Dân lập</h3>
                                 <div className="text-right">
                                   <div className="text-[10px] text-slate-500 font-black uppercase mb-0.5">Thời gian</div>
                                   <div className="text-sm font-black text-indigo-400">300 ngày</div>
@@ -359,15 +359,15 @@ const EducationTab: React.FC = () => {
                         <div className="flex items-center gap-2 px-4 py-1.5 bg-emerald-500/10 border border-emerald-500/20 rounded-full w-fit">
                           <span className="text-[9px] font-black text-emerald-400 uppercase tracking-widest">Đại học & Đào tạo Nghề</span>
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                          <div className="bg-white/[0.03] backdrop-blur-md border border-white/5 p-8 rounded-[32px] hover:border-blue-500/30 hover:bg-white/[0.05] transition-all flex flex-col justify-between group shadow-xl">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                          <div className="bg-white/[0.03] backdrop-blur-md border border-white/5 p-5 sm:p-8 rounded-2xl sm:rounded-[32px] hover:border-blue-500/30 hover:bg-white/[0.05] transition-all flex flex-col justify-between group shadow-xl">
                             <div>
-                              <div className="flex justify-between items-start mb-6">
-                                <div className="w-12 h-12 bg-blue-500/10 rounded-2xl flex items-center justify-center text-blue-400">
-                                  <GraduationCap className="w-7 h-7" />
+                              <div className="flex justify-between items-start mb-4 sm:mb-6">
+                                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-500/10 rounded-2xl flex items-center justify-center text-blue-400">
+                                  <GraduationCap className="w-6 h-6 sm:w-7 sm:h-7" />
                                 </div>
                               </div>
-                              <h3 className="text-2xl font-black text-white mb-2 group-hover:text-blue-400 transition-colors">Đại học Chính quy</h3>
+                              <h3 className="text-xl sm:text-2xl font-black text-white mb-2 group-hover:text-blue-400 transition-colors">Đại học Chính quy</h3>
                               <p className="text-[12px] text-slate-400 leading-relaxed mb-4">Mở khóa các vị trí quản lý và chuyên gia cao cấp với mức lương hấp dẫn.</p>
                               
                               <div className="space-y-2 mb-4 text-[11px] font-bold">
@@ -390,14 +390,14 @@ const EducationTab: React.FC = () => {
                             </div>
                           </div>
 
-                          <div className="bg-white/[0.03] backdrop-blur-md border border-white/5 p-8 rounded-[32px] hover:border-orange-500/30 hover:bg-white/[0.05] transition-all flex flex-col justify-between group shadow-xl">
+                          <div className="bg-white/[0.03] backdrop-blur-md border border-white/5 p-5 sm:p-8 rounded-2xl sm:rounded-[32px] hover:border-orange-500/30 hover:bg-white/[0.05] transition-all flex flex-col justify-between group shadow-xl">
                             <div>
-                              <div className="flex justify-between items-start mb-6">
-                                <div className="w-12 h-12 bg-orange-500/10 rounded-2xl flex items-center justify-center text-orange-400">
-                                  <Briefcase className="w-7 h-7" />
+                              <div className="flex justify-between items-start mb-4 sm:mb-6">
+                                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-orange-500/10 rounded-2xl flex items-center justify-center text-orange-400">
+                                  <Briefcase className="w-6 h-6 sm:w-7 sm:h-7" />
                                 </div>
                               </div>
-                              <h3 className="text-2xl font-black text-white mb-2 group-hover:text-orange-400 transition-colors">Trung cấp / Nghề</h3>
+                              <h3 className="text-xl sm:text-2xl font-black text-white mb-2 group-hover:text-orange-400 transition-colors">Trung cấp / Nghề</h3>
                               <p className="text-[12px] text-slate-400 leading-relaxed mb-4">Tập trung kỹ năng tay nghề, thời gian đào tạo ngắn, nhanh tham gia thị trường.</p>
                               
                               <div className="space-y-2 mb-4 text-[11px] font-bold">
@@ -428,9 +428,9 @@ const EducationTab: React.FC = () => {
                         <div className="flex items-center gap-2 px-4 py-1.5 bg-purple-500/10 border border-purple-500/20 rounded-full w-fit">
                           <span className="text-[9px] font-black text-purple-400 uppercase tracking-widest">Nghiên cứu sinh Tiến sĩ</span>
                         </div>
-                        <div className="bg-gradient-to-br from-purple-900/20 to-zinc-900/40 backdrop-blur-xl border border-purple-500/30 p-8 rounded-[40px] flex flex-col md:flex-row justify-between items-center gap-8 group shadow-2xl">
+                        <div className="bg-gradient-to-br from-purple-900/20 to-zinc-900/40 backdrop-blur-xl border border-purple-500/30 p-5 sm:p-8 rounded-2xl sm:rounded-[40px] flex flex-col md:flex-row justify-between items-center gap-6 sm:gap-8 group shadow-2xl">
                           <div className="flex-1">
-                            <h3 className="text-3xl font-black text-white mb-2 group-hover:text-purple-400 transition-colors">Tiến sĩ / PHD</h3>
+                            <h3 className="text-2xl sm:text-3xl font-black text-white mb-2 group-hover:text-purple-400 transition-colors">Tiến sĩ / PHD</h3>
                             <p className="text-sm text-slate-400 mb-4 max-w-lg">Đỉnh cao tri thức. Yêu cầu nỗ lực và IQ cực cao nhưng mở ra cơ hội trở thành chuyên gia đầu ngành hoặc CEO.</p>
                             
                             <div className="grid grid-cols-2 gap-4 mb-4 max-w-md text-[11px] font-bold">

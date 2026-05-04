@@ -25,7 +25,7 @@ const OverviewTab: React.FC = () => {
     >
       {/* Motivations Section */}
       {life.motivations && life.motivations.length > 0 && (
-        <div className="bg-gradient-to-br from-indigo-500/10 to-purple-500/10 border border-white/5 p-3 sm:p-6 rounded-2xl sm:rounded-[32px] relative overflow-hidden group shadow-xl shadow-indigo-500/5">
+        <div className="bg-gradient-to-br from-indigo-500/10 to-purple-500/10 border border-white/5 p-2 sm:p-6 rounded-2xl sm:rounded-[32px] relative overflow-hidden group shadow-xl shadow-indigo-500/5">
           <div className="absolute top-0 right-0 p-4 opacity-10">
             <Quote className="w-12 h-12 text-indigo-400" />
           </div>
@@ -66,16 +66,16 @@ const OverviewTab: React.FC = () => {
           {/* Top Stats Overview */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
         {/* Education Card */}
-        <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 p-3 sm:p-6 rounded-xl sm:rounded-3xl relative overflow-hidden group hover:border-blue-500/30 hover:bg-zinc-900/60 transition-all">
+        <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 p-2 sm:p-6 rounded-xl sm:rounded-3xl relative overflow-hidden group hover:border-blue-500/30 hover:bg-zinc-900/60 transition-all">
           <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-            <GraduationCap className="w-16 h-16 text-blue-400" />
+            <GraduationCap className="w-12 h-12 sm:w-16 sm:h-16 text-blue-400" />
           </div>
           <h3 className="text-[9px] font-black text-slate-400 uppercase tracking-[0.15em] mb-4">Trình độ học vấn</h3>
 
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-400 shadow-inner">
-                <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6" />
+              <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-400 shadow-inner">
+                <GraduationCap className="w-4 h-4 sm:w-6 sm:h-6" />
               </div>
               <div>
                 <div className="font-bold text-white text-sm sm:text-base font-display leading-tight">
@@ -151,15 +151,15 @@ const OverviewTab: React.FC = () => {
         </div>
 
         {/* Job Card */}
-        <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 p-3 sm:p-6 rounded-xl sm:rounded-3xl relative overflow-hidden group hover:border-emerald-500/30 hover:bg-zinc-900/60 transition-all">
+        <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 p-2 sm:p-6 rounded-xl sm:rounded-3xl relative overflow-hidden group hover:border-emerald-500/30 hover:bg-zinc-900/60 transition-all">
           <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-            <Briefcase className="w-16 h-16 text-emerald-400" />
+            <Briefcase className="w-12 h-12 sm:w-16 sm:h-16 text-emerald-400" />
           </div>
           <h3 className="text-[9px] font-black text-slate-400 uppercase tracking-[0.15em] mb-4">Việc làm hiện tại</h3>
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-inner ${life.currentJob ? 'bg-emerald-500/10 text-emerald-400' : 'bg-white/5 text-slate-600'}`}>
-                <Briefcase className="w-5 h-5 sm:w-6 sm:h-6" />
+              <div className={`w-8 h-8 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-inner ${life.currentJob ? 'bg-emerald-500/10 text-emerald-400' : 'bg-white/5 text-slate-600'}`}>
+                <Briefcase className="w-4 h-4 sm:w-6 sm:h-6" />
               </div>
               <div className="min-w-0">
                 <div className="font-bold text-white text-sm sm:text-base font-display leading-tight truncate">{life.currentJob?.name || 'Chưa có việc làm'}</div>
@@ -216,9 +216,9 @@ const OverviewTab: React.FC = () => {
         </div>
 
         {/* Cashflow Card */}
-        <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 p-3 sm:p-6 rounded-xl sm:rounded-3xl relative overflow-hidden group hover:border-blue-500/30 hover:bg-zinc-900/60 transition-all">
+        <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 p-2 sm:p-6 rounded-xl sm:rounded-3xl relative overflow-hidden group hover:border-blue-500/30 hover:bg-zinc-900/60 transition-all">
           <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-            <TrendingUp className="w-16 h-16 text-blue-400" />
+            <TrendingUp className="w-12 h-12 sm:w-16 sm:h-16 text-blue-400" />
           </div>
           <h3 className="text-[9px] font-black text-slate-400 uppercase tracking-[0.15em] mb-4">Tài chính (/ ngày)</h3>
           <div className="space-y-1.5">
@@ -317,7 +317,7 @@ const OverviewTab: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-6">
         {/* Journal */}
-        <div className="lg:col-span-2 bg-zinc-900/40 backdrop-blur-xl border border-white/5 p-4 sm:p-8 rounded-xl sm:rounded-3xl relative overflow-hidden flex flex-col h-[450px] sm:h-[650px] shadow-2xl">
+        <div className="lg:col-span-2 bg-zinc-900/40 backdrop-blur-xl border border-white/5 p-3 sm:p-8 rounded-xl sm:rounded-3xl relative overflow-hidden flex flex-col h-[350px] sm:h-[650px] shadow-2xl">
           <div className="flex justify-between items-center mb-4 sm:mb-8">
             <h3 className="text-[9px] font-black text-slate-500 uppercase tracking-[0.2em]">Nhật ký hành trình</h3>
             <div className="flex items-center gap-2 px-3 py-1 bg-white/5 rounded-full border border-white/5">
@@ -355,8 +355,8 @@ const OverviewTab: React.FC = () => {
 
         <div className="space-y-6">
           {/* Transaction History */}
-          <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/5 p-4 sm:p-6 rounded-xl sm:rounded-3xl flex flex-col h-[300px] shadow-2xl">
-            <div className="flex justify-between items-center mb-6">
+          <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/5 p-3 sm:p-6 rounded-xl sm:rounded-3xl flex flex-col h-[250px] sm:h-[300px] shadow-2xl">
+            <div className="flex justify-between items-center mb-3 sm:mb-6">
               <div className="flex items-center gap-2">
                 <div className="w-6 h-6 sm:w-8 sm:h-8 bg-blue-500/10 rounded-xl flex items-center justify-center">
                   <History className="w-3 h-3 sm:w-4 sm:h-4 text-blue-400" />
@@ -396,12 +396,12 @@ const OverviewTab: React.FC = () => {
       </>
       ) : (
         <div className="space-y-6">
-          <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/5 p-6 sm:p-10 rounded-[32px] shadow-2xl relative overflow-hidden">
+          <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/5 p-4 sm:p-10 rounded-2xl sm:rounded-[32px] shadow-2xl relative overflow-hidden">
             <div className="absolute top-0 right-0 p-8 opacity-5">
-              <GraduationCap className="w-32 h-32 text-indigo-400" />
+              <GraduationCap className="w-20 h-20 sm:w-32 sm:h-32 text-indigo-400" />
             </div>
-            <h3 className="text-2xl font-black text-white mb-2">Lịch sử Học vấn</h3>
-            <p className="text-sm text-slate-400 mb-8">Hành trình tri thức và các quyết định giáo dục của bạn.</p>
+            <h3 className="text-xl sm:text-2xl font-black text-white mb-2">Lịch sử Học vấn</h3>
+            <p className="text-sm text-slate-400 mb-6 sm:mb-8">Hành trình tri thức và các quyết định giáo dục của bạn.</p>
 
             {(!life.educationHistory || life.educationHistory.length === 0) ? (
               <div className="text-center py-10 opacity-50 border border-dashed border-white/10 rounded-3xl">
@@ -413,13 +413,13 @@ const OverviewTab: React.FC = () => {
                 <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-white/5 rounded-full"></div>
                 <div className="space-y-6 relative z-10">
                   {life.educationHistory.map((edu, idx) => (
-                    <div key={idx} className="flex items-start gap-6">
-                      <div className={`w-12 h-12 rounded-2xl flex-shrink-0 flex items-center justify-center shadow-lg ${edu.type === 'Private' ? 'bg-indigo-500/20 text-indigo-400 border border-indigo-500/30' : 'bg-blue-500/20 text-blue-400 border border-blue-500/30'}`}>
-                        {edu.type === 'Private' ? <Sparkles className="w-5 h-5" /> : <GraduationCap className="w-5 h-5" />}
+                    <div key={idx} className="flex items-start gap-4 sm:gap-6">
+                      <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex-shrink-0 flex items-center justify-center shadow-lg ${edu.type === 'Private' ? 'bg-indigo-500/20 text-indigo-400 border border-indigo-500/30' : 'bg-blue-500/20 text-blue-400 border border-blue-500/30'}`}>
+                        {edu.type === 'Private' ? <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" /> : <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5" />}
                       </div>
-                      <div className={`flex-1 p-5 rounded-3xl border transition-all hover:scale-[1.01] ${edu.type === 'Private' ? 'bg-indigo-500/5 border-indigo-500/20 hover:bg-indigo-500/10' : 'bg-blue-500/5 border-blue-500/20 hover:bg-blue-500/10'}`}>
+                      <div className={`flex-1 p-3 sm:p-5 rounded-xl sm:rounded-3xl border transition-all hover:scale-[1.01] ${edu.type === 'Private' ? 'bg-indigo-500/5 border-indigo-500/20 hover:bg-indigo-500/10' : 'bg-blue-500/5 border-blue-500/20 hover:bg-blue-500/10'}`}>
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                          <h4 className="text-lg font-black text-white">{EDUCATION_LABELS[edu.level]}</h4>
+                          <h4 className="text-base sm:text-lg font-black text-white">{EDUCATION_LABELS[edu.level]}</h4>
                           <span className="text-[10px] font-mono text-slate-400 bg-black/20 px-2 py-1 rounded-md w-fit">Ngày {edu.finishTime}</span>
                         </div>
                         <div className="flex items-center gap-2">

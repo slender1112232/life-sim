@@ -31,18 +31,18 @@ const CareerTab: React.FC = () => {
       <div className="flex flex-col gap-4">
         {/* Main Job Status */}
         {life.currentJob ? (
-          <div className="bg-gradient-to-br from-blue-900/20 to-zinc-900/40 backdrop-blur-xl border border-blue-500/30 p-4 rounded-2xl shadow-xl flex items-center gap-4 group relative overflow-hidden">
+          <div className="bg-gradient-to-br from-blue-900/20 to-zinc-900/40 backdrop-blur-xl border border-blue-500/30 p-3 sm:p-4 rounded-2xl shadow-xl flex items-center gap-3 sm:gap-4 group relative overflow-hidden">
             <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 blur-[50px] rounded-full -mr-16 -mt-16 group-hover:bg-blue-500/10 transition-all" />
-            <div className="w-12 h-12 bg-blue-500/10 rounded-xl flex items-center justify-center text-blue-400 flex-shrink-0 relative z-10">
-              <Briefcase className="w-6 h-6" />
+            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-500/10 rounded-xl flex items-center justify-center text-blue-400 flex-shrink-0 relative z-10">
+              <Briefcase className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
             <div className="flex-1 min-w-0 relative z-10">
-              <h3 className="text-lg font-black text-white truncate leading-tight">{life.currentJob.name}</h3>
+              <h3 className="text-base sm:text-lg font-black text-white truncate leading-tight">{life.currentJob.name}</h3>
               <p className="text-[9px] text-blue-400/80 font-bold uppercase tracking-wider mt-0.5">
                 Chính thức • Thâm niên {life.jobExperience[life.currentJob.id] || 0} ngày
               </p>
             </div>
-            <div className="text-right flex flex-col items-end flex-shrink-0 relative z-10 px-2">
+            <div className="text-right flex flex-col items-end flex-shrink-0 relative z-10 px-1 sm:px-2">
               <span className="text-[8px] text-slate-500 font-black uppercase mb-0.5 tracking-tighter">Thu nhập (Gross)</span>
               <span className="text-base font-black text-emerald-400 font-mono">{dailyStats.jobGross.toLocaleString()}đ</span>
               {dailyStats.iqMultiplier > 1 && (
@@ -83,18 +83,18 @@ const CareerTab: React.FC = () => {
 
         {/* Freelance Job Status */}
         {life.currentPartTime ? (
-          <div className="bg-zinc-900/40 backdrop-blur-xl border border-emerald-500/20 p-4 rounded-2xl shadow-xl flex items-center gap-4 group relative overflow-hidden">
+          <div className="bg-zinc-900/40 backdrop-blur-xl border border-emerald-500/20 p-3 sm:p-4 rounded-2xl shadow-xl flex items-center gap-3 sm:gap-4 group relative overflow-hidden">
             <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/5 blur-[50px] rounded-full -mr-16 -mt-16 group-hover:bg-emerald-500/10 transition-all" />
-            <div className="w-12 h-12 bg-emerald-500/10 rounded-xl flex items-center justify-center text-emerald-400 flex-shrink-0 relative z-10">
-              <Zap className="w-6 h-6" />
+            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-emerald-500/10 rounded-xl flex items-center justify-center text-emerald-400 flex-shrink-0 relative z-10">
+              <Zap className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
             <div className="flex-1 min-w-0 relative z-10">
-              <h3 className="text-lg font-black text-white truncate leading-tight">{life.currentPartTime.name}</h3>
+              <h3 className="text-base sm:text-lg font-black text-white truncate leading-tight">{life.currentPartTime.name}</h3>
               <p className="text-[9px] text-emerald-500/80 font-bold uppercase tracking-wider mt-0.5">
                 Freelance • Còn {Math.max(0, life.currentPartTime.duration - (life.time - (life.currentPartTime.startTime || 0)))} ngày
               </p>
             </div>
-            <div className="text-right flex flex-col items-end flex-shrink-0 relative z-10 px-2">
+            <div className="text-right flex flex-col items-end flex-shrink-0 relative z-10 px-1 sm:px-2">
               <span className="text-[8px] text-slate-500 font-black uppercase mb-0.5 tracking-tighter">Thu nhập</span>
               <span className="text-base font-black text-emerald-400 font-mono">{life.currentPartTime.salary.toLocaleString()}đ</span>
             </div>
@@ -119,14 +119,14 @@ const CareerTab: React.FC = () => {
       </div>
       {/* Pending Application Progress */}
       {life.pendingJobApplication && (
-        <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 p-6 sm:p-8 rounded-[32px] shadow-2xl">
-          <div className="flex items-center gap-4 mb-6">
-            <div className="w-12 h-12 bg-blue-500/10 rounded-2xl flex items-center justify-center text-blue-400 relative">
-              <Clock className="w-6 h-6" />
-              <div className="absolute -top-1 -right-1 w-3 h-3 bg-blue-500 rounded-full animate-ping" />
+        <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 p-4 sm:p-8 rounded-2xl sm:rounded-[32px] shadow-2xl">
+          <div className="flex items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-500/10 rounded-2xl flex items-center justify-center text-blue-400 relative">
+              <Clock className="w-5 h-5 sm:w-6 sm:h-6" />
+              <div className="absolute -top-1 -right-1 w-2 h-2 sm:w-3 sm:h-3 bg-blue-500 rounded-full animate-ping" />
             </div>
             <div>
-              <h3 className="text-xl font-black text-white tracking-tight">Hồ sơ đang xử lý</h3>
+              <h3 className="text-lg sm:text-xl font-black text-white tracking-tight">Hồ sơ đang xử lý</h3>
               <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-0.5">Ứng tuyển tại {life.pendingJobApplication ? (JOBS.find(j => j.id === life.pendingJobApplication?.jobId)?.name || 'N/A') : ''}</p>
             </div>
           </div>
@@ -168,14 +168,14 @@ const CareerTab: React.FC = () => {
       <div className="space-y-4">
         <button
           onClick={() => setExpandedCareerSection(expandedCareerSection === 'freelance' ? 'none' : 'freelance')}
-          className={`w-full p-6 rounded-[32px] border transition-all flex items-center justify-between group ${expandedCareerSection === 'freelance' ? 'bg-emerald-500/10 border-emerald-500/30 backdrop-blur-md' : 'bg-zinc-900/40 backdrop-blur-xl border-white/5 hover:border-white/20 hover:bg-zinc-900/60'}`}
+          className={`w-full p-4 sm:p-6 rounded-2xl sm:rounded-[32px] border transition-all flex items-center justify-between group ${expandedCareerSection === 'freelance' ? 'bg-emerald-500/10 border-emerald-500/30 backdrop-blur-md' : 'bg-zinc-900/40 backdrop-blur-xl border-white/5 hover:border-white/20 hover:bg-zinc-900/60'}`}
         >
-          <div className="flex items-center gap-4">
-            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${expandedCareerSection === 'freelance' ? 'bg-emerald-500 text-white' : 'bg-white/5 text-slate-500'}`}>
-              <Zap className="w-6 h-6" />
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center transition-all ${expandedCareerSection === 'freelance' ? 'bg-emerald-500 text-white' : 'bg-white/5 text-slate-500'}`}>
+              <Zap className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
             <div className="text-left">
-              <h3 className="text-xl font-black text-white tracking-tight">Việc làm Freelance</h3>
+              <h3 className="text-lg sm:text-xl font-black text-white tracking-tight">Việc làm Freelance</h3>
               <div className="flex items-center gap-2 mt-0.5">
                 <span className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Việc làm tự do ngắn hạn</span>
                 <span className="px-1.5 py-0.5 bg-emerald-500/20 text-emerald-400 text-[9px] font-black rounded-lg">{life.availablePartTimeJobs.length}</span>
@@ -266,17 +266,17 @@ const CareerTab: React.FC = () => {
                     return (
                       <div
                         key={job.id}
-                        className={`group p-6 rounded-[28px] border transition-all ${isQualified ? 'bg-white/[0.03] backdrop-blur-md border-white/5 hover:border-emerald-500/40 hover:bg-white/[0.05] shadow-lg hover:shadow-emerald-500/10' : 'bg-black/20 border-white/[0.01] opacity-60'}`}
+                        className={`group p-4 sm:p-6 rounded-2xl sm:rounded-[28px] border transition-all ${isQualified ? 'bg-white/[0.03] backdrop-blur-md border-white/5 hover:border-emerald-500/40 hover:bg-white/[0.05] shadow-lg hover:shadow-emerald-500/10' : 'bg-black/20 border-white/[0.01] opacity-60'}`}
                       >
-                        <div className="flex justify-between items-start mb-6">
-                          <h4 className="text-lg font-black text-white group-hover:text-emerald-400 transition-colors">{job.name}</h4>
+                        <div className="flex justify-between items-start mb-3 sm:mb-6">
+                          <h4 className="text-base sm:text-lg font-black text-white group-hover:text-emerald-400 transition-colors">{job.name}</h4>
                           <div className="text-right">
                             <div className="text-sm font-black text-emerald-400 font-mono">{job.salary.toLocaleString()}đ</div>
                             <div className="text-[8px] text-slate-600 font-bold uppercase tracking-tighter">Tổng thù lao</div>
                           </div>
                         </div>
 
-                        <div className="space-y-2.5 mb-6">
+                        <div className="space-y-2.5 mb-4 sm:mb-6">
                           <div className="flex items-center gap-2">
                             <Clock className="w-3.5 h-3.5 text-slate-500" />
                             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">Thời hạn: {job.duration} ngày</span>
@@ -336,14 +336,14 @@ const CareerTab: React.FC = () => {
       <div className="space-y-4">
         <button
           onClick={() => setExpandedCareerSection(expandedCareerSection === 'main' ? 'none' : 'main')}
-          className={`w-full p-6 rounded-[32px] border transition-all flex items-center justify-between group ${expandedCareerSection === 'main' ? 'bg-blue-500/10 border-blue-500/30 backdrop-blur-md' : 'bg-zinc-900/40 backdrop-blur-xl border-white/5 hover:border-white/20 hover:bg-zinc-900/60'}`}
+          className={`w-full p-4 sm:p-6 rounded-2xl sm:rounded-[32px] border transition-all flex items-center justify-between group ${expandedCareerSection === 'main' ? 'bg-blue-500/10 border-blue-500/30 backdrop-blur-md' : 'bg-zinc-900/40 backdrop-blur-xl border-white/5 hover:border-white/20 hover:bg-zinc-900/60'}`}
         >
-          <div className="flex items-center gap-4">
-            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${expandedCareerSection === 'main' ? 'bg-blue-500 text-white' : 'bg-white/5 text-slate-500'}`}>
-              <Building2 className="w-6 h-6" />
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center transition-all ${expandedCareerSection === 'main' ? 'bg-blue-500 text-white' : 'bg-white/5 text-slate-500'}`}>
+              <Building2 className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
             <div className="text-left">
-              <h3 className="text-xl font-black text-white tracking-tight">Thị trường Lao động</h3>
+              <h3 className="text-lg sm:text-xl font-black text-white tracking-tight">Thị trường Lao động</h3>
               <div className="flex items-center gap-2 mt-0.5">
                 <span className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Việc làm chính quy</span>
                 <span className="px-1.5 py-0.5 bg-blue-500/20 text-blue-400 text-[9px] font-black rounded-lg">{sortedJobs.length}</span>
@@ -403,11 +403,11 @@ const CareerTab: React.FC = () => {
                     return (
                       <div
                         key={job.id}
-                        className={`group p-6 rounded-[28px] border transition-all ${isFullyQualified ? 'bg-white/[0.03] backdrop-blur-md border-white/5 hover:border-blue-500/40 hover:bg-white/[0.05] shadow-lg hover:shadow-blue-500/10' : 'bg-black/20 border-white/[0.02] opacity-60'}`}
+                        className={`group p-4 sm:p-6 rounded-2xl sm:rounded-[28px] border transition-all ${isFullyQualified ? 'bg-white/[0.03] backdrop-blur-md border-white/5 hover:border-blue-500/40 hover:bg-white/[0.05] shadow-lg hover:shadow-blue-500/10' : 'bg-black/20 border-white/[0.02] opacity-60'}`}
                       >
-                        <div className="flex justify-between items-start mb-6">
+                        <div className="flex justify-between items-start mb-3 sm:mb-6">
                           <div>
-                            <h4 className="text-lg font-black text-white group-hover:text-blue-400 transition-colors">{job.name}</h4>
+                            <h4 className="text-base sm:text-lg font-black text-white group-hover:text-blue-400 transition-colors">{job.name}</h4>
                             <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-0.5">{job.company}</p>
                           </div>
                           <div className="text-right">
@@ -416,7 +416,7 @@ const CareerTab: React.FC = () => {
                           </div>
                         </div>
 
-                        <div className="space-y-2.5 mb-6">
+                        <div className="space-y-2.5 mb-4 sm:mb-6">
                           <div className="flex items-center gap-2">
                             <GraduationCap className={`w-3.5 h-3.5 ${isEduQualified ? 'text-emerald-400' : 'text-red-400'}`} />
                             <span className={`text-[10px] font-bold ${isEduQualified ? 'text-slate-400' : 'text-red-400'}`}>

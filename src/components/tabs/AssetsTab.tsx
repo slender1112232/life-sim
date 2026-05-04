@@ -27,8 +27,8 @@ const AssetsTab: React.FC = () => {
       className="space-y-6 pb-10"
     >
       {/* Summary Stats Card */}
-      <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-6">
-        <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 p-3 sm:p-6 rounded-2xl sm:rounded-3xl relative overflow-hidden shadow-2xl">
+      <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-4 sm:mb-6">
+        <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 p-2 sm:p-6 rounded-xl sm:rounded-3xl relative overflow-hidden shadow-2xl">
           <div className="absolute top-0 right-0 p-2 sm:p-4 opacity-5">
             <Wallet className="w-8 h-8 sm:w-16 sm:h-16 text-emerald-400" />
           </div>
@@ -39,7 +39,7 @@ const AssetsTab: React.FC = () => {
           <div className="text-[7px] sm:text-[9px] text-emerald-400 font-bold uppercase mt-0.5 sm:mt-1 tracking-widest truncate">Net Worth</div>
         </div>
 
-        <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 p-3 sm:p-6 rounded-2xl sm:rounded-3xl relative overflow-hidden shadow-2xl">
+        <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 p-2 sm:p-6 rounded-xl sm:rounded-3xl relative overflow-hidden shadow-2xl">
           <div className="absolute top-0 right-0 p-2 sm:p-4 opacity-5">
             <Package className="w-8 h-8 sm:w-16 sm:h-16 text-blue-400" />
           </div>
@@ -48,7 +48,7 @@ const AssetsTab: React.FC = () => {
           <div className="text-[7px] sm:text-[9px] text-blue-400 font-bold uppercase mt-0.5 sm:mt-1 tracking-widest truncate">Items</div>
         </div>
 
-        <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 p-3 sm:p-6 rounded-2xl sm:rounded-3xl relative overflow-hidden shadow-2xl">
+        <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 p-2 sm:p-6 rounded-xl sm:rounded-3xl relative overflow-hidden shadow-2xl">
           <div className="absolute top-0 right-0 p-2 sm:p-4 opacity-5">
             <Coins className="w-8 h-8 sm:w-16 sm:h-16 text-orange-400" />
           </div>
@@ -64,14 +64,14 @@ const AssetsTab: React.FC = () => {
       <div className="space-y-4">
         <button
           onClick={() => setExpandedAssetsSection(expandedAssetsSection === 'lifestyle' ? 'none' : 'lifestyle')}
-          className={`w-full p-6 rounded-[32px] border transition-all flex items-center justify-between group ${expandedAssetsSection === 'lifestyle' ? 'bg-emerald-500/10 border-emerald-500/30 backdrop-blur-md' : 'bg-zinc-900/40 backdrop-blur-xl border-white/5 hover:border-white/20 hover:bg-zinc-900/60 transition-all'}`}
+          className={`w-full p-4 sm:p-6 rounded-2xl sm:rounded-[32px] border transition-all flex items-center justify-between group ${expandedAssetsSection === 'lifestyle' ? 'bg-emerald-500/10 border-emerald-500/30 backdrop-blur-md' : 'bg-zinc-900/40 backdrop-blur-xl border-white/5 hover:border-white/20 hover:bg-zinc-900/60 transition-all'}`}
         >
-          <div className="flex items-center gap-4">
-            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${expandedAssetsSection === 'lifestyle' ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20' : 'bg-white/5 text-slate-500'}`}>
-              <Zap className="w-6 h-6" />
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center transition-all ${expandedAssetsSection === 'lifestyle' ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20' : 'bg-white/5 text-slate-500'}`}>
+              <Zap className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
             <div className="text-left">
-              <h3 className="text-xl font-black text-white tracking-tight">Phong cách sống</h3>
+              <h3 className="text-lg sm:text-xl font-black text-white tracking-tight">Phong cách sống</h3>
               <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-0.5">Cấu hình chi tiêu & Hưởng thụ</p>
             </div>
           </div>
@@ -90,8 +90,8 @@ const AssetsTab: React.FC = () => {
             >
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-2 pb-6">
                 {/* Transport Lifestyle */}
-                <div className="bg-white/[0.03] backdrop-blur-md border border-white/5 p-6 rounded-3xl shadow-xl">
-                  <div className="flex items-center gap-3 mb-6">
+                <div className="bg-white/[0.03] backdrop-blur-md border border-white/5 p-4 sm:p-6 rounded-2xl sm:rounded-3xl shadow-xl">
+                  <div className="flex items-center gap-3 mb-4 sm:mb-6">
                     <div className="w-8 h-8 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400">
                       <CarIcon className="w-4 h-4" />
                     </div>
@@ -154,8 +154,8 @@ const AssetsTab: React.FC = () => {
                 </div>
 
                 {/* Food Lifestyle */}
-                <div className="bg-white/[0.03] backdrop-blur-md border border-white/5 p-6 rounded-3xl shadow-xl">
-                  <div className="flex items-center gap-3 mb-6">
+                <div className="bg-white/[0.03] backdrop-blur-md border border-white/5 p-4 sm:p-6 rounded-2xl sm:rounded-3xl shadow-xl">
+                  <div className="flex items-center gap-3 mb-4 sm:mb-6">
                     <div className="w-8 h-8 rounded-xl bg-orange-500/10 flex items-center justify-center text-orange-400">
                       <Pizza className="w-4 h-4" />
                     </div>
@@ -196,8 +196,8 @@ const AssetsTab: React.FC = () => {
                 </div>
 
                 {/* Rent Lifestyle */}
-                <div className="bg-white/[0.03] backdrop-blur-md border border-white/5 p-6 rounded-3xl shadow-xl">
-                  <div className="flex items-center gap-3 mb-6">
+                <div className="bg-white/[0.03] backdrop-blur-md border border-white/5 p-4 sm:p-6 rounded-2xl sm:rounded-3xl shadow-xl">
+                  <div className="flex items-center gap-3 mb-4 sm:mb-6">
                     <div className="w-8 h-8 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400">
                       <Home className="w-4 h-4" />
                     </div>
@@ -249,14 +249,14 @@ const AssetsTab: React.FC = () => {
       <div className="space-y-4">
         <button
           onClick={() => setExpandedAssetsSection(expandedAssetsSection === 'market' ? 'none' : 'market')}
-          className={`w-full p-6 rounded-[32px] border transition-all flex items-center justify-between group ${expandedAssetsSection === 'market' ? 'bg-blue-500/10 border-blue-500/30 backdrop-blur-md' : 'bg-zinc-900/40 backdrop-blur-xl border-white/5 hover:border-white/20 hover:bg-zinc-900/60 transition-all'}`}
+          className={`w-full p-4 sm:p-6 rounded-2xl sm:rounded-[32px] border transition-all flex items-center justify-between group ${expandedAssetsSection === 'market' ? 'bg-blue-500/10 border-blue-500/30 backdrop-blur-md' : 'bg-zinc-900/40 backdrop-blur-xl border-white/5 hover:border-white/20 hover:bg-zinc-900/60 transition-all'}`}
         >
-          <div className="flex items-center gap-4">
-            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${expandedAssetsSection === 'market' ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/20' : 'bg-white/5 text-slate-500'}`}>
-              <ShoppingBag className="w-6 h-6" />
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center transition-all ${expandedAssetsSection === 'market' ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/20' : 'bg-white/5 text-slate-500'}`}>
+              <ShoppingBag className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
             <div className="text-left">
-              <h3 className="text-xl font-black text-white tracking-tight">Thị trường Tài sản</h3>
+              <h3 className="text-lg sm:text-xl font-black text-white tracking-tight">Thị trường Tài sản</h3>
               <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-0.5">Nâng cấp Trang phục, Xe & Nhà</p>
             </div>
           </div>
@@ -310,7 +310,7 @@ const AssetsTab: React.FC = () => {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: i * 0.05 }}
-                        className={`group relative flex flex-col p-6 rounded-[32px] border transition-all duration-500 ${
+                        className={`group relative flex flex-col p-5 sm:p-6 rounded-2xl sm:rounded-[32px] border transition-all duration-500 ${
                           isOwned 
                             ? 'bg-emerald-500/[0.02] backdrop-blur-md border-emerald-500/20' 
                             : 'bg-white/[0.03] backdrop-blur-md border-white/5 hover:border-white/20 hover:bg-white/[0.05]'
@@ -323,21 +323,21 @@ const AssetsTab: React.FC = () => {
                           </div>
                         )}
 
-                        <div className="flex items-start gap-5 mb-8">
-                          <div className={`w-16 h-16 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-110 duration-500 ${
+                        <div className="flex items-start gap-4 sm:gap-5 mb-8">
+                          <div className={`w-12 h-12 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-110 duration-500 ${
                             asset.type.startsWith('Apparel_') ? 'bg-purple-500/10 text-purple-400' :
                             asset.type.startsWith('Vehicle_') ? 'bg-emerald-500/10 text-emerald-400' :
                             'bg-blue-500/10 text-blue-400'
                           }`}>
-                            {asset.type.startsWith('Apparel_') && <Shirt className="w-8 h-8" />}
-                            {asset.type === 'Vehicle_Bicycle' && <CarIcon className="w-8 h-8" />}
-                            {asset.type === 'Vehicle_Motorbike' && <CarIcon className="w-8 h-8" />}
-                            {asset.type === 'Vehicle_Truck' && <Truck className="w-8 h-8" />}
-                            {asset.type === 'Vehicle_Car' && <CarIcon className="w-8 h-8" />}
-                            {asset.type === 'House' && <Home className="w-8 h-8" />}
+                            {asset.type.startsWith('Apparel_') && <Shirt className="w-6 h-6 sm:w-8 sm:h-8" />}
+                            {asset.type === 'Vehicle_Bicycle' && <CarIcon className="w-6 h-6 sm:w-8 sm:h-8" />}
+                            {asset.type === 'Vehicle_Motorbike' && <CarIcon className="w-6 h-6 sm:w-8 sm:h-8" />}
+                            {asset.type === 'Vehicle_Truck' && <Truck className="w-6 h-6 sm:w-8 sm:h-8" />}
+                            {asset.type === 'Vehicle_Car' && <CarIcon className="w-6 h-6 sm:w-8 sm:h-8" />}
+                            {asset.type === 'House' && <Home className="w-6 h-6 sm:w-8 sm:h-8" />}
                           </div>
                           <div className="flex-1">
-                            <h4 className="text-lg font-black text-white tracking-tight leading-tight group-hover:text-blue-400 transition-colors">{asset.name}</h4>
+                            <h4 className="text-base sm:text-lg font-black text-white tracking-tight leading-tight group-hover:text-blue-400 transition-colors">{asset.name}</h4>
                             <div className="text-emerald-400 font-mono font-bold text-sm mt-1">
                               {(asset.price / 1000000) >= 1 ? `${(asset.price / 1000000).toLocaleString()}M` : `${(asset.price / 1000).toLocaleString()}K`}
                             </div>
@@ -388,14 +388,14 @@ const AssetsTab: React.FC = () => {
       <div className="space-y-4">
         <button
           onClick={() => setExpandedAssetsSection(expandedAssetsSection === 'inventory' ? 'none' : 'inventory')}
-          className={`w-full p-6 rounded-[32px] border transition-all flex items-center justify-between group ${expandedAssetsSection === 'inventory' ? 'bg-orange-500/10 border-orange-500/30 backdrop-blur-md' : 'bg-zinc-900/40 backdrop-blur-xl border-white/5 hover:border-white/20 hover:bg-zinc-900/60 transition-all'}`}
+          className={`w-full p-4 sm:p-6 rounded-2xl sm:rounded-[32px] border transition-all flex items-center justify-between group ${expandedAssetsSection === 'inventory' ? 'bg-orange-500/10 border-orange-500/30 backdrop-blur-md' : 'bg-zinc-900/40 backdrop-blur-xl border-white/5 hover:border-white/20 hover:bg-zinc-900/60 transition-all'}`}
         >
-          <div className="flex items-center gap-4">
-            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${expandedAssetsSection === 'inventory' ? 'bg-orange-500 text-white shadow-lg shadow-orange-500/20' : 'bg-white/5 text-slate-500'}`}>
-              <Package className="w-6 h-6" />
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center transition-all ${expandedAssetsSection === 'inventory' ? 'bg-orange-500 text-white shadow-lg shadow-orange-500/20' : 'bg-white/5 text-slate-500'}`}>
+              <Package className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
             <div className="text-left">
-              <h3 className="text-xl font-black text-white tracking-tight">Kho đồ cá nhân</h3>
+              <h3 className="text-lg sm:text-xl font-black text-white tracking-tight">Kho đồ cá nhân</h3>
               <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-0.5">Quản lý và thanh lý tài sản</p>
             </div>
           </div>
@@ -422,19 +422,19 @@ const AssetsTab: React.FC = () => {
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {life.assets.map((asset, idx) => (
-                      <div key={idx} className="p-5 bg-white/[0.03] backdrop-blur-md border border-white/5 rounded-3xl flex flex-col gap-4 shadow-lg hover:bg-white/[0.05] transition-all">
-                        <div className="flex items-start gap-4">
-                          <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
+                      <div key={idx} className="p-4 sm:p-5 bg-white/[0.03] backdrop-blur-md border border-white/5 rounded-2xl sm:rounded-3xl flex flex-col gap-4 shadow-lg hover:bg-white/[0.05] transition-all">
+                        <div className="flex items-start gap-3 sm:gap-4">
+                          <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center ${
                             asset.type.startsWith('Book') ? 'bg-indigo-500/10 text-indigo-400' :
                             asset.type.startsWith('Apparel') ? 'bg-purple-500/10 text-purple-400' :
                             asset.type.startsWith('Vehicle') ? 'bg-emerald-500/10 text-emerald-400' :
                             asset.type === 'House' ? 'bg-blue-500/10 text-blue-400' : 'bg-orange-500/10 text-orange-400'
                           }`}>
-                            {asset.type.startsWith('Book') && <BookOpen className="w-6 h-6" />}
-                            {asset.type.startsWith('Apparel') && <Shirt className="w-6 h-6" />}
-                            {asset.type.startsWith('Vehicle') && <CarIcon className="w-6 h-6" />}
-                            {asset.type === 'House' && <Home className="w-6 h-6" />}
-                            {!asset.type.startsWith('Book') && !asset.type.startsWith('Apparel') && !asset.type.startsWith('Vehicle') && asset.type !== 'House' && <Package className="w-6 h-6" />}
+                            {asset.type.startsWith('Book') && <BookOpen className="w-5 h-5 sm:w-6 sm:h-6" />}
+                            {asset.type.startsWith('Apparel') && <Shirt className="w-5 h-5 sm:w-6 sm:h-6" />}
+                            {asset.type.startsWith('Vehicle') && <CarIcon className="w-5 h-5 sm:w-6 sm:h-6" />}
+                            {asset.type === 'House' && <Home className="w-5 h-5 sm:w-6 sm:h-6" />}
+                            {!asset.type.startsWith('Book') && !asset.type.startsWith('Apparel') && !asset.type.startsWith('Vehicle') && asset.type !== 'House' && <Package className="w-5 h-5 sm:w-6 sm:h-6" />}
                           </div>
                           <div>
                             <h4 className="text-sm font-black text-white">{asset.name}</h4>

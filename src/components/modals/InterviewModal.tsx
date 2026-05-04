@@ -33,7 +33,7 @@ const InterviewModal: React.FC = () => {
           className="bg-[#0f0f0f] border border-white/10 w-full max-w-xl rounded-[40px] overflow-hidden shadow-2xl relative flex flex-col max-h-[90dvh]"
         >
           {/* Header */}
-          <div className="bg-primary-500/10 p-6 sm:p-10 border-b border-white/5 relative overflow-hidden flex-shrink-0">
+          <div className="bg-primary-500/10 p-5 sm:p-10 border-b border-white/5 relative overflow-hidden flex-shrink-0">
             <div className="absolute top-0 right-0 p-8 opacity-5">
               <Briefcase className="w-32 h-32" />
             </div>
@@ -45,7 +45,7 @@ const InterviewModal: React.FC = () => {
                 </div>
                 <div>
                   <h2 className="text-[10px] font-black uppercase tracking-widest text-primary-500">Phỏng vấn xin việc</h2>
-                  <h3 className="text-xl font-black text-white tracking-tight">{currentJob?.name}</h3>
+                  <h3 className="text-lg sm:text-xl font-black text-white tracking-tight">{currentJob?.name}</h3>
                 </div>
               </div>
               
