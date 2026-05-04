@@ -102,8 +102,9 @@ const EventModal: React.FC = () => {
             initial={{ scale: 0.9, y: 20 }}
             animate={{ scale: 1, y: 0 }}
             exit={{ scale: 0.9, y: 20 }}
-            className="bg-zinc-900 border border-white/10 w-full max-w-sm rounded-[32px] sm:rounded-[40px] p-6 sm:p-8 text-center shadow-2xl max-h-[90dvh] overflow-y-auto no-scrollbar"
+            className="bg-zinc-900/60 backdrop-blur-3xl border border-white/10 w-full max-w-sm rounded-[32px] sm:rounded-[40px] p-8 sm:p-10 text-center shadow-[0_20px_50px_rgba(0,0,0,0.5)] max-h-[90dvh] overflow-y-auto no-scrollbar relative"
           >
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-1/2 bg-emerald-500/5 blur-[50px] pointer-events-none" />
             <div className="w-12 h-12 sm:w-16 sm:h-16 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6 text-emerald-400">
               <Check className="w-6 h-6 sm:w-8 sm:h-8" />
             </div>

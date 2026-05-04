@@ -59,7 +59,7 @@ const OverviewTab: React.FC = () => {
               </div>
               <div>
                 <div className="font-bold text-white text-sm sm:text-base font-display leading-tight">
-                  {life.activeEducation?.level === 'Highschool' ? formatSemester(life.activeEducation.totalDaysStudied) :
+                  {life.activeEducation?.level === 'Highschool' ? formatSemester(life.activeEducation.totalDaysStudied || 0) :
                     (life.education === 'JuniorHigh' ? 'Cấp 2 (THCS)' :
                       life.education === 'Highschool' ? 'Cấp 3 (THPT)' :
                         life.education === 'Vocational' ? 'Bằng Nghề' :

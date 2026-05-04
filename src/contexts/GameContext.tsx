@@ -34,6 +34,9 @@ interface GameContextType {
   setJobSort: (sort: 'salary' | 'fee' | 'education') => void;
   freelanceSort: 'default' | 'salary';
   setFreelanceSort: (sort: 'default' | 'salary') => void;
+  showOnlyQualified: boolean;
+  setShowOnlyQualified: (val: boolean) => void;
+  sortedFreelanceJobs: PartTimeJob[];
   marketTab: 'Apparel' | 'Vehicle' | 'House';
   setMarketTab: (tab: 'Apparel' | 'Vehicle' | 'House') => void;
   jobEduFilter: EducationLevel | 'All';
@@ -93,6 +96,8 @@ interface GameContextType {
   confirmDialog: { title: string; message: string; onConfirm: () => void } | null;
   setConfirmDialog: (dialog: { title: string; message: string; onConfirm: () => void } | null) => void;
   RETAKE_FEE: number;
+  retakeJobInterview: () => void;
+  dismissJobApplication: () => void;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -117,6 +122,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [tempName, setTempName] = useState<string>('');
   const [jobSort, setJobSort] = useState<'salary' | 'fee' | 'education'>('salary');
   const [freelanceSort, setFreelanceSort] = useState<'default' | 'salary'>('default');
+  const [showOnlyQualified, setShowOnlyQualified] = useState<boolean>(false);
   const [marketTab, setMarketTab] = useState<'Apparel' | 'Vehicle' | 'House'>('Apparel');
   const [jobEduFilter, setJobEduFilter] = useState<EducationLevel | 'All'>('All');
   const [notification, setNotification] = useState<string | null>(null);
@@ -198,6 +204,24 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const assetsValue = life.assets.reduce((acc, a) => acc + a.price, 0);
     return life.money + assetsValue;
   }, [life.assets, life.money]);
+
+  const sortedFreelanceJobs = useMemo(() => {
+    let jobs = [...life.availablePartTimeJobs];
+
+    if (showOnlyQualified) {
+      jobs = jobs.filter(job => {
+        const hasSkill = !job.requiredSkill || life.skills.includes(job.requiredSkill);
+        const hasAssets = !job.requiredAssetTypes || job.requiredAssetTypes.every(type => life.assets.some(a => a.type === type));
+        return hasSkill && hasAssets;
+      });
+    }
+
+    if (freelanceSort === 'salary') {
+      jobs.sort((a, b) => b.salary - a.salary);
+    }
+
+    return jobs;
+  }, [life.availablePartTimeJobs, life.skills, life.assets, freelanceSort, showOnlyQualified]);
 
   const sortedJobs = useMemo(() => {
     let result = [...JOBS];
@@ -606,6 +630,26 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       history: [...prev.history, `[Ngày ${prev.time}] Bạn đã nghỉ việc tại ${jobName}.`].slice(-50)
     }));
     showNotification("Đã nghỉ việc.");
+  };
+
+  const dismissJobApplication = () => {
+    setLife(prev => ({ ...prev, pendingJobApplication: null }));
+    showNotification("Đã hủy đơn ứng tuyển.");
+  };
+
+  const retakeJobInterview = () => {
+    if (life.money < RETAKE_FEE) {
+      showNotification("Không đủ tiền để thi lại!");
+      return;
+    }
+    setLife(prev => ({
+      ...prev,
+      money: prev.money - RETAKE_FEE,
+      pendingJobApplication: prev.pendingJobApplication ? { ...prev.pendingJobApplication, status: 'interview_ready' } : null,
+      history: [...prev.history, `[Ngày ${prev.time}] Đã chi ${RETAKE_FEE.toLocaleString()}đ để thi lại phỏng vấn.`].slice(-50)
+    }));
+    triggerMoneyChange(RETAKE_FEE, 'expense');
+    showNotification("Hồ sơ đã được khôi phục, bạn có thể phỏng vấn lại.");
   };
 
   const applyFreelance = (job: PartTimeJob) => {
@@ -1027,7 +1071,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     <GameContext.Provider value={{
       life, setLife, activeTab, setActiveTab, bookCategoryFilter, setBookCategoryFilter,
       gamePhase, setGamePhase, menuStep, setMenuStep, currentQuizIndex, setCurrentQuizIndex,
-      tempName, setTempName, jobSort, setJobSort, freelanceSort, setFreelanceSort,
+      tempName, setTempName, jobSort, setJobSort, freelanceSort, setFreelanceSort, showOnlyQualified, setShowOnlyQualified, sortedFreelanceJobs,
       marketTab, setMarketTab, jobEduFilter, setJobEduFilter, notification, setNotification,
       quizAnswers, setQuizAnswers, currentQuizText, setCurrentQuizText,
       expandedCareerSection, setExpandedCareerSection, expandedLibrarySection, setExpandedLibrarySection,
@@ -1039,7 +1083,8 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       toggleEducationPause, startLearningSkill, buyAsset, sellAsset, readBook,
       setLifestyleLevel, handleEventOption, closeEventResult, takeEducationExam, retakeEducationExam,
       bribeEducationExam, takeSkillExam, retakeSkillExam, bribeSkillExam, bribeHSExam, submitHSExamAnswer,
-      resetGame, finishQuiz, confirmDialog, setConfirmDialog, RETAKE_FEE
+      resetGame, finishQuiz, confirmDialog, setConfirmDialog, RETAKE_FEE,
+      retakeJobInterview, dismissJobApplication
     }}>
       {children}
     </GameContext.Provider>

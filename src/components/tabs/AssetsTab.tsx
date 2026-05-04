@@ -8,6 +8,7 @@ import { useGame } from '../../contexts/GameContext';
 import { 
   TRANSPORT_LEVELS, FOOD_LEVELS, RENT_LEVELS, ASSETS_MARKET 
 } from '../../constants';
+import { FoodLevel, RentLevel, TransportLevel } from '../../types';
 
 const AssetsTab: React.FC = () => {
   const {
@@ -97,7 +98,7 @@ const AssetsTab: React.FC = () => {
                     <span className="text-xs font-black text-white uppercase tracking-wider">Di chuyển</span>
                   </div>
                   <div className="space-y-2">
-                    {TRANSPORT_LEVELS.map((lvl, idx) => (
+                    {(TRANSPORT_LEVELS as TransportLevel[]).map((lvl, idx) => (
                       <button
                         key={lvl.name}
                         onClick={() => {
@@ -155,7 +156,7 @@ const AssetsTab: React.FC = () => {
                     <span className="text-xs font-black text-white uppercase tracking-wider">Ăn uống</span>
                   </div>
                   <div className="space-y-2">
-                    {FOOD_LEVELS.map((lvl: any, idx) => {
+                    {(FOOD_LEVELS as FoodLevel[]).map((lvl, idx) => {
                       const canChoice = lvl.availability === 'always' ||
                         (lvl.availability === 'family_only' && !life.lifestyle.hasBeenKickedOut) ||
                         (lvl.availability === 'independent_only' && life.lifestyle.hasBeenKickedOut);
@@ -197,7 +198,7 @@ const AssetsTab: React.FC = () => {
                     <span className="text-xs font-black text-white uppercase tracking-wider">Cư trú</span>
                   </div>
                   <div className="space-y-2">
-                    {RENT_LEVELS.map((lvl: any, idx) => {
+                    {(RENT_LEVELS as RentLevel[]).map((lvl, idx) => {
                       const hasHouse = life.assets.some(a => a.type === 'House');
                       const canChoice = lvl.availability === 'always' ||
                         (lvl.availability === 'family_only' && !life.lifestyle.hasBeenKickedOut) ||
@@ -355,14 +356,14 @@ const AssetsTab: React.FC = () => {
             >
               <div className="space-y-8 pt-2 pb-6">
                 <div className="flex gap-2 p-1.5 bg-white/[0.02] backdrop-blur-md border border-white/5 rounded-3xl w-full sm:w-fit shadow-lg">
-                  {[
+                  {( [
                     { id: 'Apparel', label: 'Trang phục', icon: Shirt },
                     { id: 'Vehicle', label: 'Phương tiện', icon: CarIcon },
                     { id: 'House', label: 'Nhà đất', icon: Building2 },
-                  ].map((tab) => (
+                  ] as const).map((tab) => (
                     <button
                       key={tab.id}
-                      onClick={() => setMarketTab(tab.id as any)}
+                      onClick={() => setMarketTab(tab.id)}
                       className={`flex-1 sm:flex-none flex items-center justify-center gap-2 sm:gap-3 px-3 sm:px-6 py-3 rounded-2xl text-[10px] sm:text-[11px] font-black uppercase tracking-widest transition-all ${
                         marketTab === tab.id
                           ? 'bg-white text-black shadow-lg shadow-white/10'

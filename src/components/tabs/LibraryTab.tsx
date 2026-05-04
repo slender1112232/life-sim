@@ -8,6 +8,13 @@ import { useGame } from '../../contexts/GameContext';
 import { SKILLS } from '../../constants';
 import { getStudySpeed } from '../../utils/gameHelpers';
 
+const FREELANCE_SKILL_IDS = [
+  'reading_books', 'systems_thinking', 'time_management', 'singing_skill', 'driving_a1', 'driving_b2',
+  'english_basic', 'english_comm', 'english_ielts',
+  'office_basic', 'office_pro', 'design_basic', 'design_graphic',
+  'marketing_digital', 'coding_logic', 'coding_basic', 'coding_fullstack'
+];
+
 const LibraryTab: React.FC = () => {
   const {
     life, expandedLibrarySection, setExpandedLibrarySection,
@@ -43,7 +50,7 @@ const LibraryTab: React.FC = () => {
             </div>
             
             <h3 className="text-2xl font-black text-white mb-1 tracking-tight">
-              {SKILLS.find(s => s.id === life.activeLearning?.skillId)?.name}
+              {SKILLS.find(s => s.id === life.activeLearning?.skillId)?.name || 'Đang học...'}
             </h3>
             <p className="text-[10px] text-blue-500/80 font-bold uppercase tracking-[0.2em] mb-6">Đang nghiên cứu chuyên sâu</p>
             
@@ -101,15 +108,7 @@ const LibraryTab: React.FC = () => {
               <div className="flex items-center gap-2 mt-0.5">
                 <span className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Khóa học mở rộng</span>
                 <span className="px-1.5 py-0.5 bg-emerald-500/20 text-emerald-400 text-[9px] font-black rounded-lg">
-                  {SKILLS.filter(s => {
-                    const freelanceSkillIds = [
-                      'reading_books', 'systems_thinking', 'time_management', 'singing_skill', 'driving_a1', 'driving_b2',
-                      'english_basic', 'english_comm', 'english_ielts',
-                      'office_basic', 'office_pro', 'design_basic', 'design_graphic',
-                      'marketing_digital', 'coding_logic', 'coding_basic', 'coding_fullstack'
-                    ];
-                    return s.cost > 0 && freelanceSkillIds.includes(s.id) && !life.skills.includes(s.id);
-                  }).length} mới
+                  {SKILLS.filter(s => s.cost > 0 && FREELANCE_SKILL_IDS.includes(s.id) && !life.skills.includes(s.id)).length} mới
                 </span>
               </div>
             </div>
@@ -128,15 +127,7 @@ const LibraryTab: React.FC = () => {
               className="overflow-hidden"
             >
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 pb-6">
-                {SKILLS.filter(s => {
-                  const freelanceSkillIds = [
-                    'reading_books', 'systems_thinking', 'time_management', 'singing_skill', 'driving_a1', 'driving_b2',
-                    'english_basic', 'english_comm', 'english_ielts',
-                    'office_basic', 'office_pro', 'design_basic', 'design_graphic',
-                    'marketing_digital', 'coding_logic', 'coding_basic', 'coding_fullstack'
-                  ];
-                  return s.cost > 0 && freelanceSkillIds.includes(s.id);
-                }).sort((a, b) => a.cost - b.cost).map(skill => {
+                {SKILLS.filter(s => s.cost > 0 && FREELANCE_SKILL_IDS.includes(s.id)).sort((a, b) => a.cost - b.cost).map(skill => {
                   const isLearned = life.skills.includes(skill.id);
                   const isLearning = life.activeLearning?.skillId === skill.id;
                   const prereqMet = !skill.prerequisiteSkillId || life.skills.includes(skill.prerequisiteSkillId);

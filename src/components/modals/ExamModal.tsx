@@ -75,7 +75,7 @@ const ExamModal: React.FC = () => {
                 ?
               </div>
               <p className="text-lg sm:text-xl font-bold text-white leading-snug tracking-tight italic">
-                "{currentQuestion.text}"
+                "{currentQuestion.question}"
               </p>
             </div>
 

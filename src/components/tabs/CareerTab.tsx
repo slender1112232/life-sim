@@ -8,12 +8,15 @@ import { useGame } from '../../contexts/GameContext';
 import { SKILLS, JOBS, BROKER_FEE } from '../../constants';
 import { EducationLevel } from '../../types';
 
+const EDU_RANKS: Record<EducationLevel, number> = { 'JuniorHigh': 0, 'Highschool': 1, 'Vocational': 2, 'University': 3, 'PHD': 4 };
+
 const CareerTab: React.FC = () => {
   const {
     life, setLife, sortedJobs, jobEduFilter, setJobEduFilter, jobSort, setJobSort,
-    expandedCareerSection, setExpandedCareerSection, applyJob, acceptPartTimeJob,
-    quitPartTimeJob, startInterview, retakeJobInterview, dismissJobApplication,
-    refreshBrokerJobs, showNotification, setConfirmDialog, RETAKE_FEE
+    expandedCareerSection, setExpandedCareerSection, applyJob, applyFreelance,
+    quitFreelance, startInterview, refreshFreelanceMarket, 
+    freelanceSort, setFreelanceSort, showOnlyQualified, setShowOnlyQualified, sortedFreelanceJobs,
+    showNotification, setConfirmDialog, RETAKE_FEE, retakeJobInterview, dismissJobApplication
   } = useGame();
 
   return (
@@ -91,7 +94,7 @@ const CareerTab: React.FC = () => {
                     <span className="text-xl font-black text-emerald-400 font-mono">{life.currentPartTime.salary.toLocaleString()}đ</span>
                   </div>
                   <button
-                    onClick={quitPartTimeJob}
+                    onClick={quitFreelance}
                     className="p-3 bg-white/5 hover:bg-white/10 text-slate-400 rounded-xl transition-all"
                   >
                     <RotateCcw className="w-4 h-4" />
@@ -113,7 +116,7 @@ const CareerTab: React.FC = () => {
             </div>
             <div>
               <h3 className="text-xl font-black text-white tracking-tight">Hồ sơ đang xử lý</h3>
-              <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-0.5">Ứng tuyển tại {JOBS.find(j => j.id === life.pendingJobApplication?.jobId)?.name}</p>
+              <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-0.5">Ứng tuyển tại {life.pendingJobApplication ? (JOBS.find(j => j.id === life.pendingJobApplication?.jobId)?.name || 'N/A') : ''}</p>
             </div>
           </div>
 
@@ -184,7 +187,7 @@ const CareerTab: React.FC = () => {
               <div className="space-y-6 pt-2 pb-6">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="flex flex-wrap gap-2">
-                    {(['All', 'JuniorHigh', 'Highschool', 'Vocational', 'University', 'PHD'] as (EducationLevel | 'All')[]).map(edu => (
+                    {(['All', 'JuniorHigh', 'Highschool', 'Vocational', 'University', 'PHD'] as const).map(edu => (
                       <button
                         key={edu}
                         onClick={() => setJobEduFilter(edu)}
@@ -214,8 +217,7 @@ const CareerTab: React.FC = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {sortedJobs.map((job) => {
-                    const eduRanks: Record<EducationLevel, number> = { 'JuniorHigh': 0, 'Highschool': 1, 'Vocational': 2, 'University': 3, 'PHD': 4 };
-                    const isEduQualified = eduRanks[life.education] >= eduRanks[job.requiredEducation];
+                    const isEduQualified = EDU_RANKS[life.education] >= EDU_RANKS[job.requiredEducation];
                     const hasSkill = !job.requiredSkill || life.skills.includes(job.requiredSkill);
                     const isFullyQualified = isEduQualified && hasSkill;
 
@@ -354,7 +356,7 @@ const CareerTab: React.FC = () => {
                     )}
                   </div>
                   <button
-                    onClick={refreshBrokerJobs}
+                    onClick={refreshFreelanceMarket}
                     className="flex items-center gap-2 text-[10px] font-black text-slate-500 hover:text-white transition-colors group"
                   >
                     <RotateCcw className="w-3.5 h-3.5 group-hover:rotate-180 transition-transform duration-500" />
@@ -362,8 +364,32 @@ const CareerTab: React.FC = () => {
                   </button>
                 </div>
 
+                <div className="flex flex-wrap items-center gap-3 px-2">
+                  <div className="flex items-center gap-1.5 bg-white/[0.03] backdrop-blur-md p-1 rounded-xl border border-white/5 shadow-md">
+                    <button
+                      onClick={() => setFreelanceSort('default')}
+                      className={`px-4 py-2 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all ${freelanceSort === 'default' ? 'bg-emerald-500 text-white shadow-lg' : 'text-slate-500 hover:text-slate-300'}`}
+                    >
+                      Mặc định
+                    </button>
+                    <button
+                      onClick={() => setFreelanceSort('salary')}
+                      className={`px-4 py-2 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all ${freelanceSort === 'salary' ? 'bg-emerald-500 text-white shadow-lg' : 'text-slate-500 hover:text-slate-300'}`}
+                    >
+                      Lương cao
+                    </button>
+                  </div>
+
+                  <button
+                    onClick={() => setShowOnlyQualified(!showOnlyQualified)}
+                    className={`px-4 py-3 rounded-xl border text-[9px] font-black uppercase tracking-widest transition-all ${showOnlyQualified ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : 'bg-white/5 border-white/10 text-slate-500'}`}
+                  >
+                    {showOnlyQualified ? 'Đang lọc: Đủ điều kiện' : 'Hiện tất cả'}
+                  </button>
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {life.availablePartTimeJobs.map((job) => {
+                  {sortedFreelanceJobs.map((job) => {
                     const hasSkill = !job.requiredSkill || life.skills.includes(job.requiredSkill);
                     const hasAssets = !job.requiredAssetTypes || job.requiredAssetTypes.every(type => life.assets.some(a => a.type === type));
                     const isQualified = hasSkill && hasAssets;
@@ -419,7 +445,7 @@ const CareerTab: React.FC = () => {
 
                         <button
                           disabled={!isQualified || life.currentPartTime !== null}
-                          onClick={() => acceptPartTimeJob(job)}
+                          onClick={() => applyFreelance(job)}
                           className={`w-full py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all ${isQualified
                             ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/10 hover:scale-[1.02] active:scale-95'
                             : 'bg-white/5 text-slate-600 cursor-not-allowed'

@@ -4,12 +4,14 @@
  */
 
 export type EducationLevel = 'JuniorHigh' | 'Highschool' | 'Vocational' | 'University' | 'PHD';
+export type EducationType = 'Public' | 'Private';
 
 export interface Career {
   id: string;
   name: string;
   salary: number;
   requiredEducation: EducationLevel;
+  company?: string;
   requiredSkill?: string;
   requiredAssetTypes?: string[];
   applicationFee?: number;
@@ -154,4 +156,23 @@ export interface LifeState {
   isPaused: boolean;
   autoFreelance: boolean;
   isRetired: boolean;
+}
+export interface FoodLevel {
+  name: string;
+  cost: number;
+  availability: 'always' | 'family_only' | 'independent_only';
+  buffDesc: string;
+}
+
+export interface RentLevel {
+  name: string;
+  cost: number;
+  availability: 'always' | 'family_only' | 'independent_only';
+  buffDesc: string;
+}
+
+export interface TransportLevel {
+  name: string;
+  cost: number;
+  buffDesc: string;
 }

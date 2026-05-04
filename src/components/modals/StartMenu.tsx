@@ -4,8 +4,8 @@ import { Sparkles, ArrowRight, UserCircle, Target, BrainCircuit, Heart } from 'l
 import { useGame } from '../../contexts/GameContext';
 
 const StartMenu: React.FC = () => {
-  const { 
-    gamePhase, menuStep, setMenuStep, tempName, setTempName, 
+  const {
+    gamePhase, menuStep, setMenuStep, tempName, setTempName,
     currentQuizIndex, setCurrentQuizIndex, quizAnswers, setQuizAnswers,
     currentQuizText, setCurrentQuizText, quizInputRef, finishQuiz
   } = useGame();
@@ -13,27 +13,27 @@ const StartMenu: React.FC = () => {
   if (gamePhase !== 'menu') return null;
 
   const quizQuestions = [
-    { 
-      question: "Tên của bạn là gì?", 
+    {
+      question: "Tên của bạn là gì?",
       subtitle: "Hãy chọn một danh xưng thật kêu",
-      placeholder: "Ví dụ: Nguyễn Văn A...",
+      placeholder: "Ví dụ: Nguyễn Thanh Hiền...",
       icon: UserCircle,
       isName: true
     },
-    { 
-      question: "Tại sao bạn lại muốn sống một cuộc đời mới?", 
+    {
+      question: "Tại sao bạn lại muốn sống một cuộc đời mới?",
       subtitle: "Động lực nào thôi thúc bạn?",
       placeholder: "Ví dụ: Trở thành tỷ phú, tìm kiếm hạnh phúc...",
       icon: Target
     },
-    { 
-      question: "Nếu có 10 tỷ ngay lúc này, bạn sẽ làm gì?", 
+    {
+      question: "Nếu có 10 tỷ ngay lúc này, bạn sẽ làm gì?",
       subtitle: "Cách bạn dùng tiền nói lên con người bạn",
       placeholder: "Ví dụ: Mua nhà cho bố mẹ, khởi nghiệp...",
       icon: BrainCircuit
     },
-    { 
-      question: "Hạnh phúc đối với bạn là gì?", 
+    {
+      question: "Hạnh phúc đối với bạn là gì?",
       subtitle: "Hãy lắng nghe con tim mình",
       placeholder: "Ví dụ: Sự tự do, gia đình, kiến thức...",
       icon: Heart
@@ -45,11 +45,11 @@ const StartMenu: React.FC = () => {
       setMenuStep(1);
     } else {
       if (!currentQuizText.trim()) return;
-      
+
       const newAnswers = [...quizAnswers, currentQuizText];
       setQuizAnswers(newAnswers);
       setCurrentQuizText('');
-      
+
       if (currentQuizIndex < quizQuestions.length - 1) {
         setCurrentQuizIndex(currentQuizIndex + 1);
       } else {
@@ -80,7 +80,7 @@ const StartMenu: React.FC = () => {
         {/* Animated Background Elements */}
         <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary-500/10 blur-[120px] rounded-full animate-pulse" />
         <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-emerald-500/10 blur-[120px] rounded-full animate-pulse" />
-        
+
         <div className="w-full max-w-xl relative z-10">
           {menuStep === 0 ? (
             <motion.div
@@ -94,12 +94,12 @@ const StartMenu: React.FC = () => {
                 <Sparkles className="w-10 h-10 text-white fill-white" />
               </div>
               <h1 className="text-6xl sm:text-8xl font-black text-white mb-4 tracking-tighter leading-none italic uppercase">
-                LIFE<br/><span className="text-transparent bg-clip-text bg-gradient-to-r from-primary-500 to-emerald-500">SIMULATOR</span>
+                LIFE<br /><span className="text-transparent bg-clip-text bg-gradient-to-r from-primary-500 to-emerald-500">SIMULATOR</span>
               </h1>
               <p className="text-slate-500 font-bold uppercase tracking-[0.3em] mb-12 text-[10px] sm:text-xs">
                 Hành trình tìm lại chính mình
               </p>
-              
+
               <button
                 onClick={handleNext}
                 className="group relative inline-flex items-center gap-4 px-10 py-5 bg-white text-black font-black uppercase tracking-widest rounded-2xl hover:scale-105 active:scale-95 transition-all shadow-2xl shadow-white/10"
@@ -107,7 +107,7 @@ const StartMenu: React.FC = () => {
                 Bắt đầu hành trình
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </button>
-              
+
               <div className="mt-12 text-[8px] font-black text-slate-700 uppercase tracking-widest">
                 VERSION 2.0 • BUILT WITH PASSION
               </div>
@@ -123,9 +123,9 @@ const StartMenu: React.FC = () => {
               <div className="flex justify-between items-center mb-10">
                 <div className="flex gap-1.5">
                   {quizQuestions.map((_, i) => (
-                    <div 
-                      key={i} 
-                      className={`h-1.5 rounded-full transition-all duration-500 ${i <= currentQuizIndex ? 'w-8 bg-primary-500' : 'w-4 bg-white/10'}`} 
+                    <div
+                      key={i}
+                      className={`h-1.5 rounded-full transition-all duration-500 ${i <= currentQuizIndex ? 'w-8 bg-primary-500' : 'w-4 bg-white/10'}`}
                     />
                   ))}
                 </div>
@@ -163,11 +163,10 @@ const StartMenu: React.FC = () => {
               <button
                 onClick={handleNext}
                 disabled={!currentQuizText.trim()}
-                className={`w-full py-5 rounded-2xl font-black uppercase tracking-widest transition-all flex items-center justify-center gap-3 ${
-                  currentQuizText.trim() 
-                  ? 'bg-white text-black shadow-xl shadow-white/5 hover:scale-[1.02] active:scale-95' 
-                  : 'bg-white/5 text-slate-700 cursor-not-allowed'
-                }`}
+                className={`w-full py-5 rounded-2xl font-black uppercase tracking-widest transition-all flex items-center justify-center gap-3 ${currentQuizText.trim()
+                    ? 'bg-white text-black shadow-xl shadow-white/5 hover:scale-[1.02] active:scale-95'
+                    : 'bg-white/5 text-slate-700 cursor-not-allowed'
+                  }`}
               >
                 Tiếp tục
                 <ArrowRight className="w-5 h-5" />

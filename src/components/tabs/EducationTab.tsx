@@ -17,6 +17,7 @@ const EducationTab: React.FC = () => {
 
   const studySpeed = getStudySpeed(life);
   const currentSpeed = studySpeed * (life.activeEducation?.isIntensive ? 2 : 1);
+  const daysRemaining = life.activeEducation ? Math.ceil((life.activeEducation.duration - (life.activeEducation.totalDaysStudied || 0)) / currentSpeed) : 0;
 
   return (
     <motion.div
@@ -53,7 +54,7 @@ const EducationTab: React.FC = () => {
           </button>
 
           <AnimatePresence>
-            {expandedStudySection === 'current' && (
+            {expandedStudySection === 'current' && life.activeEducation && (
               <motion.div
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: 'auto', opacity: 1 }}
@@ -92,7 +93,7 @@ const EducationTab: React.FC = () => {
                         </div>
                         <div className="text-right">
                           <div className="text-[10px] text-slate-500 font-black uppercase tracking-widest">Dự kiến hoàn thành</div>
-                          <div className="text-sm font-black text-blue-400">~{Math.ceil((life.activeEducation.duration - (life.activeEducation.totalDaysStudied || 0)) / currentSpeed)} ngày</div>
+                          <div className="text-sm font-black text-blue-400">~{daysRemaining} ngày</div>
                         </div>
                       </div>
 

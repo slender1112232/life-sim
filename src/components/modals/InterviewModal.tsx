@@ -85,7 +85,7 @@ const InterviewModal: React.FC = () => {
                 ?
               </div>
               <p className="text-lg sm:text-xl font-bold text-white leading-snug tracking-tight">
-                "{currentQuestion.text}"
+                "{currentQuestion.question}"
               </p>
             </div>
 

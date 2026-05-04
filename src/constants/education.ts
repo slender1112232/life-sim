@@ -64,7 +64,7 @@ export const EDUCATION_LABELS: Record<EducationLevel, string> = {
   'PHD': 'Tiến sĩ/PHD'
 };
 
-export const EDUCATION_TYPES = {
+export const EDUCATION_TYPES: Record<EducationLevel, Record<'Public' | 'Private', { cost: number, duration: number }>> = {
   'JuniorHigh': {
     Public: { cost: 0, duration: 180 },
     Private: { cost: 50000000, duration: 120 }
