@@ -153,4 +153,5 @@ export interface LifeState {
   lastIncomeSurplus: number;
   isPaused: boolean;
   autoFreelance: boolean;
+  isRetired: boolean;
 }

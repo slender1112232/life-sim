@@ -402,14 +402,24 @@ export default function App() {
 
 
   useEffect(() => {
-    if (gamePhase !== 'playing' || life.isGameOver || life.activeEvent || life.eventResult || life.isPaused) return;
+    if (gamePhase !== 'playing' || life.isGameOver || life.isRetired || life.activeEvent || life.eventResult || life.isPaused) return;
     const interval = setInterval(() => {
       setLife(prev => {
-        if (prev.isGameOver || prev.activeEvent || prev.eventResult || prev.isPaused) return prev;
+        if (prev.isGameOver || prev.isRetired || prev.activeEvent || prev.eventResult || prev.isPaused) return prev;
         // Nếu đang trong kỳ thi, dừng thời gian
         if (prev.examState?.isExamining) return prev;
 
         const newTime = prev.time + 1;
+        const currentAge = 15 + Math.floor(newTime / 360);
+        
+        if (currentAge >= 60) {
+          return {
+            ...prev,
+            time: newTime,
+            isRetired: true,
+            history: [...prev.history, `[Ngày ${newTime}] Chúc mừng! Bạn đã chính thức về hưu ở tuổi 60. Hãy tận hưởng thành quả lao động của mình.`].slice(-50)
+          };
+        }
 
         // --- LOGIC KỲ THI ---
         let newExamState = prev.examState;
@@ -728,7 +738,7 @@ export default function App() {
     }, TICK_INTERVAL);
 
     return () => clearInterval(interval);
-  }, [gamePhase, life.isGameOver, life.activeEvent, life.eventResult, life.isPaused]);
+  }, [gamePhase, life.isGameOver, life.isRetired, life.activeEvent, life.eventResult, life.isPaused]);
 
   const bribeExam = () => {
     if (life.money < 150000) {
@@ -1614,6 +1624,64 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#050505] text-slate-200 font-sans selection:bg-primary-500 selection:text-white">
+      {/* Retirement Overlay */}
+      <AnimatePresence>
+        {life.isRetired && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="fixed inset-0 z-[110] bg-black/95 backdrop-blur-2xl flex flex-col items-center justify-center p-6 overflow-y-auto"
+          >
+            <motion.div 
+              initial={{ scale: 0.9, y: 50 }}
+              animate={{ scale: 1, y: 0 }}
+              className="bg-zinc-900 border border-white/10 p-8 sm:p-12 rounded-[48px] max-w-2xl w-full text-center relative overflow-hidden"
+            >
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-1/2 bg-emerald-500/10 blur-[100px] pointer-events-none" />
+              
+              <div className="text-emerald-500 mb-8 flex justify-center">
+                <div className="w-24 h-24 rounded-full bg-emerald-500/20 flex items-center justify-center">
+                  <Award className="w-12 h-12" />
+                </div>
+              </div>
+              
+              <h1 className="text-4xl sm:text-6xl font-black text-white mb-2 tracking-tighter uppercase">Hạnh phúc viên mãn</h1>
+              <p className="text-emerald-400 font-bold uppercase tracking-[0.2em] mb-10">Chúc mừng bạn đã về hưu!</p>
+              
+              <div className="grid grid-cols-2 gap-4 mb-10">
+                <div className="bg-white/5 p-6 rounded-3xl border border-white/5">
+                  <div className="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-1">Tài sản tích lũy</div>
+                  <div className="text-2xl font-black text-white font-mono">{life.money.toLocaleString()}đ</div>
+                </div>
+                <div className="bg-white/5 p-6 rounded-3xl border border-white/5">
+                  <div className="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-1">Tuổi thọ</div>
+                  <div className="text-2xl font-black text-white font-mono">60 Tuổi</div>
+                </div>
+                <div className="bg-white/5 p-6 rounded-3xl border border-white/5 col-span-2">
+                  <div className="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-1">Sự nghiệp cao nhất</div>
+                  <div className="text-xl font-black text-emerald-400">{life.currentJob?.name || 'Thất nghiệp'}</div>
+                </div>
+              </div>
+              
+              <div className="space-y-3 mb-10">
+                <p className="text-slate-400 text-sm leading-relaxed italic">
+                  "{life.money > 10000000000 ? 'Bạn là một huyền thoại! Một cuộc đời giàu sang và quyền lực.' : 
+                    life.money > 1000000000 ? 'Bạn đã có một cuộc đời sung túc và đáng ngưỡng mộ.' : 
+                    life.money > 100000000 ? 'Một cuộc đời ổn định và bình yên.' : 'Dù còn nhiều khó khăn, bạn đã sống trọn vẹn cuộc đời mình.'}"
+                </p>
+              </div>
+
+              <button
+                onClick={() => window.location.reload()}
+                className="w-full py-5 bg-emerald-500 hover:bg-emerald-400 text-white font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-emerald-500/20 transition-all active:scale-95"
+              >
+                Sống một cuộc đời khác (Restart)
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Game Over Overlay */}
       <AnimatePresence>
         {life.isGameOver && (
@@ -2096,7 +2164,18 @@ export default function App() {
                   
                   <div className="flex items-center gap-3 shrink-0">
                     <div className="flex flex-col items-end">
-                      <div className="text-[9px] font-black text-white/90 tracking-tighter uppercase">{formatFullDate(life.time)}</div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-black text-white/90 tracking-tighter uppercase">Tuổi: {15 + Math.floor(life.time / 360)}</span>
+                        <div className="w-16 h-1.5 bg-white/5 rounded-full overflow-hidden border border-white/5">
+                          <motion.div 
+                            className="h-full bg-blue-500"
+                            initial={{ width: 0 }}
+                            animate={{ width: `${((15 + Math.floor(life.time / 360) - 15) / 45) * 100}%` }}
+                          />
+                        </div>
+                      </div>
+                      <div className="text-[8px] font-bold text-slate-500 uppercase tracking-widest mt-0.5">{formatFullDate(life.time)}</div>
+                    </div>
                       <div className="flex items-center gap-1">
                         <div className={`w-1 h-1 rounded-full ${life.isPaused ? 'bg-amber-500' : 'bg-emerald-500 animate-pulse'}`} />
                         <span className="text-[8px] font-bold text-slate-500 uppercase tracking-widest">{life.isPaused ? 'Tạm dừng' : 'Đang chạy'}</span>
@@ -2113,7 +2192,6 @@ export default function App() {
                       {life.isPaused ? <Play className="w-4 h-4 fill-current" /> : <Pause className="w-4 h-4 fill-current" />}
                     </button>
                   </div>
-                </div>
 
                 <div className="flex items-center gap-2 mt-1">
                   <div className="relative inline-flex items-baseline gap-1">
@@ -4295,7 +4373,7 @@ export default function App() {
                             </div>
                             <div className="bg-white/5 border border-white/5 p-4 rounded-2xl">
                               <div className="text-[10px] font-black text-red-500 uppercase mb-1">Cơ chế Sinh tồn</div>
-                              <p className="text-[9px] text-slate-400 leading-relaxed">Sau 4 năm (1440 ngày), bố mẹ sẽ "tiễn" bạn ra khỏi nhà. Bạn buộc phải thuê nhà và ăn ngoài. Ngoài ra, sau 15 năm (5400 ngày), chi phí Y tế/Lão hóa sẽ bắt đầu trừ nặng mỗi ngày.</p>
+                              <p className="text-[9px] text-slate-400 leading-relaxed">Sau tuổi 19 (1440 ngày), bố mẹ sẽ "tiễn" bạn ra khỏi nhà. Bạn buộc phải thuê nhà và ăn ngoài. Ngoài ra, sau tuổi 30 (5400 ngày), chi phí Y tế/Lão hóa sẽ bắt đầu xuất hiện mỗi ngày.</p>
                             </div>
                           </div>
                         </div>

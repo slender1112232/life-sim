@@ -49,6 +49,7 @@ export const INITIAL_LIFE_STATE = {
   lastIncomeSurplus: 0,
   isPaused: false,
   autoFreelance: false,
+  isRetired: false,
 };
 
 export const EXAM_QUESTIONS_G10 = [
@@ -321,7 +322,7 @@ export const TRANSPORT_LEVELS = [
   { name: 'Ô tô / Taxi cao cấp', cost: 50000, buffDesc: '+5 PT, +4 kỹ năng' },
 ];
 
-export const KICK_OUT_TIME = 365 * 4; // Bị đuổi khỏi nhà sau 4 năm (1440 ngày)
+export const KICK_OUT_TIME = 360 * 4; // Bị đuổi khỏi nhà sau 4 năm (1440 ngày)
 
 export const TICK_INTERVAL = 1000; // 1 giây mỗi tick
 
