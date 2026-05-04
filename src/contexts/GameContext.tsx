@@ -499,6 +499,12 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => clearInterval(interval);
   }, [gamePhase, life.isGameOver, life.isRetired, life.activeEvent, life.eventResult, life.isPaused]);
 
+  useEffect(() => {
+    if (life.examState && !life.examState.isExamining) {
+      showNotification(`Kỳ thi Lớp ${life.examState.grade} đã sẵn sàng! Hãy vào tab Học tập để dự thi.`);
+    }
+  }, [life.examState?.grade]);
+
   // --- ACTIONS ---
   const validateApplyJob = (job: Career) => {
     if (life.currentJob?.id === job.id) { showNotification("Bạn đã đang làm công việc này rồi!"); return false; }
@@ -1060,9 +1066,18 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const finishQuiz = (finalAnswers: string[]) => {
     const randomIQ = Math.floor(Math.random() * (100 - 75 + 1)) + 75;
     const randomEQ = Math.floor(Math.random() * (100 - 80 + 1)) + 80;
+    
+    // finalAnswers[0] is the name, motivations start from index 1
+    const motivations = finalAnswers.slice(1);
+
     setLife(prev => ({
-      ...prev, playerName: tempName, iq: randomIQ, eq: randomEQ, motivations: finalAnswers,
-      history: [`[Ngày 1] Chào mừng ${tempName}! Bạn vừa chính thức bước vào lớp 10.`, `Hoàn cảnh: Đang ở cùng bố mẹ, mỗi ngày được cho 20,000đ tiền tiêu vặt.`, `Động lực của bạn: ${finalAnswers.join(' | ')}`, `Mục tiêu: Tốt nghiệp THPT và tìm kiếm cơ hội đổi đời.`].slice(-50)
+      ...prev, playerName: tempName, iq: randomIQ, eq: randomEQ, motivations: motivations,
+      history: [
+        `[Ngày 1] Chào mừng ${tempName}! Bạn vừa chính thức bước vào lớp 10.`, 
+        `Hoàn cảnh: Đang ở cùng bố mẹ, mỗi ngày được cho 20,000đ tiền tiêu vặt.`, 
+        `Kim chỉ nam của bạn: ${motivations.join(' | ')}`, 
+        `Mục tiêu: Tốt nghiệp THPT và tìm kiếm cơ hội đổi đời.`
+      ].slice(-50)
     }));
     setGamePhase('playing');
   };

@@ -7,7 +7,7 @@ import { EXAM_QUESTIONS_G10, EXAM_QUESTIONS_G11, EXAM_QUESTIONS_G12 } from '../.
 const ExamModal: React.FC = () => {
   const { life, submitHSExamAnswer } = useGame();
 
-  if (!life.examState) return null;
+  if (!life.examState || !life.examState.isExamining) return null;
 
   const questions = life.examState.grade === 10 ? EXAM_QUESTIONS_G10 : 
                     life.examState.grade === 11 ? EXAM_QUESTIONS_G11 : 

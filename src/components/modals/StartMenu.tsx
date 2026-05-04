@@ -24,19 +24,22 @@ const StartMenu: React.FC = () => {
       question: "Tại sao bạn lại muốn sống một cuộc đời mới?",
       subtitle: "Động lực nào thôi thúc bạn?",
       placeholder: "Ví dụ: Trở thành tỷ phú, tìm kiếm hạnh phúc...",
-      icon: Target
+      icon: Target,
+      prefix: "Bạn muốn sống lại để"
     },
     {
       question: "Nếu có 10 tỷ ngay lúc này, bạn sẽ làm gì?",
       subtitle: "Cách bạn dùng tiền nói lên con người bạn",
       placeholder: "Ví dụ: Mua nhà cho bố mẹ, khởi nghiệp...",
-      icon: BrainCircuit
+      icon: BrainCircuit,
+      prefix: "Nếu có 10 tỷ, bạn sẽ"
     },
     {
       question: "Hạnh phúc đối với bạn là gì?",
       subtitle: "Hãy lắng nghe con tim mình",
       placeholder: "Ví dụ: Sự tự do, gia đình, kiến thức...",
-      icon: Heart
+      icon: Heart,
+      prefix: "Với bạn, hạnh phúc là"
     }
   ];
 
@@ -46,7 +49,10 @@ const StartMenu: React.FC = () => {
     } else {
       if (!currentQuizText.trim()) return;
 
-      const newAnswers = [...quizAnswers, currentQuizText];
+      const currentQ = quizQuestions[currentQuizIndex];
+      const prefix = currentQ.prefix ? `${currentQ.prefix} ` : '';
+      const newAnswers = [...quizAnswers, `${prefix}${currentQuizText}`];
+      
       setQuizAnswers(newAnswers);
       setCurrentQuizText('');
 
