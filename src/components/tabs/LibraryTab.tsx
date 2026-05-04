@@ -22,6 +22,8 @@ const LibraryTab: React.FC = () => {
     buyAsset, takeSkillExam, retakeSkillExam, RETAKE_FEE
   } = useGame();
 
+  const [examStep, setExamStep] = React.useState<string | null>(null);
+
   const studySpeed = getStudySpeed(life);
 
   return (
@@ -33,7 +35,7 @@ const LibraryTab: React.FC = () => {
       className="space-y-6 sm:space-y-8 pb-10"
     >
       {/* Active Learning Progress Tracker */}
-      {life.activeLearning && (
+      {life.activeLearning ? (
         <div className="bg-gradient-to-br from-blue-600/20 to-zinc-900/40 backdrop-blur-xl border border-blue-500/30 p-6 sm:p-8 rounded-[32px] shadow-2xl relative overflow-hidden group">
           <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 blur-[50px] rounded-full -mr-16 -mt-16 group-hover:bg-blue-500/10 transition-all" />
           <div className="relative z-10">
@@ -68,9 +70,14 @@ const LibraryTab: React.FC = () => {
                   <span className="text-[10px] text-slate-500 font-black uppercase tracking-widest mb-1">Thời gian còn lại</span>
                   <span className="text-sm font-black text-white">~{Math.ceil((life.activeLearning.duration - (life.activeLearning.progress || 0)) / studySpeed)} ngày</span>
                 </div>
-                {life.activeLearning.status === 'ready_for_exam' ? (
+                {examStep ? (
+                  <div className="flex items-center gap-3 bg-blue-500/10 px-4 py-2.5 rounded-xl border border-blue-500/20">
+                    <div className="w-3 h-3 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+                    <span className="text-[9px] font-black text-blue-400 uppercase tracking-widest">{examStep}</span>
+                  </div>
+                ) : life.activeLearning.status === 'ready_for_exam' ? (
                   <button
-                    onClick={() => takeSkillExam()}
+                    onClick={() => takeSkillExam(setExamStep)}
                     className="px-6 py-2.5 bg-blue-500 text-white text-[10px] font-black uppercase tracking-widest rounded-xl shadow-lg shadow-blue-500/20 hover:scale-105 active:scale-95 transition-all animate-pulse"
                   >
                     Thi lấy chứng chỉ
@@ -89,6 +96,16 @@ const LibraryTab: React.FC = () => {
                 )}
               </div>
             </div>
+          </div>
+        </div>
+      ) : (
+        <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/5 p-6 rounded-[32px] flex items-center gap-6 opacity-50">
+          <div className="w-16 h-16 bg-white/5 rounded-2xl flex items-center justify-center text-slate-600">
+            <BookOpen className="w-8 h-8" />
+          </div>
+          <div>
+            <h3 className="text-xl font-black text-slate-500">Chưa có khóa học nào</h3>
+            <p className="text-[11px] text-slate-600 font-bold uppercase tracking-widest mt-1">Đăng ký học kỹ năng mới ở danh sách bên dưới</p>
           </div>
         </div>
       )}
@@ -127,7 +144,15 @@ const LibraryTab: React.FC = () => {
               className="overflow-hidden"
             >
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 pb-6">
-                {SKILLS.filter(s => s.cost > 0 && FREELANCE_SKILL_IDS.includes(s.id)).sort((a, b) => a.cost - b.cost).map(skill => {
+                {SKILLS.filter(s => s.cost > 0 && FREELANCE_SKILL_IDS.includes(s.id))
+                  .sort((a, b) => {
+                    const isLearnedA = life.skills.includes(a.id);
+                    const isLearnedB = life.skills.includes(b.id);
+                    if (isLearnedA && !isLearnedB) return 1;
+                    if (!isLearnedA && isLearnedB) return -1;
+                    return a.cost - b.cost;
+                  })
+                  .map(skill => {
                   const isLearned = life.skills.includes(skill.id);
                   const isLearning = life.activeLearning?.skillId === skill.id;
                   const prereqMet = !skill.prerequisiteSkillId || life.skills.includes(skill.prerequisiteSkillId);

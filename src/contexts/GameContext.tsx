@@ -98,6 +98,7 @@ interface GameContextType {
   RETAKE_FEE: number;
   retakeJobInterview: () => void;
   dismissJobApplication: () => void;
+  withdrawEducation: () => void;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -1054,6 +1055,22 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const withdrawEducation = () => {
+    if (!life.activeEducation) return;
+    setConfirmDialog({
+      title: "Thôi học",
+      message: `Bạn có chắc chắn muốn thôi học ${EDUCATION_LABELS[life.activeEducation.level]}? Mọi tiến độ và học phí đã đóng sẽ mất sạch.`,
+      onConfirm: () => {
+        setLife(prev => ({
+          ...prev,
+          activeEducation: null,
+          history: [...prev.history, `[Ngày ${prev.time}] Bạn đã thôi học chương trình ${EDUCATION_LABELS[prev.activeEducation!.level]}.`].slice(-50)
+        }));
+        setConfirmDialog(null);
+      }
+    });
+  };
+
   const resetGame = () => {
     setLife({
       ...INITIAL_LIFE_STATE,
@@ -1099,7 +1116,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setLifestyleLevel, handleEventOption, closeEventResult, takeEducationExam, retakeEducationExam,
       bribeEducationExam, takeSkillExam, retakeSkillExam, bribeSkillExam, bribeHSExam, submitHSExamAnswer,
       resetGame, finishQuiz, confirmDialog, setConfirmDialog, RETAKE_FEE,
-      retakeJobInterview, dismissJobApplication
+      retakeJobInterview, dismissJobApplication, withdrawEducation
     }}>
       {children}
     </GameContext.Provider>

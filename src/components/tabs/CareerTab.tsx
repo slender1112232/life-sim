@@ -28,72 +28,92 @@ const CareerTab: React.FC = () => {
       className="space-y-6 sm:space-y-8 pb-10"
     >
       {/* Current Employment Status */}
-      {(life.currentJob || life.currentPartTime) && (
-        <div className="flex flex-col gap-4">
-          {life.currentJob && (
-            <div className="bg-gradient-to-br from-blue-900/20 to-zinc-900/40 backdrop-blur-xl border border-blue-500/30 p-4 rounded-2xl shadow-xl flex items-center gap-4 group relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 blur-[50px] rounded-full -mr-16 -mt-16 group-hover:bg-blue-500/10 transition-all" />
-              <div className="w-12 h-12 bg-blue-500/10 rounded-xl flex items-center justify-center text-blue-400 flex-shrink-0 relative z-10">
-                <Briefcase className="w-6 h-6" />
-              </div>
-              <div className="flex-1 min-w-0 relative z-10">
-                <h3 className="text-lg font-black text-white truncate leading-tight">{life.currentJob.name}</h3>
-                <p className="text-[9px] text-blue-400/80 font-bold uppercase tracking-wider mt-0.5">
-                  Chính thức • Thâm niên {life.jobExperience[life.currentJob.id] || 0} ngày
-                </p>
-              </div>
-              <div className="text-right flex flex-col items-end flex-shrink-0 relative z-10 px-2">
-                <span className="text-[8px] text-slate-500 font-black uppercase mb-0.5 tracking-tighter">Thu nhập</span>
-                <span className="text-base font-black text-emerald-400 font-mono">{(life.currentJob.salary * (1 + Math.max(0, (life.iq - 100) * 0.001))).toLocaleString()}đ</span>
-              </div>
-              <button
-                onClick={() => {
-                  setConfirmDialog({
-                    title: "Nghỉ việc",
-                    message: "Bạn có chắc chắn muốn thôi việc? Các quyền lợi và thâm niên sẽ bị mất.",
-                    onConfirm: () => {
-                      setLife(prev => ({
-                        ...prev,
-                        currentJob: null,
-                        history: [...prev.history, `[Ngày ${prev.time}] Đã thôi việc tại ${prev.currentJob?.name}.`].slice(-50)
-                      }));
-                      setConfirmDialog(null);
-                    }
-                  });
-                }}
-                className="p-3 bg-red-500/10 hover:bg-red-500/20 text-red-500 rounded-xl transition-all relative z-10"
-              >
-                <RotateCcw className="w-4 h-4" />
-              </button>
+      <div className="flex flex-col gap-4">
+        {/* Main Job Status */}
+        {life.currentJob ? (
+          <div className="bg-gradient-to-br from-blue-900/20 to-zinc-900/40 backdrop-blur-xl border border-blue-500/30 p-4 rounded-2xl shadow-xl flex items-center gap-4 group relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 blur-[50px] rounded-full -mr-16 -mt-16 group-hover:bg-blue-500/10 transition-all" />
+            <div className="w-12 h-12 bg-blue-500/10 rounded-xl flex items-center justify-center text-blue-400 flex-shrink-0 relative z-10">
+              <Briefcase className="w-6 h-6" />
             </div>
-          )}
-          {life.currentPartTime && (
-            <div className="bg-zinc-900/40 backdrop-blur-xl border border-emerald-500/20 p-4 rounded-2xl shadow-xl flex items-center gap-4 group relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/5 blur-[50px] rounded-full -mr-16 -mt-16 group-hover:bg-emerald-500/10 transition-all" />
-              <div className="w-12 h-12 bg-emerald-500/10 rounded-xl flex items-center justify-center text-emerald-400 flex-shrink-0 relative z-10">
-                <Zap className="w-6 h-6" />
-              </div>
-              <div className="flex-1 min-w-0 relative z-10">
-                <h3 className="text-lg font-black text-white truncate leading-tight">{life.currentPartTime.name}</h3>
-                <p className="text-[9px] text-emerald-500/80 font-bold uppercase tracking-wider mt-0.5">
-                  Freelance • Còn {Math.max(0, life.currentPartTime.duration - (life.time - (life.currentPartTime.startTime || 0)))} ngày
-                </p>
-              </div>
-              <div className="text-right flex flex-col items-end flex-shrink-0 relative z-10 px-2">
-                <span className="text-[8px] text-slate-500 font-black uppercase mb-0.5 tracking-tighter">Thu nhập</span>
-                <span className="text-base font-black text-emerald-400 font-mono">{life.currentPartTime.salary.toLocaleString()}đ</span>
-              </div>
-              <button
-                onClick={quitFreelance}
-                className="p-3 bg-white/5 hover:bg-white/10 text-slate-400 rounded-xl transition-all relative z-10"
-              >
-                <RotateCcw className="w-4 h-4" />
-              </button>
+            <div className="flex-1 min-w-0 relative z-10">
+              <h3 className="text-lg font-black text-white truncate leading-tight">{life.currentJob.name}</h3>
+              <p className="text-[9px] text-blue-400/80 font-bold uppercase tracking-wider mt-0.5">
+                Chính thức • Thâm niên {life.jobExperience[life.currentJob.id] || 0} ngày
+              </p>
             </div>
-          )}
-        </div>
-      )}
+            <div className="text-right flex flex-col items-end flex-shrink-0 relative z-10 px-2">
+              <span className="text-[8px] text-slate-500 font-black uppercase mb-0.5 tracking-tighter">Thu nhập</span>
+              <span className="text-base font-black text-emerald-400 font-mono">{(life.currentJob.salary * (1 + Math.max(0, (life.iq - 100) * 0.001))).toLocaleString()}đ</span>
+            </div>
+            <button
+              onClick={() => {
+                setConfirmDialog({
+                  title: "Nghỉ việc",
+                  message: "Bạn có chắc chắn muốn thôi việc? Các quyền lợi và thâm niên sẽ bị mất.",
+                  onConfirm: () => {
+                    setLife(prev => ({
+                      ...prev,
+                      currentJob: null,
+                      history: [...prev.history, `[Ngày ${prev.time}] Đã thôi việc tại ${prev.currentJob?.name}.`].slice(-50)
+                    }));
+                    setConfirmDialog(null);
+                  }
+                });
+              }}
+              className="p-3 bg-red-500/10 hover:bg-red-500/20 text-red-500 rounded-xl transition-all relative z-10"
+            >
+              <RotateCcw className="w-4 h-4" />
+            </button>
+          </div>
+        ) : (
+          <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/5 p-4 rounded-2xl flex items-center gap-4 opacity-50">
+            <div className="w-12 h-12 bg-white/5 rounded-xl flex items-center justify-center text-slate-600">
+              <Briefcase className="w-6 h-6" />
+            </div>
+            <div>
+              <h3 className="text-base font-black text-slate-500">Chưa có việc làm chính thức</h3>
+              <p className="text-[9px] text-slate-600 font-bold uppercase tracking-wider mt-0.5">Hãy ứng tuyển ở thị trường lao động</p>
+            </div>
+          </div>
+        )}
 
+        {/* Freelance Job Status */}
+        {life.currentPartTime ? (
+          <div className="bg-zinc-900/40 backdrop-blur-xl border border-emerald-500/20 p-4 rounded-2xl shadow-xl flex items-center gap-4 group relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/5 blur-[50px] rounded-full -mr-16 -mt-16 group-hover:bg-emerald-500/10 transition-all" />
+            <div className="w-12 h-12 bg-emerald-500/10 rounded-xl flex items-center justify-center text-emerald-400 flex-shrink-0 relative z-10">
+              <Zap className="w-6 h-6" />
+            </div>
+            <div className="flex-1 min-w-0 relative z-10">
+              <h3 className="text-lg font-black text-white truncate leading-tight">{life.currentPartTime.name}</h3>
+              <p className="text-[9px] text-emerald-500/80 font-bold uppercase tracking-wider mt-0.5">
+                Freelance • Còn {Math.max(0, life.currentPartTime.duration - (life.time - (life.currentPartTime.startTime || 0)))} ngày
+              </p>
+            </div>
+            <div className="text-right flex flex-col items-end flex-shrink-0 relative z-10 px-2">
+              <span className="text-[8px] text-slate-500 font-black uppercase mb-0.5 tracking-tighter">Thu nhập</span>
+              <span className="text-base font-black text-emerald-400 font-mono">{life.currentPartTime.salary.toLocaleString()}đ</span>
+            </div>
+            <button
+              onClick={quitFreelance}
+              className="p-3 bg-white/5 hover:bg-white/10 text-slate-400 rounded-xl transition-all relative z-10"
+            >
+              <RotateCcw className="w-4 h-4" />
+            </button>
+          </div>
+        ) : (
+          <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/5 p-4 rounded-2xl flex items-center gap-4 opacity-50">
+            <div className="w-12 h-12 bg-white/5 rounded-xl flex items-center justify-center text-slate-600">
+              <Zap className="w-6 h-6" />
+            </div>
+            <div>
+              <h3 className="text-base font-black text-slate-500">Không có việc Freelance</h3>
+              <p className="text-[9px] text-slate-600 font-bold uppercase tracking-wider mt-0.5">Tìm việc tự do ở mục phía dưới</p>
+            </div>
+          </div>
+        )}
+      </div>
       {/* Pending Application Progress */}
       {life.pendingJobApplication && (
         <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 p-6 sm:p-8 rounded-[32px] shadow-2xl">
@@ -284,12 +304,12 @@ const CareerTab: React.FC = () => {
                         <button
                           disabled={!isQualified || life.currentPartTime !== null}
                           onClick={() => applyFreelance(job)}
-                          className={`w-full py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all ${isQualified
+                          className={`w-full py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all ${isQualified && life.currentPartTime === null
                             ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/10 hover:scale-[1.02] active:scale-95'
                             : 'bg-white/5 text-slate-600 cursor-not-allowed'
                             }`}
                         >
-                          Nhận việc ngay
+                          {life.currentPartTime !== null ? 'Đang có việc' : isQualified ? 'Nhận việc ngay' : 'Chưa đủ trình độ'}
                         </button>
                       </div>
                     );
