@@ -35,9 +35,10 @@ export interface ActiveEducation {
   startTime: number;
   duration: number; // in days
   majorId?: string;
-  status?: 'studying' | 'ready_for_exam' | 'failed_exam';
+  status?: 'studying' | 'ready_for_exam' | 'failed_exam' | 'awaiting_tuition';
   isPaused?: boolean;
   totalDaysStudied?: number;
+  daysPaidFor?: number;
   isIntensive?: boolean;
 }
 
@@ -67,6 +68,7 @@ export interface ActiveLearning {
   startTime: number;
   duration: number;
   status?: 'studying' | 'ready_for_exam' | 'failed_exam';
+  progress?: number;
 }
 
 export interface JobApplication {

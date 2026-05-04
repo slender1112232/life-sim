@@ -166,7 +166,7 @@ export const EDUCATION_TYPES = {
     Private: { cost: 50000000, duration: 120 }
   },
   'Highschool': {
-    Public: { cost: 10000000, duration: 360 }, // Giảm xuống 6 phút
+    Public: { cost: 0, duration: 360 }, // Giảm xuống 6 phút
     Private: { cost: 200000000, duration: 300 }
   },
   'Vocational': {
