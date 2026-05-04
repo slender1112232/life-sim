@@ -739,6 +739,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       ...prev,
       money: prev.money - termCost,
       activeEducation: { ...prev.activeEducation!, status: 'studying', daysPaidFor: (prev.activeEducation!.daysPaidFor || 0) + 90 },
+      transactions: [...prev.transactions, { time: prev.time, amount: -termCost, description: `Đóng học phí ${EDUCATION_LABELS[level]}`, type: 'expense' }].slice(-30),
       history: [...prev.history, `[Ngày ${prev.time}] Đã đóng học phí kỳ tiếp theo cho chương trình ${EDUCATION_LABELS[level]}: ${termCost.toLocaleString()}đ.`].slice(-50)
     }));
     triggerMoneyChange(termCost, 'expense');
@@ -985,6 +986,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       let bonusMsg = ' (Nhờ "sự giúp đỡ" của bạn bè)';
       if (prev.activeEducation!.type === 'Private') { newState.iq += 5; newState.eq += 5; bonusMsg += ' (Thưởng hệ Dân lập: +5 IQ, +5 EQ)'; }
       newState.educationHistory = [...(prev.educationHistory || []), { level: prev.activeEducation!.level, type: prev.activeEducation!.type, finishTime: prev.time }];
+      newState.transactions = [...prev.transactions, { time: prev.time, amount: -bribeCost, description: `Hối lộ tốt nghiệp (Chi phí)`, type: 'expense' }].slice(-30);
       newState.history = [...prev.history, `[Ngày ${prev.time}] Bạn đã tốt nghiệp ${EDUCATION_LABELS[prev.activeEducation!.level]} sau khi hối lộ bạn bè.${bonusMsg}. Tuy nhiên, phụ huynh thấy bảng điểm "ảo" quá nên không thưởng đồng nào!`].slice(-50);
       if (prev.activeEducation!.majorId) {
         const major = [...MAJORS.Vocational, ...MAJORS.University].find(m => m.id === prev.activeEducation?.majorId);
