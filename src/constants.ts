@@ -48,6 +48,7 @@ export const INITIAL_LIFE_STATE = {
   eventResult: null,
   lastIncomeSurplus: 0,
   isPaused: false,
+  autoFreelance: false,
 };
 
 export const EXAM_QUESTIONS_G10 = [
@@ -212,7 +213,9 @@ export const SKILLS: Skill[] = [
   { id: 'reading_books', name: 'Kỹ năng Đọc & Tư duy Phản biện', cost: 500000, duration: 30, buffDesc: '+5% tỷ lệ đỗ kỳ thi & Giảm 15% thời gian học các khóa khác' },
   { id: 'systems_thinking', name: 'Tư duy Hệ thống & Tối ưu hóa', cost: 1500000, duration: 45, buffDesc: 'Giảm 15% phí bảo trì tài sản & +1 cơ hội sai phỏng vấn & Giảm 5% thời gian học các khóa' },
   { id: 'singing_skill', name: 'Thanh nhạc & Biểu diễn cơ bản', cost: 2000000, duration: 60 },
-  { id: 'driving_b2', name: 'Bằng lái ô tô (Hạng B2)', cost: 20000000, duration: 120 },
+  { id: 'time_management', name: 'Quản lý thời gian & Tự động hóa', cost: 12000000, duration: 60, buffDesc: 'Mở khóa tính năng Tự động nhận việc Freelance (Auto Freelance)' },
+  { id: 'driving_a1', name: 'Bằng lái xe máy (A1/A2)', cost: 1500000, duration: 30 },
+  { id: 'driving_b2', name: 'Bằng lái ô tô (B1/B2)', cost: 15000000, duration: 90 },
 
   // --- English Tree ---
   { id: 'english_basic', name: 'Tiếng Anh Căn bản (A1/A2)', cost: 5000000, duration: 60 },
@@ -257,24 +260,28 @@ export const SKILLS: Skill[] = [
 
 export const PART_TIME_JOBS_POOL: Omit<PartTimeJob, 'id'>[] = [
   // Entry level (No skills required)
-  { name: 'Phục vụ quán cafe', salary: 180000, duration: 20 },
-  { name: 'Phát tờ rơi', salary: 250000, duration: 5 },
-  { name: 'Rửa bát thuê', salary: 200000, duration: 10 },
-  { name: 'Bốc xếp kho bãi', salary: 450000, duration: 7 },
-  { name: 'Trông trẻ theo giờ', salary: 300000, duration: 7 },
-  { name: 'Giao cơm hộp', salary: 220000, duration: 14 },
-  { name: 'Dọn dẹp nhà cửa', salary: 350000, duration: 5 },
-  { name: 'Dịch thuật tài liệu đơn giản', salary: 500000, duration: 7, requiredSkill: 'english_basic' },
-  { name: 'Trực fanpage bán hàng', salary: 320000, duration: 30, requiredSkill: 'office_basic', rewardSkill: 'marketing_digital', daysToReward: 30 },
-  { name: 'Tài xế công nghệ (GrabCar)', salary: 650000, duration: 30, requiredSkill: 'driving_b2', requiredAssetTypes: ['Vehicle_Car'] },
+  { name: 'Phục vụ quán cafe', salary: 180000, duration: 20, requiredAssetTypes: ['Apparel_Basic'] },
+  { name: 'Phát tờ rơi', salary: 250000, duration: 5, requiredAssetTypes: ['Apparel_Basic'] },
+  { name: 'Rửa bát thuê', salary: 200000, duration: 10, requiredAssetTypes: ['Apparel_Worker'] },
+  { name: 'Bốc xếp kho bãi', salary: 450000, duration: 7, requiredAssetTypes: ['Apparel_Worker'] },
+  { name: 'Phụ hồ công trình', salary: 480000, duration: 5, requiredAssetTypes: ['Apparel_Worker'] },
+  { name: 'Dọn dẹp nhà cửa', salary: 350000, duration: 5, requiredAssetTypes: ['Apparel_Worker'] },
+  { name: 'Sửa ống nước dạo', salary: 400000, duration: 3, requiredAssetTypes: ['Apparel_Worker'] },
+  { name: 'Trông trẻ theo giờ', salary: 300000, duration: 7, requiredAssetTypes: ['Apparel_Basic'] },
+  { name: 'Giao cơm hộp', salary: 220000, duration: 14, requiredAssetTypes: ['Apparel_Basic'] },
+  
+  // Skilled jobs
+  { name: 'Dịch thuật tài liệu đơn giản', salary: 500000, duration: 7, requiredSkill: 'english_basic', requiredAssetTypes: ['Apparel_Basic'] },
+  { name: 'Trực fanpage bán hàng', salary: 320000, duration: 30, requiredSkill: 'office_basic', requiredAssetTypes: ['Apparel_Basic'], rewardSkill: 'marketing_digital', daysToReward: 30 },
+  { name: 'Tài xế công nghệ (GrabCar)', salary: 650000, duration: 30, requiredSkill: 'driving_b2', requiredAssetTypes: ['Vehicle_Car', 'Apparel_Basic'] },
   { name: 'Gia sư Tiếng Anh (IELTS)', salary: 1200000, duration: 30, requiredSkill: 'english_ielts', requiredAssetTypes: ['Apparel_Office'] },
   { name: 'Gia sư Tiếng Anh cơ bản', salary: 550000, duration: 20, requiredSkill: 'english_comm', requiredAssetTypes: ['Apparel_Basic'] },
-  { name: 'Freelance Designer (UI/UX)', salary: 1800000, duration: 21, requiredSkill: 'design_graphic' },
-  { name: 'Content Creator (Tiếng Anh)', salary: 950000, duration: 30, requiredSkill: 'english_comm' },
-  { name: 'Cộng tác viên Code (Junior)', salary: 1550000, duration: 45, requiredSkill: 'coding_basic' },
-  { name: 'Quản trị trang Web (Hành chính)', salary: 750000, duration: 30, requiredSkill: 'office_pro', rewardSkill: 'coding_basic', daysToReward: 30 },
+  { name: 'Freelance Designer (UI/UX)', salary: 1800000, duration: 21, requiredSkill: 'design_graphic', requiredAssetTypes: ['Apparel_Basic'] },
+  { name: 'Content Creator (Tiếng Anh)', salary: 950000, duration: 30, requiredSkill: 'english_comm', requiredAssetTypes: ['Apparel_Basic'] },
+  { name: 'Cộng tác viên Code (Junior)', salary: 1550000, duration: 45, requiredSkill: 'coding_basic', requiredAssetTypes: ['Apparel_Basic'] },
+  { name: 'Quản trị trang Web (Hành chính)', salary: 750000, duration: 30, requiredSkill: 'office_pro', requiredAssetTypes: ['Apparel_Basic'], rewardSkill: 'coding_basic', daysToReward: 30 },
   { name: 'Hát phòng trà cuối tuần', salary: 1500000, duration: 5, requiredSkill: 'singing_skill', requiredAssetTypes: ['Apparel_Office'] },
-  { name: 'Chơi chứng khoán lướt sóng', salary: 3000000, duration: 7, requiredSkill: 'stock_investment' },
+  { name: 'Chơi chứng khoán lướt sóng', salary: 3000000, duration: 7, requiredSkill: 'stock_investment', requiredAssetTypes: ['Apparel_Basic'] },
   { name: 'Cố vấn Quỹ đầu tư (Part-time)', salary: 15000000, duration: 15, requiredSkill: 'advanced_finance', requiredAssetTypes: ['Apparel_Formal'] },
 ];
 
@@ -306,12 +313,12 @@ export const RENT_LEVELS = [
 ];
 
 export const TRANSPORT_LEVELS = [
-  { name: 'Đi bộ', cost: 0, buffDesc: 'Mặc định (3 việc PT, 2 việc kỹ năng)' },
-  { name: 'Xe buýt công cộng', cost: 20000, buffDesc: '+1 việc phổ thông' },
-  { name: 'Xe ôm / Grab', cost: 80000, buffDesc: '+2 việc phổ thông' },
-  { name: 'Xe đạp cá nhân', cost: 5000, buffDesc: '+3 việc PT, +1 kỹ năng (Cần mua xe. Xe thể thao: +4 việc PT)' },
-  { name: 'Xe máy cá nhân', cost: 15000, buffDesc: '+4 việc PT, +2 kỹ năng (Cần mua xe & Bằng lái)' },
-  { name: 'Taxi / Xe hơi riêng', cost: 200000, buffDesc: '+6 việc PT, +4 kỹ năng' },
+  { name: 'Đi bộ', cost: 0, buffDesc: 'Mặc định (2 việc PT, 1 kỹ năng)' },
+  { name: 'Xe buýt công cộng', cost: 2000, buffDesc: '+1 việc phổ thông' },
+  { name: 'Xe ôm / Grab / Taxi', cost: 15000, buffDesc: '+2 việc phổ thông' },
+  { name: 'Xe đạp cá nhân', cost: 1000, buffDesc: '+3 PT, +1 kỹ năng (Cộng dồn nếu sở hữu thêm xe)' },
+  { name: 'Xe máy cá nhân', cost: 5000, buffDesc: '+4 PT, +2 kỹ năng (Cần bằng lái. Có thể cộng dồn)' },
+  { name: 'Ô tô / Taxi cao cấp', cost: 50000, buffDesc: '+5 PT, +4 kỹ năng' },
 ];
 
 export const KICK_OUT_TIME = 365 * 4; // Bị đuổi khỏi nhà sau 4 năm (1440 ngày)

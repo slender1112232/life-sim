@@ -99,39 +99,33 @@ const getAssetTypeLabel = (type: string) => {
   return labels[type] || type;
 };
 
-const generateRandomJobs = (transportLevel: number = 0, assets: LifeAsset[] = []) => {
+const generateRandomJobs = (transportLevel: number = 0, assets: LifeAsset[] = [], skills: string[] = []) => {
   const entryLevel = PART_TIME_JOBS_POOL.filter(j => !j.requiredSkill).sort(() => 0.5 - Math.random());
   const skilled = PART_TIME_JOBS_POOL.filter(j => j.requiredSkill).sort(() => 0.5 - Math.random());
 
   let entryBonus = 0;
   let skilledBonus = 0;
 
-  const hasOldBike = assets.some(a => a.id === 'old_bicycle');
-  const hasSportsBike = assets.some(a => a.id === 'new_bicycle');
-  const hasMotorbike = assets.some(a => a.type === 'Vehicle_Motorbike');
+  // 1. Base bonus from Lifestyle Level (REBALANCED)
+  if (transportLevel === 1) entryBonus = 1; // Bus: +1 PT
+  if (transportLevel === 2) entryBonus = 2; // Grab: +2 PT
+  if (transportLevel === 3) { entryBonus = 3; skilledBonus = 1; } // Bicycle: +3 PT, +1 Skill
+  if (transportLevel === 4) { entryBonus = 4; skilledBonus = 2; } // Motorbike: +4 PT, +2 Skill
+  if (transportLevel === 5) { entryBonus = 5; skilledBonus = 4; } // Private Car: +5 PT, +4 Skill
 
-  if (transportLevel === 1) { // Bus
-    entryBonus = 1;
-  } else if (transportLevel === 2) { // Grab
-    entryBonus = 2;
-  } else if (transportLevel === 3) { // Bicycle
-    if (hasOldBike || hasSportsBike) {
-      entryBonus = hasSportsBike ? 4 : 3;
-      skilledBonus = 1;
-    }
-  } else if (transportLevel === 4) { // Motorbike
-    if (hasMotorbike) {
-      entryBonus = 4;
-      skilledBonus = 2;
-    }
-  } else if (transportLevel === 5) { // Taxi
-    entryBonus = 6;
-    skilledBonus = 4;
-  }
+  // 2. Extra bonus from owned Assets (Stacked) - Requires Licenses
+  const ownedTypes = assets.map(a => a.type);
+  const hasMotorLicense = skills.includes('driving_a1');
+  const hasCarLicense = skills.includes('driving_b2');
+
+  if (ownedTypes.includes('Vehicle_Bicycle')) entryBonus += 1;
+  if (ownedTypes.includes('Vehicle_Motorbike') && hasMotorLicense) { entryBonus += 1; skilledBonus += 1; }
+  if (ownedTypes.includes('Vehicle_Truck') && hasCarLicense) entryBonus += 2;
+  if (ownedTypes.includes('Vehicle_Car') && hasCarLicense) skilledBonus += 2;
 
   const selected = [
-    ...entryLevel.slice(0, 3 + entryBonus),
-    ...skilled.slice(0, 2 + skilledBonus)
+    ...entryLevel.slice(0, 2 + entryBonus), // Base 2
+    ...skilled.slice(0, 1 + skilledBonus)  // Base 1
   ];
 
   return selected.map((job, index) => ({
@@ -157,7 +151,7 @@ export default function App() {
   const [life, setLife] = useState<LifeState>(() => {
     return {
       ...INITIAL_LIFE_STATE,
-      availablePartTimeJobs: generateRandomJobs(INITIAL_LIFE_STATE.lifestyle.transportLevel, []),
+      availablePartTimeJobs: generateRandomJobs(INITIAL_LIFE_STATE.lifestyle.transportLevel, [], []),
       availableBooks: generateLibraryBooks([]),
       lifestyle: {
         ...INITIAL_LIFE_STATE.lifestyle
@@ -298,7 +292,50 @@ export default function App() {
     }
 
     const iqBuff = 1 + Math.max(0, (life.iq - 100) * 0.001);
-    return rentStudySpeed * iqBuff;
+    
+    // Skill buffs: instead of reducing duration, we show them as speed increases for better UX visibility
+    const readingBuff = life.skills.includes('reading_books') ? 1.15 : 1;
+    const systemsBuff = life.skills.includes('systems_thinking') ? 1.05 : 1;
+    
+    return rentStudySpeed * iqBuff * readingBuff * systemsBuff;
+  };
+
+  const sellAsset = (assetId: string) => {
+    const assetIndex = life.assets.findIndex(a => a.id === assetId);
+    if (assetIndex === -1) return;
+
+    const asset = life.assets[assetIndex];
+    const sellPrice = Math.floor(asset.price * 0.7); // Sell back for 70%
+
+    setLife(prev => {
+      const newAssets = prev.assets.filter((_, idx) => idx !== assetIndex);
+      
+      // If selling the current vehicle used in lifestyle, downgrade only if it's the last one
+      let newTransportLevel = prev.lifestyle.transportLevel;
+      const hasBicycleLeft = newAssets.some(a => a.type === 'Vehicle_Bicycle');
+      const hasMotorbikeLeft = newAssets.some(a => a.type === 'Vehicle_Motorbike');
+      const hasCarLeft = newAssets.some(a => a.type === 'Vehicle_Car');
+
+      if (!hasBicycleLeft && newTransportLevel === 3) newTransportLevel = 0;
+      if (!hasMotorbikeLeft && newTransportLevel === 4) newTransportLevel = 0;
+      if (!hasCarLeft && newTransportLevel === 5) newTransportLevel = 0;
+
+      return {
+        ...prev,
+        money: prev.money + sellPrice,
+        assets: newAssets,
+        lifestyle: {
+          ...prev.lifestyle,
+          transportLevel: newTransportLevel
+        },
+        transactions: [
+          ...prev.transactions,
+          { time: prev.time, amount: sellPrice, description: `Bán ${asset.name}`, type: 'income' }
+        ].slice(-30),
+        history: [...prev.history, `[Ngày ${prev.time}] Đã bán ${asset.name} với giá ${sellPrice.toLocaleString()}đ.`].slice(-50)
+      };
+    });
+    showNotification(`Đã bán ${asset.name}, nhận lại ${sellPrice.toLocaleString()}đ.`);
   };
 
   const triggerMoneyChange = (amount: number, type: 'income' | 'expense') => {
@@ -434,9 +471,8 @@ export default function App() {
 
           const baseSpeed = updatedActiveEducation.isIntensive ? 2 : 1;
 
-          // IQ Study Buff
-          const iqStudyBuff = 1 + Math.max(0, (prev.iq - 100) * 0.001);
-          const finalStudySpeed = baseSpeed * rentStudySpeed * iqStudyBuff;
+          // IQ & Skill Study Buffs
+          const finalStudySpeed = baseSpeed * getStudySpeed();
 
           intensiveStudyCost = updatedActiveEducation.isIntensive ? 50000 : 0;
 
@@ -560,7 +596,7 @@ export default function App() {
         const freelancerInterval = 90 + (prev.lifestyle.foodLevel * 15);
         if (newTime % freelancerInterval === 0) {
           const hasBicycle = prev.assets.some(a => a.type === 'Vehicle_Bicycle');
-          newState.availablePartTimeJobs = generateRandomJobs(prev.lifestyle.transportLevel, prev.assets);
+          newState.availablePartTimeJobs = generateRandomJobs(prev.lifestyle.transportLevel, prev.assets, prev.skills);
         }
 
         // 1.2 Refresh Library every 180 days (6 months)
@@ -609,6 +645,25 @@ export default function App() {
           }
         }
 
+        // Auto Freelance Logic
+        if (newState.autoFreelance && !newState.currentPartTime && newState.availablePartTimeJobs.length > 0) {
+          const hasTransport = newState.lifestyle.transportLevel > 0 || newState.assets.some(a => a.type.startsWith('Vehicle_'));
+          if (hasTransport) {
+            const qualifiedJobs = newState.availablePartTimeJobs.filter(job => {
+              const hasSkill = !job.requiredSkill || newState.skills.includes(job.requiredSkill);
+              const hasAssets = !job.requiredAssetTypes || job.requiredAssetTypes.every(type => newState.assets.some(a => a.type === type));
+              return hasSkill && hasAssets;
+            });
+
+            if (qualifiedJobs.length > 0) {
+              const bestJob = qualifiedJobs.sort((a, b) => b.salary - a.salary)[0];
+              newState.currentPartTime = { ...bestJob, startTime: newTime };
+              newState.availablePartTimeJobs = newState.availablePartTimeJobs.filter(j => j.id !== bestJob.id);
+              newState.history = [...newState.history, `[Ngày ${newTime}] Tự động nhận việc: ${bestJob.name}.`].slice(-50);
+            }
+          }
+        }
+
         // 3. Kiểm tra hoàn thành giáo dục
         if (newState.activeEducation && (!newState.activeEducation.status || newState.activeEducation.status === 'studying')) {
           const elapsed = newState.activeEducation.totalDaysStudied || 0;
@@ -621,22 +676,8 @@ export default function App() {
 
         // 4. Kiểm tra hoàn thành học kỹ năng
         if (prev.activeLearning && (!prev.activeLearning.status || prev.activeLearning.status === 'studying')) {
-          const hasHouse = prev.assets.some(a => a.type === 'House');
-          let rentStudySpeed = 1.0;
-          if (hasHouse) {
-            rentStudySpeed = 1.6;
-          } else {
-            const r = prev.lifestyle.rentLevel;
-            if (r === 1) rentStudySpeed = 0.8;
-            else if (r === 2) rentStudySpeed = 1.05;
-            else if (r === 3) rentStudySpeed = 1.10;
-            else if (r === 4) rentStudySpeed = 1.20;
-            else if (r === 5) rentStudySpeed = 1.35;
-            else if (r === 6) rentStudySpeed = 1.50;
-          }
-
           const currentProgress = prev.activeLearning.progress || 0;
-          const newProgress = currentProgress + rentStudySpeed;
+          const newProgress = currentProgress + getStudySpeed();
 
           newState.activeLearning = {
             ...prev.activeLearning,
@@ -818,13 +859,7 @@ export default function App() {
     const cost = EDUCATION_TYPES[level][type].cost;
     const baseDuration = EDUCATION_TYPES[level][type].duration;
     
-    const hasReadingSkill = life.skills.includes('reading_books');
-    const hasSystemsThinking = life.skills.includes('systems_thinking');
-    let learningMultiplier = 1;
-    if (hasReadingSkill) learningMultiplier -= 0.15;
-    if (hasSystemsThinking) learningMultiplier -= 0.05;
-    
-    const duration = Math.floor(baseDuration * learningMultiplier);
+    const duration = baseDuration;
 
     if (life.money < cost) {
       showNotification(`Bạn không đủ tiền để nhập học ${EDUCATION_LABELS[level]} hệ ${type === 'Public' ? 'Công lập' : 'Dân lập'}!`);
@@ -958,7 +993,7 @@ export default function App() {
     setLife(prev => ({
       ...prev,
       money: prev.money - BROKER_FEE,
-      availablePartTimeJobs: generateRandomJobs(prev.lifestyle.transportLevel, prev.assets),
+      availablePartTimeJobs: generateRandomJobs(prev.lifestyle.transportLevel, prev.assets, prev.skills),
       history: [...prev.history, `[Ngày ${prev.time}] Đã thuê môi giới tìm việc mới (-${BROKER_FEE.toLocaleString()} VND).`].slice(-50)
     }));
   };
@@ -1207,13 +1242,7 @@ export default function App() {
       return;
     }
 
-    const hasReadingSkill = life.skills.includes('reading_books');
-    const hasSystemsThinking = life.skills.includes('systems_thinking');
-    let learningMultiplier = 1;
-    if (hasReadingSkill) learningMultiplier -= 0.15;
-    if (hasSystemsThinking) learningMultiplier -= 0.05;
-    
-    const actualDuration = Math.floor(skill.duration * learningMultiplier);
+    const actualDuration = skill.duration;
 
     triggerMoneyChange(skill.cost, 'expense');
     setLife(prev => ({
@@ -1225,7 +1254,7 @@ export default function App() {
         duration: actualDuration,
         progress: 0
       },
-      history: [...prev.history, `[Ngày ${prev.time}] Bắt đầu học kỹ năng: ${skill.name}. Dự kiến mất ${actualDuration} ngày${hasReadingSkill ? ' (Đã giảm 15%)' : ''}.`].slice(-50)
+      history: [...prev.history, `[Ngày ${prev.time}] Bắt đầu học kỹ năng: ${skill.name}. Dự kiến mất ${actualDuration} ngày.`].slice(-50)
     }));
   };
 
@@ -2006,80 +2035,37 @@ export default function App() {
             {/* Sticky Header & Nav Section - Mobile Optimized */}
             <div className="flex-shrink-0 z-40 bg-[#050505]/95 backdrop-blur-md px-2 py-2 sm:px-6 sm:py-3 border-b border-white/5 transition-all">
               <header className="bg-zinc-900 border border-white/10 rounded-2xl p-2 sm:p-4 shadow-2xl relative overflow-hidden flex flex-col gap-3">
-                {/* Row 1: Player Info & Date */}
+                {/* Row 1: Player Info & Date/Controls */}
                 <div className="flex items-center justify-between w-full gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-[10px] font-black text-white bg-primary-500 px-2 py-0.5 rounded-lg uppercase tracking-wider truncate max-w-[100px]">{life.playerName}</span>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[9px] font-bold text-slate-500 flex items-center gap-0.5">IQ:<span className="text-blue-400">{life.iq}</span></span>
-                      <span className="text-[9px] font-bold text-slate-500 flex items-center gap-0.5">EQ:<span className="text-pink-400">{life.eq}</span></span>
+                    <div className="flex flex-col">
+                      <span className="text-[10px] font-black text-white bg-primary-500 px-2 py-0.5 rounded-lg uppercase tracking-wider truncate max-w-[120px] mb-1 w-fit">{life.playerName}</span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[9px] font-bold text-slate-500 flex items-center gap-0.5">IQ:<span className="text-blue-400">{life.iq}</span></span>
+                        <span className="text-[9px] font-bold text-slate-500 flex items-center gap-0.5">EQ:<span className="text-pink-400">{life.eq}</span></span>
+                      </div>
                     </div>
                   </div>
                   
-                  <div className="flex flex-col items-end shrink-0">
-                    <div className="text-[9px] font-black text-white/90 tracking-tighter uppercase">{formatFullDate(life.time)}</div>
-                    <div className="flex items-center gap-1">
-                      <div className="w-1 h-1 rounded-full bg-emerald-500 animate-pulse" />
-                      <span className="text-[8px] font-bold text-slate-500 uppercase tracking-widest">{life.isPaused ? 'Đang tạm dừng' : 'Đang chạy'}</span>
+                  <div className="flex items-center gap-3 shrink-0">
+                    <div className="flex flex-col items-end">
+                      <div className="text-[9px] font-black text-white/90 tracking-tighter uppercase">{formatFullDate(life.time)}</div>
+                      <div className="flex items-center gap-1">
+                        <div className={`w-1 h-1 rounded-full ${life.isPaused ? 'bg-amber-500' : 'bg-emerald-500 animate-pulse'}`} />
+                        <span className="text-[8px] font-bold text-slate-500 uppercase tracking-widest">{life.isPaused ? 'Tạm dừng' : 'Đang chạy'}</span>
+                      </div>
                     </div>
+                    <button 
+                      onClick={togglePause}
+                      className={`flex items-center justify-center w-9 h-9 rounded-xl border transition-all ${
+                        life.isPaused 
+                        ? 'bg-primary-500 text-white border-primary-500 shadow-[0_0_15px_rgba(59,130,246,0.4)]' 
+                        : 'bg-white/5 border-white/10 text-slate-400 hover:bg-white/10 hover:border-white/20'
+                      }`}
+                    >
+                      {life.isPaused ? <Play className="w-4 h-4 fill-current" /> : <Pause className="w-4 h-4 fill-current" />}
+                    </button>
                   </div>
-                </div>
-
-                {/* Row 2: Status Slots & Controls */}
-                <div className="flex items-center justify-between gap-2 border-t border-white/5 pt-2">
-                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
-                    {/* Education Slot */}
-                    <div className={`relative flex items-center gap-1 px-2 py-1 rounded-xl border transition-all ${
-                      !life.activeEducation ? 'bg-white/5 border-white/5 text-slate-600' :
-                      (life.activeEducation.status === 'ready_for_exam' || life.activeEducation.status === 'failed_exam') ? 'bg-red-500/20 border-red-500/40 text-red-400 animate-pulse' :
-                      life.activeEducation.isPaused ? 'bg-slate-500/10 border-white/5 text-slate-500' :
-                      life.activeEducation.isIntensive ? 'bg-purple-500/20 border-purple-500/40 text-purple-400 shadow-[0_0_15px_rgba(168,85,247,0.2)]' :
-                      'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
-                    }`}>
-                      <GraduationCap className="w-3 h-3" />
-                      {life.activeEducation && (
-                        <span className="text-[8px] font-black uppercase">
-                          {life.activeEducation.level === 'Highschool' ? 'C3' : 
-                           life.activeEducation.level === 'University' ? 'ĐH' : 
-                           life.activeEducation.level === 'Vocational' ? 'TC' : 'TS'}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Job Slot */}
-                    <div className={`relative flex items-center gap-1 px-2 py-1 rounded-xl border transition-all ${
-                      life.pendingJobApplication?.status === 'interview_ready' ? 'bg-red-500/20 border-red-500/40 text-red-400 animate-pulse' :
-                      life.currentJob ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' :
-                      'bg-white/5 border-white/5 text-slate-600'
-                    }`}>
-                      <Briefcase className="w-3 h-3" />
-                    </div>
-
-                    {/* Freelance Slot */}
-                    <div className={`relative flex items-center gap-1 px-2 py-1 rounded-xl border transition-all ${
-                      life.currentPartTime ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' :
-                      'bg-white/5 border-white/5 text-slate-600'
-                    }`}>
-                      <Zap className="w-3 h-3" />
-                    </div>
-
-                    {/* Skill Slot */}
-                    <div className={`relative flex items-center gap-1 px-2 py-1 rounded-xl border transition-all ${
-                      life.activeLearning ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' :
-                      'bg-white/5 border-white/5 text-slate-600'
-                    }`}>
-                      <BookOpen className="w-3 h-3" />
-                    </div>
-                  </div>
-
-                  <button 
-                    onClick={togglePause}
-                    className={`flex items-center justify-center p-2 rounded-xl border transition-all shrink-0 ${
-                      life.isPaused ? 'bg-primary-500/20 border-primary-500/40 text-primary-400 animate-pulse' : 'bg-white/5 border-white/5 text-slate-400 hover:bg-white/10'
-                    }`}
-                  >
-                    {life.isPaused ? <Play className="w-3.5 h-3.5 fill-current" /> : <Pause className="w-3.5 h-3.5 fill-current" />}
-                  </button>
                 </div>
 
                 <div className="flex items-center gap-2 mt-1">
@@ -2101,9 +2087,27 @@ export default function App() {
             <div className="hidden sm:flex gap-1.5 overflow-x-auto pb-1 scrollbar-hide px-6 py-2 flex-shrink-0">
               {[
                 { id: 'overview', label: 'Tổng quan', icon: User },
-                { id: 'activities', label: 'Học tập', icon: GraduationCap },
-                { id: 'career', label: 'Sự nghiệp', icon: Briefcase },
-                { id: 'library', label: 'Thư viện', icon: Sparkles },
+                { 
+                  id: 'activities', 
+                  label: 'Học tập', 
+                  icon: GraduationCap, 
+                  notify: life.activeEducation?.status === 'ready_for_exam' || life.activeEducation?.status === 'failed_exam' || (life.examState && !life.examState.isExamining),
+                  notifyType: 'critical' 
+                },
+                { 
+                  id: 'career', 
+                  label: 'Sự nghiệp', 
+                  icon: Briefcase, 
+                  notify: (life.pendingJobApplication?.status === 'interview_ready') || (!life.currentPartTime),
+                  notifyType: life.pendingJobApplication?.status === 'interview_ready' ? 'critical' : (!life.currentJob && !life.currentPartTime) ? 'warning' : 'info'
+                },
+                { 
+                  id: 'library', 
+                  label: 'Thư viện', 
+                  icon: Sparkles, 
+                  notify: life.activeLearning?.status === 'ready_for_exam' || life.activeLearning?.status === 'failed_exam',
+                  notifyType: 'critical'
+                },
                 { id: 'assets', label: 'Tài sản', icon: ShoppingBag },
                 { id: 'wiki', label: 'Wiki', icon: BookOpen },
               ].map(tab => (
@@ -2112,7 +2116,13 @@ export default function App() {
                   onClick={() => setActiveTab(tab.id as any)}
                   className={`flex items-center gap-2 px-5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap border ${activeTab === tab.id
                       ? 'bg-white text-black border-white shadow-xl shadow-white/5 scale-105 z-10'
-                      : 'bg-zinc-900/50 text-slate-400 border-white/5 hover:bg-white/5 hover:text-slate-200'
+                      : tab.notify
+                        ? tab.notifyType === 'critical'
+                          ? 'bg-red-500/10 text-red-400 border-red-500/30 animate-pulse'
+                          : tab.notifyType === 'warning'
+                            ? 'bg-amber-500/10 text-amber-500 border-amber-500/30 animate-pulse'
+                            : 'bg-blue-500/10 text-blue-400 border-blue-500/30 animate-pulse'
+                        : 'bg-zinc-900/50 text-slate-400 border-white/5 hover:bg-white/5 hover:text-slate-200'
                     }`}
                 >
                   <tab.icon className="w-3.5 h-3.5" />
@@ -2527,12 +2537,36 @@ export default function App() {
                                   <Zap className="w-4 h-4 text-blue-400" />
                                   <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Tốc độ học tập</span>
                                 </div>
-                                <div className="flex items-center gap-2">
+                                <div className="flex flex-col items-end gap-1">
                                   <span className={`text-sm font-black font-mono ${getStudySpeed() >= 1.2 ? 'text-emerald-400' : 'text-blue-400'}`}>
                                     x{(getStudySpeed() * (life.activeEducation.isIntensive ? 2 : 1)).toFixed(2)}
                                   </span>
                                 </div>
                               </div>
+
+                              {/* Active Buffs Indicators for Education */}
+                              {(life.skills.includes('reading_books') || life.skills.includes('systems_thinking') || life.activeEducation.isIntensive) && (
+                                <div className="mt-3 flex flex-wrap gap-2">
+                                  {life.skills.includes('reading_books') && (
+                                    <div className="flex items-center gap-1.5 px-2 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-lg">
+                                      <Sparkles className="w-2.5 h-2.5 text-emerald-400" />
+                                      <span className="text-[9px] font-bold text-emerald-400 uppercase">Kỹ năng đọc (+15%)</span>
+                                    </div>
+                                  )}
+                                  {life.skills.includes('systems_thinking') && (
+                                    <div className="flex items-center gap-1.5 px-2 py-1 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+                                      <Zap className="w-2.5 h-2.5 text-blue-400" />
+                                      <span className="text-[9px] font-bold text-blue-400 uppercase">Tư duy hệ thống (+5%)</span>
+                                    </div>
+                                  )}
+                                  {life.activeEducation.isIntensive && (
+                                    <div className="flex items-center gap-1.5 px-2 py-1 bg-orange-500/10 border border-orange-500/20 rounded-lg animate-pulse">
+                                      <TrendingUp className="w-2.5 h-2.5 text-orange-400" />
+                                      <span className="text-[9px] font-bold text-orange-400 uppercase">Tăng cường (x2)</span>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
                             </div>
 
                             <div className="space-y-4">
@@ -2590,10 +2624,10 @@ export default function App() {
                                   </div>
                                   <div>
                                     <div className={`text-sm font-black uppercase tracking-widest ${life.activeEducation.status === 'failed_exam' ? 'text-red-400' : 'text-blue-400'}`}>
-                                      {life.activeEducation.status === 'failed_exam' ? 'Kỳ thi không đạt kết quả' : 'Kỳ thi đã sẵn sàng'}
+                                      {life.activeEducation.status === 'failed_exam' ? 'Kỳ thi không đạt kết quả' : 'Kỳ thi tốt nghiệp đã sẵn sàng'}
                                     </div>
                                     <div className="text-[10px] text-slate-500 font-bold mt-1">
-                                      {life.activeEducation.status === 'failed_exam' ? 'Hãy nộp lệ phí để thi lại hoặc tìm giải pháp khác.' : 'Đã đến lúc chứng minh năng lực của bạn!'}
+                                      {life.activeEducation.status === 'failed_exam' ? 'Hãy nộp lệ phí để thi lại hoặc tìm giải pháp khác.' : 'Đã đến lúc chứng minh năng lực để nhận bằng tốt nghiệp!'}
                                     </div>
                                   </div>
                                 </div>
@@ -2613,6 +2647,36 @@ export default function App() {
                                     Hối lộ bạn bè (200k)
                                   </button>
                                 </div>
+                              </div>
+                            </motion.div>
+                          )}
+
+                          {/* Highschool Yearly Exams Trigger */}
+                          {life.examState && !life.examState.isExamining && (
+                            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mt-8 p-6 rounded-[32px] border bg-red-500/10 border-red-500/20 shadow-xl shadow-red-500/5">
+                              <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+                                <div className="flex items-center gap-4 text-center md:text-left">
+                                  <div className="w-12 h-12 rounded-2xl bg-red-500/20 text-red-400 flex items-center justify-center">
+                                    <AlertTriangle className="w-6 h-6" />
+                                  </div>
+                                  <div>
+                                    <div className="text-sm font-black uppercase tracking-widest text-red-400">
+                                      Kỳ thi Lớp {life.examState.grade} đã đến
+                                    </div>
+                                    <div className="text-[10px] text-slate-500 font-bold mt-1">
+                                      Bạn cần hoàn thành bài thi này để có thể tiếp tục chương trình học.
+                                    </div>
+                                  </div>
+                                </div>
+                                <button
+                                  onClick={() => setLife(prev => ({
+                                    ...prev,
+                                    examState: prev.examState ? { ...prev.examState, isExamining: true } : null
+                                  }))}
+                                  className="w-full md:w-auto px-10 py-4 bg-red-600 text-white text-[10px] font-black uppercase tracking-[0.2em] rounded-2xl shadow-xl shadow-red-500/20 transition-all hover:bg-red-500 active:scale-95 animate-pulse"
+                                >
+                                  Bắt đầu làm bài
+                                </button>
                               </div>
                             </motion.div>
                           )}
@@ -2775,6 +2839,24 @@ export default function App() {
                             x{getStudySpeed().toFixed(2)}
                           </span>
                         </div>
+
+                        {/* Active Buffs Indicators for Skills */}
+                        {(life.skills.includes('reading_books') || life.skills.includes('systems_thinking')) && (
+                          <div className="mt-4 flex flex-wrap gap-2 px-1">
+                            {life.skills.includes('reading_books') && (
+                              <div className="flex items-center gap-1.5 px-2 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-lg">
+                                <Sparkles className="w-2.5 h-2.5 text-emerald-400" />
+                                <span className="text-[9px] font-bold text-emerald-400 uppercase">Kỹ năng đọc (+15%)</span>
+                              </div>
+                            )}
+                            {life.skills.includes('systems_thinking') && (
+                              <div className="flex items-center gap-1.5 px-2 py-1 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+                                <Zap className="w-2.5 h-2.5 text-blue-400" />
+                                <span className="text-[9px] font-bold text-blue-400 uppercase">Tư duy hệ thống (+5%)</span>
+                              </div>
+                            )}
+                          </div>
+                        )}
                         {life.activeLearning.status === 'ready_for_exam' && (
                           <div className="space-y-4">
                             <div className="flex justify-between items-center bg-white/5 p-3 rounded-xl border border-white/5">
@@ -2854,7 +2936,7 @@ export default function App() {
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {SKILLS.filter(s => {
                           const freelanceSkillIds = [
-                            'reading_books', 'systems_thinking', 'singing_skill', 'driving_b2',
+                            'reading_books', 'systems_thinking', 'time_management', 'singing_skill', 'driving_a1', 'driving_b2',
                             'english_basic', 'english_comm', 'english_ielts',
                             'office_basic', 'office_pro', 'design_basic', 'design_graphic',
                             'marketing_digital', 'coding_logic', 'coding_basic', 'coding_fullstack'
@@ -3158,6 +3240,32 @@ export default function App() {
                               </div>
                             </div>
                             <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto no-scrollbar pb-1 sm:pb-0">
+                              {/* Auto Freelance Toggle */}
+                              <button
+                                onClick={() => {
+                                  if (!life.skills.includes('time_management')) {
+                                    showNotification("Bạn cần hoàn thành khóa học 'Quản lý thời gian & Tự động hóa' trong Thư viện để mở khóa tính năng này!");
+                                    return;
+                                  }
+                                  setLife(prev => ({ ...prev, autoFreelance: !prev.autoFreelance }));
+                                }}
+                                className={`flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-xl border text-[10px] font-black uppercase tracking-wider transition-all shrink-0 ${
+                                  life.autoFreelance 
+                                  ? 'bg-blue-500 text-white border-blue-400 shadow-lg shadow-blue-500/20' 
+                                  : life.skills.includes('time_management')
+                                    ? 'bg-white/5 border-white/5 text-slate-500 hover:bg-white/10'
+                                    : 'bg-zinc-800/50 border-white/5 text-slate-600 cursor-not-allowed'
+                                }`}
+                              >
+                                {life.skills.includes('time_management') ? (
+                                  <RotateCcw className={`w-3 h-3 ${life.autoFreelance ? 'animate-spin-slow' : ''}`} />
+                                ) : (
+                                  <Clock className="w-3 h-3 opacity-50" />
+                                )}
+                                <span>Auto Freelance: {life.autoFreelance ? 'ON' : 'OFF'}</span>
+                                {!life.skills.includes('time_management') && <Sparkles className="w-2.5 h-2.5 text-blue-400 ml-1" />}
+                              </button>
+
                               <button
                                 onClick={() => setFreelanceSort(prev => prev === 'default' ? 'salary' : 'default')}
                                 className={`flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-xl border text-[10px] font-black uppercase tracking-wider transition-all shrink-0 ${
@@ -3427,16 +3535,34 @@ export default function App() {
                                 <button
                                   key={lvl.name}
                                   onClick={() => {
-                                    // New Hierarchy Checks:
-                                    // L3 (Bicycle) needs a bike
-                                    if (idx === 3 && !life.assets.some(a => a.type === 'Vehicle_Bicycle')) {
-                                      showNotification('Bạn cần mua Xe đạp trong cửa hàng trước!');
-                                      return;
+                                    // L3 (Bicycle) needs ANY bicycle
+                                    if (idx === 3) {
+                                      if (!life.assets.some(a => a.type === 'Vehicle_Bicycle')) {
+                                        showNotification('Bạn cần mua ít nhất một chiếc Xe đạp trong cửa hàng!');
+                                        return;
+                                      }
                                     }
-                                    // L4 (Motorbike) needs a motorbike
-                                    if (idx === 4 && !life.assets.some(a => a.type === 'Vehicle_Motorbike')) {
-                                      showNotification('Bạn cần mua Xe máy trong cửa hàng trước!');
-                                      return;
+                                    // L4 (Motorbike) needs a motorbike AND license
+                                    if (idx === 4) {
+                                      if (!life.assets.some(a => a.type === 'Vehicle_Motorbike')) {
+                                        showNotification('Bạn cần mua Xe máy trong cửa hàng trước!');
+                                        return;
+                                      }
+                                      if (!life.skills.includes('driving_a1')) {
+                                        showNotification('Bạn chưa có Bằng lái xe máy! Hãy học trong Thư viện.');
+                                        return;
+                                      }
+                                    }
+                                    // L5 (Car) needs a car AND license
+                                    if (idx === 5) {
+                                      if (!life.assets.some(a => a.type === 'Vehicle_Car')) {
+                                        showNotification('Bạn cần sở hữu Ô tô trước!');
+                                        return;
+                                      }
+                                      if (!life.skills.includes('driving_b2')) {
+                                        showNotification('Bạn chưa có Bằng lái ô tô! Hãy học khóa B1/B2 trong Thư viện.');
+                                        return;
+                                      }
                                     }
                                     setLifestyleLevel('transport', idx);
                                   }}
@@ -3446,8 +3572,10 @@ export default function App() {
                                     }`}
                                 >
                                   <div className="flex w-full justify-between items-center">
-                                    <span>{lvl.name}</span>
-                                    <span className={`${life.lifestyle.transportLevel === idx ? 'text-black/60' : 'text-slate-600'}`}>
+                                    <div className="flex flex-col gap-0.5">
+                                      <span className="text-[11px] font-black">{lvl.name}</span>
+                                    </div>
+                                    <span className={`${life.lifestyle.transportLevel === idx ? 'text-black/60' : 'text-slate-600'} font-mono`}>
                                       {lvl.cost.toLocaleString()}đ/n
                                     </span>
                                   </div>
@@ -3485,8 +3613,13 @@ export default function App() {
                                       }`}
                                   >
                                     <div className="flex w-full justify-between items-center">
-                                      <span>{lvl.name}</span>
-                                      <span className={`${life.lifestyle.foodLevel === idx ? 'text-black/60' : 'text-slate-600'}`}>
+                                      <div className="flex flex-col gap-0.5">
+                                        <span className="text-[11px] font-black">{lvl.name}</span>
+                                        <div className="flex flex-wrap gap-1">
+                                          {idx >= 3 && <span className="text-[7px] px-1 bg-orange-500/10 text-orange-400 border border-orange-500/20 rounded"> +{idx === 3 ? 5 : idx === 4 ? 10 : 15}% tỉ lệ đỗ thi</span>}
+                                        </div>
+                                      </div>
+                                      <span className={`${life.lifestyle.foodLevel === idx ? 'text-black/60' : 'text-slate-600'} font-mono`}>
                                         {lvl.cost.toLocaleString()}đ/n
                                       </span>
                                     </div>
@@ -3526,9 +3659,26 @@ export default function App() {
                                       }`}
                                   >
                                     <div className="flex w-full justify-between items-center">
-                                      <span>{hasHouse && idx === 0 ? 'Đã có nhà riêng' : lvl.name}</span>
-                                      <span className={`${life.lifestyle.rentLevel === idx ? 'text-white/60' : 'text-slate-600'}`}>
-                                        {lvl.cost.toLocaleString()}đ/n
+                                      <div className="flex flex-col gap-0.5">
+                                        <span className={`text-[11px] font-black ${hasHouse && idx === 0 ? 'text-emerald-400' : ''}`}>
+                                          {hasHouse && idx === 0 ? '🏠 DINH THỰ CÁ NHÂN' : lvl.name}
+                                        </span>
+                                        <div className="flex flex-wrap gap-1">
+                                          {idx === 1 && <span className="text-[7px] px-1 bg-red-500/10 text-red-400 border border-red-500/20 rounded"> -10% Đỗ thi • x0.8 Tốc độ học</span>}
+                                          {idx === 2 && <span className="text-[7px] px-1 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded"> +2% Đỗ thi • x1.05 Tốc độ học</span>}
+                                          {idx === 3 && <span className="text-[7px] px-1 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded"> +5% Đỗ thi • x1.10 Tốc độ học</span>}
+                                          {idx === 4 && <span className="text-[7px] px-1 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded"> +10% Đỗ thi • x1.20 Tốc độ học</span>}
+                                          {idx === 5 && <span className="text-[7px] px-1 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded"> +15% Đỗ thi • x1.35 Tốc độ học</span>}
+                                          {idx === 6 && <span className="text-[7px] px-1 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded"> +25% Đỗ thi • x1.50 Tốc độ học</span>}
+                                          {hasHouse && idx === 0 && (
+                                            <span className="text-[7px] px-1 bg-emerald-500 text-black border border-emerald-500 rounded font-black animate-pulse">
+                                              VIP: +30% Đỗ thi • x1.60 Tốc độ học
+                                            </span>
+                                          )}
+                                        </div>
+                                      </div>
+                                      <span className={`${(life.lifestyle.rentLevel === idx || (hasHouse && idx === 0)) ? 'text-white' : 'text-slate-600'} font-mono`}>
+                                        {hasHouse && idx === 0 ? 'MIỄN PHÍ' : `${lvl.cost.toLocaleString()}đ/n`}
                                       </span>
                                     </div>
                                     {lvl.buffDesc && !hasHouse && (
@@ -3638,9 +3788,10 @@ export default function App() {
                                       {asset.type === 'Apparel_Worker' && "Mở khóa các công việc tay chân, bảo trì..."}
                                       {asset.type === 'Apparel_Office' && "Phù hợp cho công việc văn phòng, bán hàng..."}
                                       {asset.type === 'Apparel_Formal' && "Yêu cầu cho các vị trí quản lý, tài chính cao cấp."}
-                                      {asset.type === 'Vehicle_Motorbike' && "Mở khóa việc Shipper & tăng tốc độ di chuyển."}
-                                      {asset.type === 'Vehicle_Truck' && "Mở khóa việc tài xế vận tải chuyên nghiệp."}
-                                      {asset.type === 'Vehicle_Car' && "Khẳng định đẳng cấp, cần cho vị trí Giám đốc."}
+                                      {asset.type === 'Vehicle_Bicycle' && "Cải thiện sức khỏe, +1 việc phổ thông trong vùng."}
+                                      {asset.type === 'Vehicle_Motorbike' && "Tốc độ cao, +2 việc phổ thông, +1 việc kỹ năng/văn phòng."}
+                                      {asset.type === 'Vehicle_Truck' && "Mở khóa việc tài xế vận tải, +3 việc vận chuyển chuyên nghiệp."}
+                                      {asset.type === 'Vehicle_Car' && "Khẳng định đẳng cấp, +4 việc quản lý/văn phòng, cần cho vị trí Giám đốc."}
                                       {asset.type === 'House' && "Sở hữu không gian riêng, không còn lo tiền thuê nhà hàng tháng."}
                                       {!asset.type.startsWith('Apparel_') && !asset.type.startsWith('Vehicle_') && asset.type !== 'House' && "Nâng tầm giá trị bản thân."}
                                     </div>
@@ -3771,24 +3922,20 @@ export default function App() {
                           </h3>
                           <div className="bg-white/5 border border-white/5 p-5 rounded-2xl space-y-3">
                             <p className="text-xs text-slate-300 leading-relaxed">
-                              Hệ thống thuế TNCN được tính lũy tiến, ngoài ra bạn có thể theo dõi dòng tiền qua <b>Sao kê giao dịch</b>:
+                              Hệ thống thuế TNCN được tính lũy tiến, ngoài ra bạn có thể quản lý tài sản linh hoạt:
                             </p>
                             <ul className="space-y-2">
                               <li className="flex justify-between text-[10px] font-bold py-1 border-b border-white/5">
-                                <span className="text-slate-400">Lương dưới 10tr/tháng</span>
-                                <span className="text-emerald-400">Miễn thuế</span>
-                              </li>
-                              <li className="flex justify-between text-[10px] font-bold py-1 border-b border-white/5">
-                                <span className="text-slate-400">Lương 10tr - 30tr</span>
-                                <span className="text-orange-400">Thuế 10%</span>
-                              </li>
-                              <li className="flex justify-between text-[10px] font-bold py-1 border-b border-white/5">
-                                <span className="text-slate-400">Lương trên 30tr</span>
+                                <span className="text-slate-400">Lương trên 30tr/tháng</span>
                                 <span className="text-red-400">Thuế 20%</span>
+                              </li>
+                              <li className="flex justify-between text-[10px] font-bold py-1 border-b border-white/5">
+                                <span className="text-slate-400">Thanh lý tài sản cũ</span>
+                                <span className="text-emerald-400">Hoàn phí 70%</span>
                               </li>
                             </ul>
                             <p className="text-[10px] text-slate-500 italic">
-                              * Sao kê ghi lại mọi biến động từ sự kiện và mua sắm.
+                              * Khi bán tài sản, phí bảo trì sẽ dừng ngay lập tức.
                             </p>
                           </div>
 
@@ -3797,17 +3944,20 @@ export default function App() {
                           </h3>
                           <div className="bg-white/5 border border-white/5 p-5 rounded-2xl space-y-3">
                             <p className="text-xs text-slate-300 leading-relaxed">
-                              Phương tiện di chuyển ảnh hưởng trực tiếp đến số lượng việc làm Freelancer (Cấp cao thay thế cấp thấp):
+                              Phương tiện di chuyển ảnh hưởng trực tiếp đến số lượng việc làm Freelancer (Cộng dồn thông minh):
                             </p>
                             <ul className="space-y-1.5">
                               <li className="text-[9px] text-slate-400 flex items-center gap-2">
-                                <Check className="w-3 h-3 text-indigo-500" /> +1 việc/cấp độ phổ thông, +1 việc/cấp độ kỹ năng (từ Cấp 3).
+                                <Check className="w-3 h-3 text-indigo-500" /> <b>Cơ chế Cộng dồn:</b> Buff từ Lối sống + Buff từ Xe sở hữu thực tế.
                               </li>
                               <li className="text-[9px] text-slate-400 flex items-center gap-2">
-                                <Check className="w-3 h-3 text-indigo-500" /> Xe đạp (Cấp 1) yêu cầu phải sở hữu vật phẩm Xe đạp.
+                                <Check className="w-3 h-3 text-indigo-500" /> <b>Bằng lái:</b> Cần bằng A1/A2 cho Xe máy và B1/B2 cho Ô tô để nhận Buff.
                               </li>
                               <li className="text-[9px] text-slate-400 flex items-center gap-2">
-                                <Check className="w-3 h-3 text-indigo-500" /> Danh sách việc tự động làm mới mỗi <b>90 - 165 ngày</b> tùy chế độ ăn.
+                                <Check className="w-3 h-3 text-indigo-500" /> <b>Mặc định (Đi bộ):</b> 2 việc phổ thông, 1 việc kỹ năng.
+                              </li>
+                              <li className="text-[9px] text-slate-400 flex items-center gap-2">
+                                <Check className="w-3 h-3 text-indigo-500" /> <b>Xe hơi (Tối đa):</b> Có thể mở khóa lên tới 12-16 vị trí công việc.
                               </li>
                             </ul>
                           </div>
@@ -3886,6 +4036,10 @@ export default function App() {
                               <p className="text-[10px] text-slate-400">Danh sách việc làm Freelancer tự động làm mới định kỳ. Chế độ ăn uống tốt hơn sẽ giúp kéo dài thời hạn công việc. Có thể dùng <b>Môi giới</b> để làm mới ngay lập tức.</p>
                             </div>
                             <div>
+                              <div className="text-[10px] font-black text-blue-400 uppercase mb-2">Bằng lái & Chứng chỉ</div>
+                              <p className="text-[10px] text-slate-400">Một số công việc và phương tiện yêu cầu Bằng lái (A1, B2) hoặc Chứng chỉ nghề. Hãy hoàn thành khóa học trong Thư viện và vượt qua kỳ thi để sở hữu chúng.</p>
+                            </div>
+                            <div>
                               <div className="text-[10px] font-black text-orange-400 uppercase mb-2">Sách đặc biệt (Risky)</div>
                               <p className="text-[10px] text-slate-400 italic">Một số cuốn sách có thể kích hoạt sự kiện ngay khi đọc (Trúng số, hack bank...). Hãy cẩn thận!</p>
                             </div>
@@ -3948,23 +4102,52 @@ export default function App() {
               <div className="flex justify-around items-center">
                 {[
                   { id: 'overview', label: 'Tổng quan', icon: User },
-                  { id: 'activities', label: 'Học', icon: GraduationCap },
-                  { id: 'career', label: 'Nghề', icon: Briefcase },
-                  { id: 'library', label: 'Sách', icon: Sparkles },
+                  { 
+                    id: 'activities', 
+                    label: 'Học', 
+                    icon: GraduationCap, 
+                    notify: life.activeEducation?.status === 'ready_for_exam' || life.activeEducation?.status === 'failed_exam' || (life.examState && !life.examState.isExamining),
+                    notifyType: 'critical' 
+                  },
+                  { 
+                    id: 'career', 
+                    label: 'Nghề', 
+                    icon: Briefcase, 
+                    notify: (life.pendingJobApplication?.status === 'interview_ready') || (!life.currentPartTime),
+                    notifyType: life.pendingJobApplication?.status === 'interview_ready' ? 'critical' : (!life.currentJob && !life.currentPartTime) ? 'warning' : 'info'
+                  },
+                  { 
+                    id: 'library', 
+                    label: 'Sách', 
+                    icon: Sparkles, 
+                    notify: life.activeLearning?.status === 'ready_for_exam' || life.activeLearning?.status === 'failed_exam',
+                    notifyType: 'critical' 
+                  },
                   { id: 'assets', label: 'Tài sản', icon: ShoppingBag },
                   { id: 'wiki', label: 'Wiki', icon: BookOpen },
                 ].map(tab => (
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id as any)}
-                    className={`flex flex-col items-center gap-0.5 px-1 py-1 rounded-lg transition-all min-w-[40px] ${activeTab === tab.id
+                    className={`flex flex-col items-center gap-0.5 px-1 py-1 rounded-lg transition-all min-w-[40px] relative ${activeTab === tab.id
                         ? 'text-white'
-                        : 'text-slate-600'
+                        : tab.notify
+                          ? tab.notifyType === 'critical' 
+                            ? 'text-red-500 animate-pulse' 
+                            : tab.notifyType === 'warning'
+                              ? 'text-amber-500 animate-pulse'
+                              : 'text-blue-500 animate-pulse'
+                          : 'text-slate-600'
                       }`}
                   >
-                    <tab.icon className={`w-4 h-4 ${activeTab === tab.id ? 'text-primary-400' : ''}`} />
-                    <span className={`text-[8px] font-bold leading-none ${activeTab === tab.id ? 'text-primary-400' : ''}`}>{tab.label}</span>
+                    <tab.icon className={`w-4 h-4 ${activeTab === tab.id ? 'text-primary-400' : tab.notify ? (tab.notifyType === 'critical' ? 'text-red-500' : tab.notifyType === 'warning' ? 'text-amber-500' : 'text-blue-500') : ''}`} />
+                    <span className={`text-[8px] font-bold leading-none ${activeTab === tab.id ? 'text-primary-400' : tab.notify ? (tab.notifyType === 'critical' ? 'text-red-500' : tab.notifyType === 'warning' ? 'text-amber-500' : 'text-blue-500') : ''}`}>{tab.label}</span>
                     {activeTab === tab.id && <div className="w-1 h-1 rounded-full bg-primary-400 mt-0.5" />}
+                    {tab.notify && activeTab !== tab.id && (
+                      <div className={`absolute top-1 right-1 w-1.5 h-1.5 rounded-full shadow-[0_0_5px_rgba(0,0,0,0.5)] ${
+                        tab.notifyType === 'critical' ? 'bg-red-500' : tab.notifyType === 'warning' ? 'bg-amber-500' : 'bg-blue-500'
+                      }`} />
+                    )}
                   </button>
                 ))}
               </div>

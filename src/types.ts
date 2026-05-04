@@ -150,4 +150,5 @@ export interface LifeState {
   lastTransaction: { amount: number, time: number, type: 'income' | 'expense' } | null;
   lastIncomeSurplus: number;
   isPaused: boolean;
+  autoFreelance: boolean;
 }
