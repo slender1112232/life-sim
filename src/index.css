@@ -148,19 +148,58 @@
     margin-top: 8px;
   }
 
-  /* Performance: Slow down animations on small screens to save battery/CPU */
-  .animate-bounce, .animate-pulse, .animate-spin {
-    animation-duration: 2s !important;
+  /* === MOBILE PERFORMANCE: Kill expensive effects === */
+
+  /* 1. Disable backdrop-blur (extremely expensive on mobile GPUs) */
+  * {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
-  
-  .animate-ping {
-    animation-duration: 3s !important;
+
+  /* 2. Kill continuous animations entirely — save CPU & battery */
+  .animate-bounce, .animate-pulse, .animate-spin, .animate-ping, .animate-bio, .scanline, .animate-marquee {
+    animation: none !important;
+  }
+
+  /* 3. Disable large blur filters (glow effects, decorative blurs) */
+  [class*="blur-["], [class*="blur-2xl"], [class*="blur-3xl"], [class*="blur-xl"] {
+    filter: none !important;
+    -webkit-filter: none !important;
+  }
+
+  /* 4. Remove heavy box-shadows */
+  [class*="shadow-[0_0_100px"], [class*="shadow-[0_0_50px"], [class*="shadow-[0_20px_50px"],
+  [class*="shadow-2xl"], [class*="shadow-xl"] {
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3) !important;
+  }
+
+  /* 5. Simplify border-radius extremes to reduce compositing layers */
+  [class*="rounded-[32px]"], [class*="rounded-[40px]"], [class*="rounded-[48px]"] {
+    border-radius: 20px !important;
+  }
+
+  /* 6. Remove will-change from everything — let browser decide */
+  * {
+    will-change: auto !important;
+  }
+
+  /* 7. Force hardware acceleration only on scrollable containers */
+  .game-content {
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
+  }
+
+  /* 8. Reduce framer-motion transition overhead */
+  [style*="transform"] {
+    transition-duration: 0.1s !important;
   }
 }
 
-/* GPU acceleration hints for interactive elements */
-button, .game-content, .game-shell {
-  will-change: transform, opacity;
+/* GPU acceleration hints for interactive elements — desktop only */
+@media (min-width: 640px) {
+  button, .game-content, .game-shell {
+    will-change: transform, opacity;
+  }
 }
 
 /* Reduced motion for performance & accessibility */
