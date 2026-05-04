@@ -869,6 +869,11 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const iqGain = option.iqImpact || 0;
     const eqGain = option.eqImpact || 0;
 
+    let impactText = '';
+    if (moneyImpact !== 0) impactText += ` [${moneyImpact > 0 ? '+' : ''}${moneyImpact.toLocaleString()}đ]`;
+    if (iqGain !== 0) impactText += ` [${iqGain > 0 ? '+' : ''}${iqGain} IQ]`;
+    if (eqGain !== 0) impactText += ` [${eqGain > 0 ? '+' : ''}${eqGain} EQ]`;
+
     setLife(prev => ({
       ...prev,
       money: prev.money + moneyImpact,
@@ -877,7 +882,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       transactions: moneyImpact !== 0 ? [...prev.transactions, { time: prev.time, amount: moneyImpact, description: `Sự kiện: ${event.name}`, type: moneyImpact >= 0 ? 'income' : 'expense' }].slice(-30) : prev.transactions,
       history: [...prev.history, `[SỰ KIỆN] ${event.name}: Bạn đã chọn "${option.text}".`].slice(-50),
       activeEvent: null,
-      eventResult: { message: option.resultMessage || "Mọi chuyện đã xong.", event }
+      eventResult: { message: (option.resultMessage || "Mọi chuyện đã xong.") + impactText, event }
     }));
     if (moneyImpact !== 0) triggerMoneyChange(Math.abs(moneyImpact), moneyImpact >= 0 ? 'income' : 'expense');
   };
@@ -968,7 +973,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         history: [...prev.history, `[Ngày ${prev.time}] ${failureMsg} (-10 EQ)`].slice(-50)
       }));
       triggerMoneyChange(bribeCost + fine, 'expense');
-      showNotification(`Toang rồi! ${failureMsg}`);
+      showNotification(`Toang rồi! ${failureMsg} (-${(bribeCost + fine).toLocaleString()}đ)`);
       return;
     }
 
