@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Heart, Smile, AlertTriangle, Zap, Check, Play } from 'lucide-react';
+import { Heart, Smile, AlertTriangle, Zap, Check, Play, Trophy } from 'lucide-react';
 import { useGame } from '../../contexts/GameContext';
 
 const EventModal: React.FC = () => {
@@ -26,6 +26,7 @@ const EventModal: React.FC = () => {
               life.activeEvent.category === 'heartwarming' ? 'bg-rose-500' :
               life.activeEvent.category === 'humor' ? 'bg-indigo-500' :
               life.activeEvent.category === 'critical' ? 'bg-amber-500' :
+              life.activeEvent.category === 'milestone' ? 'bg-yellow-500' :
               'bg-emerald-500'
             }`} />
 
@@ -33,6 +34,7 @@ const EventModal: React.FC = () => {
               life.activeEvent.category === 'heartwarming' ? 'bg-gradient-to-br from-rose-600 to-orange-600' :
               life.activeEvent.category === 'humor' ? 'bg-gradient-to-br from-indigo-600 to-purple-600' :
               life.activeEvent.category === 'critical' ? 'bg-gradient-to-br from-amber-600 to-red-600' :
+              life.activeEvent.category === 'milestone' ? 'bg-gradient-to-br from-amber-400 to-yellow-600' :
               'bg-gradient-to-br from-emerald-600 to-teal-600'
             }`}>
               <div className="absolute top-4 right-6 text-white/10 font-display font-black italic text-3xl sm:text-5xl select-none uppercase tracking-tighter">
@@ -46,6 +48,8 @@ const EventModal: React.FC = () => {
                   <Smile className="w-8 h-8 sm:w-12 sm:h-12 text-white" />
                 ) : life.activeEvent.category === 'critical' ? (
                   <AlertTriangle className="w-8 h-8 sm:w-12 sm:h-12 text-white animate-bounce" />
+                ) : life.activeEvent.category === 'milestone' ? (
+                  <Trophy className="w-8 h-8 sm:w-12 sm:h-12 text-white animate-pulse" />
                 ) : (
                   <Zap className="w-8 h-8 sm:w-12 sm:h-12 text-white fill-current" />
                 )}
@@ -105,8 +109,10 @@ const EventModal: React.FC = () => {
             className="bg-zinc-900/60 backdrop-blur-3xl border border-white/10 w-full max-w-sm rounded-[32px] sm:rounded-[40px] p-8 sm:p-10 text-center shadow-[0_20px_50px_rgba(0,0,0,0.5)] max-h-[90dvh] overflow-y-auto no-scrollbar relative"
           >
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-1/2 bg-emerald-500/5 blur-[50px] pointer-events-none" />
-            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6 text-emerald-400">
-              <Check className="w-6 h-6 sm:w-8 sm:h-8" />
+            <div className={`w-12 h-12 sm:w-16 sm:h-16 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6 ${
+              life.eventResult.event.category === 'milestone' ? 'bg-amber-500/20 text-amber-400' : 'bg-emerald-500/20 text-emerald-400'
+            }`}>
+              {life.eventResult.event.category === 'milestone' ? <Trophy className="w-6 h-6 sm:w-8 sm:h-8" /> : <Check className="w-6 h-6 sm:w-8 sm:h-8" />}
             </div>
             <h3 className="text-lg sm:text-xl font-black text-white mb-2 sm:mb-4">{life.eventResult.event.name}</h3>
             <p className="text-xs sm:text-sm text-slate-400 mb-6 sm:mb-8 leading-relaxed font-medium">
@@ -116,7 +122,7 @@ const EventModal: React.FC = () => {
               onClick={closeEventResult}
               className="w-full py-3 sm:py-4 bg-emerald-500 text-black rounded-2xl text-[9px] sm:text-[10px] font-black uppercase tracking-widest shadow-lg shadow-emerald-500/20 active:scale-95 transition-all"
             >
-              Xác nhận
+              {life.eventResult.confirmText || "Xác nhận"}
             </button>
           </motion.div>
         </motion.div>

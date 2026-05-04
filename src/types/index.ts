@@ -151,7 +151,7 @@ export interface LifeState {
   isGameOver: boolean;
   readBookNames: string[];
   activeEvent: RandomEvent | null;
-  eventResult: { message: string; event: RandomEvent } | null;
+  eventResult: { message: string; event: RandomEvent; confirmText?: string } | null;
   lastTransaction: { amount: number, time: number, type: 'income' | 'expense' } | null;
   lastIncomeSurplus: number;
   isPaused: boolean;

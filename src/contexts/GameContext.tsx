@@ -159,7 +159,6 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const baseJobGross = life.currentJob ? life.currentJob.salary : 0;
     const iqMultiplier = 1 + Math.max(0, (life.iq - 100) * 0.001);
     const jobGross = Math.floor(baseJobGross * iqMultiplier);
-    // TODO(future): implement job promotions where time to promote depends on life.eq
 
     const ptIncome = life.currentPartTime ? life.currentPartTime.salary : 0;
     const allowance = (life.time < 360 && !life.lifestyle.hasBeenKickedOut) ? 20000 : 0;
@@ -254,7 +253,6 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return result;
   }, [jobEduFilter, jobSort, life.education, life.skills, life.assets]);
 
-  // --- GAME LOOP ---
   useEffect(() => {
     if (gamePhase !== 'playing' || life.isGameOver || life.isRetired || life.activeEvent || life.eventResult || life.isPaused) return;
     const interval = setInterval(() => {
@@ -507,7 +505,6 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [life.examState?.grade]);
 
-  // --- ACTIONS ---
   const validateApplyJob = (job: Career) => {
     if (life.currentJob?.id === job.id) { showNotification("Bạn đã đang làm công việc này rồi!"); return false; }
     if (life.pendingJobApplication) { showNotification("Bạn đang có một đơn ứng tuyển chưa hoàn tất!"); return false; }
@@ -908,6 +905,13 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const takeEducationExam = () => {
     if (!life.activeEducation || life.activeEducation.status !== 'ready_for_exam') return;
     const success = Math.random() < calculateExamSuccessChance(life.activeEducation.level);
+    const gradRewards = {
+      'Vocational': { amount: 3000000, desc: "Tiền cọc của chủ xưởng", history: `Cầm bằng nghề về, ông chủ xưởng đầu ngõ nhận vào làm luôn và tặng 3 củ 'tiền cọc'!`, notify: "Có nghề trong tay! Nhận 3 triệu tiền mừng!" },
+      'University': { amount: 8000000, desc: "Họ hàng mừng Tân Cử nhân", history: `Bố mẹ tự hào khoe khắp xóm con mình làm Cử nhân, tiền mừng của họ hàng lên tới 8 triệu!`, notify: "Cử nhân rồi! Nhận 8 triệu tiền mừng từ họ hàng!" },
+      'PHD': { amount: 20000000, desc: "Cả họ góp tiền mừng Tiến sĩ", history: `Cả dòng họ góp tiền làm lễ vinh danh Tân Tiến sĩ, trao tặng hẳn 20 triệu vào 'quỹ đen'!`, notify: "Tiến sĩ vinh quy bái tổ! Nhận 20 triệu tiền thưởng!" }
+    };
+    const reward = gradRewards[life.activeEducation.level as keyof typeof gradRewards] || { amount: 1000000, desc: "Tiền mừng tốt nghiệp", history: `Tốt nghiệp thành công, nhận thưởng nóng 1 triệu!`, notify: "Tốt nghiệp thành công! Nhận 1 triệu!" };
+
     if (success) {
       setLife(prev => {
         const newState = { ...prev };
@@ -918,12 +922,6 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           newState.iq += 5; newState.eq += 5; bonusMsg = ' (Thưởng hệ Dân lập: +5 IQ, +5 EQ)';
           if (['University', 'PHD'].includes(prev.activeEducation!.level) && !newState.skills.includes('elite_network')) { newState.skills = [...newState.skills, 'elite_network']; bonusMsg += ' + Mạng lưới Elite!'; }
         }
-        const gradRewards = {
-          'Vocational': { amount: 3000000, desc: "Tiền cọc của chủ xưởng", history: `Cầm bằng nghề về, ông chủ xưởng đầu ngõ nhận vào làm luôn và tặng 3 củ 'tiền cọc'!`, notify: "Có nghề trong tay! Nhận 3 triệu tiền mừng!" },
-          'University': { amount: 8000000, desc: "Họ hàng mừng Tân Cử nhân", history: `Bố mẹ tự hào khoe khắp xóm con mình làm Cử nhân, tiền mừng của họ hàng lên tới 8 triệu!`, notify: "Cử nhân rồi! Nhận 8 triệu tiền mừng từ họ hàng!" },
-          'PHD': { amount: 20000000, desc: "Cả họ góp tiền mừng Tiến sĩ", history: `Cả dòng họ góp tiền làm lễ vinh danh Tân Tiến sĩ, trao tặng hẳn 20 triệu vào 'quỹ đen'!`, notify: "Tiến sĩ vinh quy bái tổ! Nhận 20 triệu tiền thưởng!" }
-        };
-        const reward = gradRewards[prev.activeEducation!.level as keyof typeof gradRewards] || { amount: 1000000, desc: "Tiền mừng tốt nghiệp", history: `Tốt nghiệp thành công, nhận thưởng nóng 1 triệu!`, notify: "Tốt nghiệp thành công! Nhận 1 triệu!" };
 
         newState.money += reward.amount;
         newState.transactions = [...prev.transactions, { time: prev.time, amount: reward.amount, description: reward.desc, type: 'income' }].slice(-30);
@@ -931,14 +929,21 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         newState.history = [...prev.history, `[Ngày ${prev.time}] ${reward.history}${bonusMsg}`].slice(-50);
         newState.activeEducation = null;
 
-        // Trigger side effects inside setLife callback or using local variables
-        setTimeout(() => {
-          showNotification(reward.notify);
-          triggerMoneyChange(reward.amount, 'income');
-        }, 0);
+        newState.eventResult = {
+          message: `${reward.history}${bonusMsg} [+${reward.amount.toLocaleString()}đ]`,
+          confirmText: prev.activeEducation!.level === 'PHD' ? "Vinh quy bái tổ!" : prev.activeEducation!.level === 'University' ? "Cầm bằng đi làm thôi!" : "Tuyệt vời quá!",
+          event: {
+            id: `grad_milestone_${prev.activeEducation!.level}`,
+            name: `Tốt nghiệp ${EDUCATION_LABELS[prev.activeEducation!.level]}`,
+            description: '',
+            options: [],
+            category: 'milestone'
+          }
+        };
 
         return newState;
       });
+      triggerMoneyChange(reward.amount, 'income');
     } else {
       setLife(prev => ({
         ...prev,
@@ -1093,7 +1098,18 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
             examState: null, 
             passedGrades: [...prev.passedGrades, currentGrade], 
             transactions: [...prev.transactions, { time: prev.time, amount: reward.amount, description: reward.desc, type: 'income' }].slice(-30),
-            history: [...prev.history, `[Ngày ${prev.time}] ${reward.history}`].slice(-50) 
+            history: [...prev.history, `[Ngày ${prev.time}] ${reward.history}`].slice(-50),
+            eventResult: {
+              message: `${reward.history} [+${reward.amount.toLocaleString()}đ]`,
+              confirmText: currentGrade === 10 ? "Con cảm ơn bà ạ!" : currentGrade === 11 ? "Ôi con cảm ơn bác ạ!" : "Con cảm ơn cả nhà ạ!",
+              event: {
+                id: `reward_grade_${currentGrade}`,
+                name: 'Phần thưởng khuyến học',
+                description: '',
+                options: [],
+                category: 'heartwarming'
+              }
+            }
           };
           if (currentGrade === 12) {
             newState.education = 'Highschool'; 
@@ -1128,7 +1144,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setLife(prev => ({
           ...prev,
           activeEducation: null,
-          history: [...prev.history, `[Ngày ${prev.time}] Bạn đã thôi học chương trình ${EDUCATION_LABELS[prev.activeEducation!.level]}.`].slice(-50)
+          history: [...prev.history, `[Ngày ${prev.time}] Bạn đã thôi học chương trình ${EDUCATION_LABELS[life.activeEducation!.level]}.`].slice(-50)
         }));
         setConfirmDialog(null);
       }
