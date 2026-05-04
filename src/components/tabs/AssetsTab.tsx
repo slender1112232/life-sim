@@ -102,6 +102,12 @@ const AssetsTab: React.FC = () => {
                       <button
                         key={lvl.name}
                         onClick={() => {
+                          if (idx === 3) {
+                            if (!life.assets.some(a => a.type === 'Vehicle_Bicycle')) {
+                              showNotification('Bạn cần mua Xe đạp trong cửa hàng trước!');
+                              return;
+                            }
+                          }
                           if (idx === 4) {
                             if (!life.assets.some(a => a.type === 'Vehicle_Motorbike')) {
                               showNotification('Bạn cần mua Xe máy trong cửa hàng trước!');

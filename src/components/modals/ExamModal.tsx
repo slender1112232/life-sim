@@ -98,7 +98,7 @@ const ExamModal: React.FC = () => {
           <div className="p-6 sm:p-10 bg-[#0c0c0c] border-t border-white/5 text-center flex-shrink-0">
             <div className="flex items-center justify-center gap-2 text-slate-500">
               <AlertCircle className="w-3 h-3" />
-              <span className="text-[9px] font-bold uppercase tracking-widest">Gợi ý: Chỉ số IQ cao giúp bạn dễ dàng vượt qua các câu hỏi</span>
+              <span className="text-[9px] font-bold uppercase tracking-widest">Gợi ý: Chỉ số IQ cao giúp bạn nhạy bén hơn và dễ dàng đạt kết quả tốt</span>
             </div>
           </div>
         </motion.div>
