@@ -32,7 +32,13 @@ export default function App() {
   } = useGame();
 
   return (
-    <div className="min-h-screen bg-[#050505] text-slate-200 font-sans selection:bg-primary-500 selection:text-white">
+    <div className="min-h-screen bg-[#050505] text-slate-200 font-sans selection:bg-primary-500 selection:text-white relative overflow-hidden">
+      {/* Global Ambient Background */}
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary-500/10 blur-[120px] rounded-full animate-pulse" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-emerald-500/10 blur-[120px] rounded-full animate-pulse" style={{ animationDelay: '2s' }} />
+      </div>
+
       {/* Global Modals & Overlays */}
       <RetirementModal />
       <GameOverModal />

@@ -46,7 +46,7 @@ const OverviewTab: React.FC = () => {
       {/* Top Stats Overview */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
         {/* Education Card */}
-        <div className="bg-zinc-900 border border-white/10 p-3 sm:p-6 rounded-xl sm:rounded-3xl relative overflow-hidden group hover:border-blue-500/30 transition-all">
+        <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 p-3 sm:p-6 rounded-xl sm:rounded-3xl relative overflow-hidden group hover:border-blue-500/30 hover:bg-zinc-900/60 transition-all">
           <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
             <GraduationCap className="w-16 h-16 text-blue-400" />
           </div>
@@ -131,7 +131,7 @@ const OverviewTab: React.FC = () => {
         </div>
 
         {/* Job Card */}
-        <div className="bg-zinc-900 border border-white/10 p-3 sm:p-6 rounded-xl sm:rounded-3xl relative overflow-hidden group hover:border-emerald-500/30 transition-all">
+        <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 p-3 sm:p-6 rounded-xl sm:rounded-3xl relative overflow-hidden group hover:border-emerald-500/30 hover:bg-zinc-900/60 transition-all">
           <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
             <Briefcase className="w-16 h-16 text-emerald-400" />
           </div>
@@ -180,7 +180,7 @@ const OverviewTab: React.FC = () => {
         </div>
 
         {/* Cashflow Card */}
-        <div className="bg-zinc-900 border border-white/10 p-3 sm:p-6 rounded-xl sm:rounded-3xl relative overflow-hidden group hover:border-blue-500/30 transition-all">
+        <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 p-3 sm:p-6 rounded-xl sm:rounded-3xl relative overflow-hidden group hover:border-blue-500/30 hover:bg-zinc-900/60 transition-all">
           <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
             <TrendingUp className="w-16 h-16 text-blue-400" />
           </div>
@@ -281,7 +281,7 @@ const OverviewTab: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-6">
         {/* Journal */}
-        <div className="lg:col-span-2 bg-zinc-900 border border-white/5 p-4 sm:p-8 rounded-xl sm:rounded-3xl relative overflow-hidden flex flex-col h-[450px] sm:h-[650px]">
+        <div className="lg:col-span-2 bg-zinc-900/40 backdrop-blur-xl border border-white/5 p-4 sm:p-8 rounded-xl sm:rounded-3xl relative overflow-hidden flex flex-col h-[450px] sm:h-[650px] shadow-2xl">
           <div className="flex justify-between items-center mb-4 sm:mb-8">
             <h3 className="text-[9px] font-black text-slate-500 uppercase tracking-[0.2em]">Nhật ký hành trình</h3>
             <div className="flex items-center gap-2 px-3 py-1 bg-white/5 rounded-full border border-white/5">
@@ -319,7 +319,7 @@ const OverviewTab: React.FC = () => {
 
         <div className="space-y-6">
           {/* Transaction History */}
-          <div className="bg-zinc-900 border border-white/5 p-4 sm:p-6 rounded-xl sm:rounded-3xl flex flex-col h-[300px]">
+          <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/5 p-4 sm:p-6 rounded-xl sm:rounded-3xl flex flex-col h-[300px] shadow-2xl">
             <div className="flex justify-between items-center mb-6">
               <div className="flex items-center gap-2">
                 <div className="w-6 h-6 sm:w-8 sm:h-8 bg-blue-500/10 rounded-xl flex items-center justify-center">

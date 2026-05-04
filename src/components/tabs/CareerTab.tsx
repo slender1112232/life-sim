@@ -28,7 +28,7 @@ const CareerTab: React.FC = () => {
       {(life.currentJob || life.currentPartTime) && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
           {life.currentJob && (
-            <div className="bg-gradient-to-br from-blue-900/20 to-zinc-900 border border-blue-500/30 p-6 sm:p-8 rounded-[32px] shadow-xl relative overflow-hidden group">
+            <div className="bg-gradient-to-br from-blue-900/20 to-zinc-900/40 backdrop-blur-xl border border-blue-500/30 p-6 sm:p-8 rounded-[32px] shadow-2xl relative overflow-hidden group">
               <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 blur-[50px] rounded-full -mr-16 -mt-16 group-hover:bg-blue-500/10 transition-all" />
               <div className="relative z-10">
                 <div className="flex justify-between items-start mb-6">
@@ -71,7 +71,7 @@ const CareerTab: React.FC = () => {
             </div>
           )}
           {life.currentPartTime && (
-            <div className="bg-zinc-900 border border-emerald-500/20 p-6 sm:p-8 rounded-[32px] shadow-xl relative overflow-hidden group">
+            <div className="bg-zinc-900/40 backdrop-blur-xl border border-emerald-500/20 p-6 sm:p-8 rounded-[32px] shadow-2xl relative overflow-hidden group">
               <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/5 blur-[50px] rounded-full -mr-16 -mt-16 group-hover:bg-emerald-500/10 transition-all" />
               <div className="relative z-10">
                 <div className="flex justify-between items-start mb-6">
@@ -105,7 +105,7 @@ const CareerTab: React.FC = () => {
 
       {/* Pending Application Progress */}
       {life.pendingJobApplication && (
-        <div className="bg-zinc-900 border border-white/5 p-6 sm:p-8 rounded-[32px] shadow-xl">
+        <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 p-6 sm:p-8 rounded-[32px] shadow-2xl">
           <div className="flex items-center gap-4 mb-6">
             <div className="w-12 h-12 bg-blue-500/10 rounded-2xl flex items-center justify-center text-blue-400 relative">
               <Clock className="w-6 h-6" />
@@ -154,7 +154,7 @@ const CareerTab: React.FC = () => {
       <div className="space-y-4">
         <button
           onClick={() => setExpandedCareerSection(expandedCareerSection === 'main' ? 'none' : 'main')}
-          className={`w-full p-6 rounded-[32px] border transition-all flex items-center justify-between group ${expandedCareerSection === 'main' ? 'bg-blue-500/10 border-blue-500/30' : 'bg-zinc-900 border-white/5 hover:border-white/20'}`}
+          className={`w-full p-6 rounded-[32px] border transition-all flex items-center justify-between group ${expandedCareerSection === 'main' ? 'bg-blue-500/10 border-blue-500/30 backdrop-blur-md' : 'bg-zinc-900/40 backdrop-blur-xl border-white/5 hover:border-white/20 hover:bg-zinc-900/60'}`}
         >
           <div className="flex items-center gap-4">
             <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${expandedCareerSection === 'main' ? 'bg-blue-500 text-white' : 'bg-white/5 text-slate-500'}`}>
@@ -222,7 +222,7 @@ const CareerTab: React.FC = () => {
                     return (
                       <div
                         key={job.id}
-                        className={`group p-6 rounded-[28px] border transition-all ${isFullyQualified ? 'bg-white/[0.03] border-white/5 hover:border-blue-500/40' : 'bg-black/20 border-white/[0.02] opacity-60'}`}
+                        className={`group p-6 rounded-[28px] border transition-all ${isFullyQualified ? 'bg-white/[0.03] backdrop-blur-md border-white/5 hover:border-blue-500/40 hover:bg-white/[0.05] shadow-lg hover:shadow-blue-500/10' : 'bg-black/20 border-white/[0.02] opacity-60'}`}
                       >
                         <div className="flex justify-between items-start mb-6">
                           <div>
@@ -305,7 +305,7 @@ const CareerTab: React.FC = () => {
       <div className="space-y-4">
         <button
           onClick={() => setExpandedCareerSection(expandedCareerSection === 'freelance' ? 'none' : 'freelance')}
-          className={`w-full p-6 rounded-[32px] border transition-all flex items-center justify-between group ${expandedCareerSection === 'freelance' ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-zinc-900 border-white/5 hover:border-white/20'}`}
+          className={`w-full p-6 rounded-[32px] border transition-all flex items-center justify-between group ${expandedCareerSection === 'freelance' ? 'bg-emerald-500/10 border-emerald-500/30 backdrop-blur-md' : 'bg-zinc-900/40 backdrop-blur-xl border-white/5 hover:border-white/20 hover:bg-zinc-900/60'}`}
         >
           <div className="flex items-center gap-4">
             <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${expandedCareerSection === 'freelance' ? 'bg-emerald-500 text-white' : 'bg-white/5 text-slate-500'}`}>
@@ -371,7 +371,7 @@ const CareerTab: React.FC = () => {
                     return (
                       <div
                         key={job.id}
-                        className={`group p-6 rounded-[28px] border transition-all ${isQualified ? 'bg-white/[0.03] border-white/5 hover:border-emerald-500/40' : 'bg-black/20 border-white/[0.01] opacity-60'}`}
+                        className={`group p-6 rounded-[28px] border transition-all ${isQualified ? 'bg-white/[0.03] backdrop-blur-md border-white/5 hover:border-emerald-500/40 hover:bg-white/[0.05] shadow-lg hover:shadow-emerald-500/10' : 'bg-black/20 border-white/[0.01] opacity-60'}`}
                       >
                         <div className="flex justify-between items-start mb-6">
                           <h4 className="text-lg font-black text-white group-hover:text-emerald-400 transition-colors">{job.name}</h4>

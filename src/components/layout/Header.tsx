@@ -7,7 +7,7 @@ const Header: React.FC = () => {
   const { life, togglePause, dailyStats } = useGame();
 
   return (
-    <div className="flex-shrink-0 bg-[#0a0a0a]/80 backdrop-blur-xl border-b border-white/5 pb-1 z-20 sticky top-0">
+    <div className="flex-shrink-0 bg-black/20 backdrop-blur-2xl border-b border-white/5 pb-1 z-20 sticky top-0">
       <header className="px-6 py-4">
         <div className="flex justify-between items-start mb-1">
           <div>
@@ -48,7 +48,7 @@ const Header: React.FC = () => {
 
         <div className="flex items-center gap-2 mt-1">
           <div className="relative inline-flex items-baseline gap-1">
-            <h1 className="text-xl sm:text-2xl font-display font-black text-white tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-display font-black text-transparent bg-clip-text bg-gradient-to-r from-white to-white/70 tracking-tighter drop-shadow-sm">
               {life.money.toLocaleString()}
             </h1>
             <span className="text-primary-500/60 font-black uppercase text-[8px] tracking-wider">VND</span>

@@ -27,7 +27,7 @@ const LibraryTab: React.FC = () => {
     >
       {/* Active Learning Progress Tracker */}
       {life.activeLearning && (
-        <div className="bg-gradient-to-br from-blue-600/20 to-zinc-900 border border-blue-500/30 p-6 sm:p-8 rounded-[32px] shadow-xl relative overflow-hidden group">
+        <div className="bg-gradient-to-br from-blue-600/20 to-zinc-900/40 backdrop-blur-xl border border-blue-500/30 p-6 sm:p-8 rounded-[32px] shadow-2xl relative overflow-hidden group">
           <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 blur-[50px] rounded-full -mr-16 -mt-16 group-hover:bg-blue-500/10 transition-all" />
           <div className="relative z-10">
             <div className="flex justify-between items-start mb-6">
@@ -90,7 +90,7 @@ const LibraryTab: React.FC = () => {
       <div className="space-y-4">
         <button
           onClick={() => setExpandedLibrarySection(expandedLibrarySection === 'skills' ? 'none' : 'skills')}
-          className={`w-full p-6 rounded-[32px] border transition-all flex items-center justify-between group ${expandedLibrarySection === 'skills' ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-zinc-900 border-white/5 hover:border-white/20'}`}
+          className={`w-full p-6 rounded-[32px] border transition-all flex items-center justify-between group ${expandedLibrarySection === 'skills' ? 'bg-emerald-500/10 border-emerald-500/30 backdrop-blur-md' : 'bg-zinc-900/40 backdrop-blur-xl border-white/5 hover:border-white/20 hover:bg-zinc-900/60 transition-all'}`}
         >
           <div className="flex items-center gap-4">
             <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${expandedLibrarySection === 'skills' ? 'bg-emerald-500 text-white' : 'bg-white/5 text-slate-500'}`}>
@@ -144,7 +144,7 @@ const LibraryTab: React.FC = () => {
                   const prereqSkill = skill.prerequisiteSkillId ? SKILLS.find(s => s.id === skill.prerequisiteSkillId) : null;
 
                   return (
-                    <div key={skill.id} className={`group p-6 rounded-[28px] border transition-all ${isLearned ? 'bg-emerald-500/5 border-emerald-500/20' : isLearning ? 'bg-blue-500/5 border-blue-500/20' : !prereqMet ? 'bg-black/20 border-white/[0.01] opacity-50' : 'bg-white/[0.03] border-white/5 hover:border-emerald-500/40'}`}>
+                    <div key={skill.id} className={`group p-6 rounded-[28px] border transition-all ${isLearned ? 'bg-emerald-500/5 border-emerald-500/20' : isLearning ? 'bg-blue-500/5 border-blue-500/20' : !prereqMet ? 'bg-black/20 border-white/[0.01] opacity-50' : 'bg-white/[0.03] backdrop-blur-md border-white/5 hover:border-emerald-500/40 shadow-lg hover:shadow-xl hover:bg-white/[0.05]'}`}>
                       <div className="flex justify-between items-start mb-6">
                         <div>
                           <h4 className="text-lg font-black text-white group-hover:text-emerald-400 transition-colors">{skill.name}</h4>
@@ -200,7 +200,7 @@ const LibraryTab: React.FC = () => {
       <div className="space-y-4">
         <button
           onClick={() => setExpandedLibrarySection(expandedLibrarySection === 'books' ? 'none' : 'books')}
-          className={`w-full p-6 rounded-[32px] border transition-all flex items-center justify-between group ${expandedLibrarySection === 'books' ? 'bg-orange-500/10 border-orange-500/30' : 'bg-zinc-900 border-white/5 hover:border-white/20'}`}
+          className={`w-full p-6 rounded-[32px] border transition-all flex items-center justify-between group ${expandedLibrarySection === 'books' ? 'bg-orange-500/10 border-orange-500/30 backdrop-blur-md' : 'bg-zinc-900/40 backdrop-blur-xl border-white/5 hover:border-white/20 hover:bg-zinc-900/60 transition-all'}`}
         >
           <div className="flex items-center gap-4">
             <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${expandedLibrarySection === 'books' ? 'bg-orange-500 text-white' : 'bg-white/5 text-slate-500'}`}>
@@ -231,7 +231,7 @@ const LibraryTab: React.FC = () => {
             >
               <div className="space-y-6 pt-2 pb-6">
                 <div className="flex flex-wrap items-center gap-3 px-2">
-                  <div className="flex items-center gap-1.5 bg-white/5 p-1 rounded-xl border border-white/5">
+                  <div className="flex items-center gap-1.5 bg-white/[0.03] backdrop-blur-md p-1 rounded-xl border border-white/5 shadow-md">
                     {['All', 'Science', 'Arts', 'Finance', 'Literature'].map(cat => (
                       <button
                         key={cat}
@@ -264,7 +264,7 @@ const LibraryTab: React.FC = () => {
                       })() : null;
 
                       return (
-                        <div key={book.id} className={`group p-6 rounded-[32px] border transition-all flex flex-col justify-between ${isOwned ? 'bg-black/20 border-white/[0.01] opacity-50' : 'bg-white/[0.03] border-white/5 hover:border-orange-500/40'}`}>
+                        <div key={book.id} className={`group p-6 rounded-[32px] border transition-all flex flex-col justify-between ${isOwned ? 'bg-black/20 border-white/[0.01] opacity-50' : 'bg-white/[0.03] backdrop-blur-md border border-white/5 hover:border-orange-500/40 shadow-lg hover:shadow-xl hover:bg-white/[0.05]'}`}>
                           <div className="mb-6">
                             <div className="flex justify-between items-start mb-4">
                               <div className="flex gap-4">

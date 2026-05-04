@@ -51,7 +51,7 @@ const BottomNav: React.FC = () => {
                     : tab.notifyType === 'warning'
                       ? 'bg-amber-500/10 text-amber-500 border-amber-500/30 animate-pulse'
                       : 'bg-blue-500/10 text-blue-400 border-blue-500/30 animate-pulse'
-                  : 'bg-zinc-900/50 text-slate-400 border-white/5 hover:bg-white/5 hover:text-slate-200'
+                  : 'bg-white/5 text-slate-400 border-white/5 hover:bg-white/10 hover:text-slate-200 backdrop-blur-md'
               }`}
           >
             <tab.icon className="w-3.5 h-3.5" />
@@ -61,7 +61,7 @@ const BottomNav: React.FC = () => {
       </div>
 
       {/* Bottom Navigation Bar - Mobile Game Style */}
-      <div className="game-bottom-nav flex-shrink-0 bg-[#0a0a0a]/95 backdrop-blur-md border-t border-white/10 px-1 pt-1.5 pb-1.5 sm:hidden z-50">
+      <div className="game-bottom-nav flex-shrink-0 bg-black/40 backdrop-blur-2xl border-t border-white/10 px-1 pt-1.5 pb-1.5 sm:hidden z-50">
         <div className="flex justify-around items-center">
           {tabs.map(tab => (
             <button

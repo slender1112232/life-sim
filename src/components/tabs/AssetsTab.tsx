@@ -27,7 +27,7 @@ const AssetsTab: React.FC = () => {
     >
       {/* Summary Stats Card */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <div className="bg-zinc-900 border border-white/5 p-6 rounded-3xl relative overflow-hidden">
+        <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 p-6 rounded-3xl relative overflow-hidden shadow-2xl">
           <div className="absolute top-0 right-0 p-4 opacity-5">
             <Wallet className="w-16 h-16 text-emerald-400" />
           </div>
@@ -38,7 +38,7 @@ const AssetsTab: React.FC = () => {
           <div className="text-[9px] text-emerald-400 font-bold uppercase mt-1 tracking-widest">Net Worth</div>
         </div>
 
-        <div className="bg-zinc-900 border border-white/5 p-6 rounded-3xl relative overflow-hidden">
+        <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 p-6 rounded-3xl relative overflow-hidden shadow-2xl">
           <div className="absolute top-0 right-0 p-4 opacity-5">
             <Package className="w-16 h-16 text-blue-400" />
           </div>
@@ -47,7 +47,7 @@ const AssetsTab: React.FC = () => {
           <div className="text-[9px] text-blue-400 font-bold uppercase mt-1 tracking-widest">Items</div>
         </div>
 
-        <div className="bg-zinc-900 border border-white/5 p-6 rounded-3xl relative overflow-hidden">
+        <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 p-6 rounded-3xl relative overflow-hidden shadow-2xl">
           <div className="absolute top-0 right-0 p-4 opacity-5">
             <Coins className="w-16 h-16 text-orange-400" />
           </div>
@@ -63,7 +63,7 @@ const AssetsTab: React.FC = () => {
       <div className="space-y-4">
         <button
           onClick={() => setExpandedAssetsSection(expandedAssetsSection === 'lifestyle' ? 'none' : 'lifestyle')}
-          className={`w-full p-6 rounded-[32px] border transition-all flex items-center justify-between group ${expandedAssetsSection === 'lifestyle' ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-zinc-900 border-white/5 hover:border-white/20'}`}
+          className={`w-full p-6 rounded-[32px] border transition-all flex items-center justify-between group ${expandedAssetsSection === 'lifestyle' ? 'bg-emerald-500/10 border-emerald-500/30 backdrop-blur-md' : 'bg-zinc-900/40 backdrop-blur-xl border-white/5 hover:border-white/20 hover:bg-zinc-900/60 transition-all'}`}
         >
           <div className="flex items-center gap-4">
             <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${expandedAssetsSection === 'lifestyle' ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20' : 'bg-white/5 text-slate-500'}`}>
@@ -89,7 +89,7 @@ const AssetsTab: React.FC = () => {
             >
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-2 pb-6">
                 {/* Transport Lifestyle */}
-                <div className="bg-white/5 border border-white/5 p-6 rounded-3xl">
+                <div className="bg-white/[0.03] backdrop-blur-md border border-white/5 p-6 rounded-3xl shadow-xl">
                   <div className="flex items-center gap-3 mb-6">
                     <div className="w-8 h-8 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400">
                       <CarIcon className="w-4 h-4" />
@@ -147,7 +147,7 @@ const AssetsTab: React.FC = () => {
                 </div>
 
                 {/* Food Lifestyle */}
-                <div className="bg-white/5 border border-white/5 p-6 rounded-3xl">
+                <div className="bg-white/[0.03] backdrop-blur-md border border-white/5 p-6 rounded-3xl shadow-xl">
                   <div className="flex items-center gap-3 mb-6">
                     <div className="w-8 h-8 rounded-xl bg-orange-500/10 flex items-center justify-center text-orange-400">
                       <Pizza className="w-4 h-4" />
@@ -189,7 +189,7 @@ const AssetsTab: React.FC = () => {
                 </div>
 
                 {/* Rent Lifestyle */}
-                <div className="bg-white/5 border border-white/5 p-6 rounded-3xl">
+                <div className="bg-white/[0.03] backdrop-blur-md border border-white/5 p-6 rounded-3xl shadow-xl">
                   <div className="flex items-center gap-3 mb-6">
                     <div className="w-8 h-8 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400">
                       <Home className="w-4 h-4" />
@@ -242,7 +242,7 @@ const AssetsTab: React.FC = () => {
       <div className="space-y-4">
         <button
           onClick={() => setExpandedAssetsSection(expandedAssetsSection === 'inventory' ? 'none' : 'inventory')}
-          className={`w-full p-6 rounded-[32px] border transition-all flex items-center justify-between group ${expandedAssetsSection === 'inventory' ? 'bg-orange-500/10 border-orange-500/30' : 'bg-zinc-900 border-white/5 hover:border-white/20'}`}
+          className={`w-full p-6 rounded-[32px] border transition-all flex items-center justify-between group ${expandedAssetsSection === 'inventory' ? 'bg-orange-500/10 border-orange-500/30 backdrop-blur-md' : 'bg-zinc-900/40 backdrop-blur-xl border-white/5 hover:border-white/20 hover:bg-zinc-900/60 transition-all'}`}
         >
           <div className="flex items-center gap-4">
             <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${expandedAssetsSection === 'inventory' ? 'bg-orange-500 text-white shadow-lg shadow-orange-500/20' : 'bg-white/5 text-slate-500'}`}>
@@ -268,7 +268,7 @@ const AssetsTab: React.FC = () => {
             >
               <div className="space-y-6 pt-2 pb-6">
                 {life.assets.length === 0 ? (
-                  <div className="text-center py-10 bg-white/5 border border-white/5 rounded-3xl">
+                  <div className="text-center py-10 bg-white/[0.03] backdrop-blur-md border border-white/5 rounded-3xl shadow-xl">
                     <Package className="w-12 h-12 text-slate-600 mx-auto mb-3" />
                     <h4 className="text-slate-400 font-bold">Kho đồ trống</h4>
                     <p className="text-[10px] text-slate-500 mt-1">Hãy mua sắm tại Thị trường Tài sản hoặc Tiệm sách</p>
@@ -276,7 +276,7 @@ const AssetsTab: React.FC = () => {
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {life.assets.map((asset, idx) => (
-                      <div key={idx} className="p-5 bg-white/5 border border-white/5 rounded-3xl flex flex-col gap-4">
+                      <div key={idx} className="p-5 bg-white/[0.03] backdrop-blur-md border border-white/5 rounded-3xl flex flex-col gap-4 shadow-lg hover:bg-white/[0.05] transition-all">
                         <div className="flex items-start gap-4">
                           <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
                             asset.type.startsWith('Book') ? 'bg-indigo-500/10 text-indigo-400' :
@@ -329,7 +329,7 @@ const AssetsTab: React.FC = () => {
       <div className="space-y-4">
         <button
           onClick={() => setExpandedAssetsSection(expandedAssetsSection === 'market' ? 'none' : 'market')}
-          className={`w-full p-6 rounded-[32px] border transition-all flex items-center justify-between group ${expandedAssetsSection === 'market' ? 'bg-blue-500/10 border-blue-500/30' : 'bg-zinc-900 border-white/5 hover:border-white/20'}`}
+          className={`w-full p-6 rounded-[32px] border transition-all flex items-center justify-between group ${expandedAssetsSection === 'market' ? 'bg-blue-500/10 border-blue-500/30 backdrop-blur-md' : 'bg-zinc-900/40 backdrop-blur-xl border-white/5 hover:border-white/20 hover:bg-zinc-900/60 transition-all'}`}
         >
           <div className="flex items-center gap-4">
             <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${expandedAssetsSection === 'market' ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/20' : 'bg-white/5 text-slate-500'}`}>
@@ -354,7 +354,7 @@ const AssetsTab: React.FC = () => {
               className="overflow-hidden"
             >
               <div className="space-y-8 pt-2 pb-6">
-                <div className="flex gap-2 p-1.5 bg-white/[0.03] border border-white/5 rounded-3xl w-full sm:w-fit">
+                <div className="flex gap-2 p-1.5 bg-white/[0.02] backdrop-blur-md border border-white/5 rounded-3xl w-full sm:w-fit shadow-lg">
                   {[
                     { id: 'Apparel', label: 'Trang phục', icon: Shirt },
                     { id: 'Vehicle', label: 'Phương tiện', icon: CarIcon },
@@ -392,9 +392,9 @@ const AssetsTab: React.FC = () => {
                         transition={{ delay: i * 0.05 }}
                         className={`group relative flex flex-col p-6 rounded-[32px] border transition-all duration-500 ${
                           isOwned 
-                            ? 'bg-emerald-500/[0.02] border-emerald-500/20' 
-                            : 'bg-white/[0.02] border-white/5 hover:border-white/20 hover:bg-white/[0.04]'
-                        }`}
+                            ? 'bg-emerald-500/[0.02] backdrop-blur-md border-emerald-500/20' 
+                            : 'bg-white/[0.03] backdrop-blur-md border-white/5 hover:border-white/20 hover:bg-white/[0.05]'
+                        } shadow-xl hover:shadow-2xl transition-all`}
                       >
                         {isOwned && (
                           <div className="absolute top-4 right-4 px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full flex items-center gap-2">

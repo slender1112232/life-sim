@@ -14,7 +14,7 @@ const WikiTab: React.FC = () => {
       exit={{ opacity: 0, y: -20 }}
       className="space-y-8 pb-10"
     >
-      <div className="bg-zinc-900 border border-white/5 rounded-2xl sm:rounded-3xl p-4 sm:p-8">
+      <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-2xl">
         <div className="flex items-center gap-4 mb-8 sm:mb-10">
           <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-500/10 rounded-xl sm:rounded-2xl flex items-center justify-center text-blue-400">
             <BookOpen className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -31,7 +31,7 @@ const WikiTab: React.FC = () => {
             <h3 className="flex items-center gap-2 text-sm font-black text-emerald-400 uppercase tracking-widest">
               <TrendingUp className="w-4 h-4" /> Kinh tế & Thuế
             </h3>
-            <div className="bg-white/5 border border-white/5 p-5 rounded-2xl space-y-3">
+            <div className="bg-white/[0.03] backdrop-blur-md border border-white/5 p-5 rounded-2xl space-y-3 shadow-lg">
               <p className="text-xs text-slate-300 leading-relaxed">
                 Hệ thống thuế TNCN được tính lũy tiến, ngoài ra bạn có thể quản lý tài sản linh hoạt:
               </p>
@@ -53,7 +53,7 @@ const WikiTab: React.FC = () => {
             <h3 className="flex items-center gap-2 text-sm font-black text-indigo-400 uppercase tracking-widest pt-4">
               <Truck className="w-4 h-4" /> Giao thông & Cơ hội
             </h3>
-            <div className="bg-white/5 border border-white/5 p-5 rounded-2xl space-y-3">
+            <div className="bg-white/[0.03] backdrop-blur-md border border-white/5 p-5 rounded-2xl space-y-3 shadow-lg">
               <p className="text-xs text-slate-300 leading-relaxed">
                 Phương tiện di chuyển ảnh hưởng trực tiếp đến số lượng việc làm Freelancer (Cộng dồn thông minh):
               </p>

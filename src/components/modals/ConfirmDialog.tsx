@@ -21,7 +21,7 @@ const ConfirmDialog: React.FC = () => {
             initial={{ scale: 0.9, y: 20 }}
             animate={{ scale: 1, y: 0 }}
             exit={{ scale: 0.9, y: 20 }}
-            className="max-w-sm w-full bg-zinc-900 border border-white/10 rounded-[32px] overflow-hidden shadow-2xl"
+            className="max-w-sm w-full bg-zinc-900/60 backdrop-blur-2xl border border-white/20 rounded-[32px] overflow-hidden shadow-2xl"
           >
             <div className="p-8 space-y-6">
               <div className="flex items-center gap-3">
