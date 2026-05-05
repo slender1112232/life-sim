@@ -121,7 +121,7 @@ export interface LifeState {
   assets: LifeAsset[];
   history: string[];
   passedGrades: number[];
-  educationHistory: { level: EducationLevel; type: 'Public' | 'Private'; finishTime: number }[];
+  educationHistory: { level: EducationLevel; type: 'Public' | 'Private'; finishTime: number; majorId?: string }[];
   jobRejections: Record<string, number>; // jobId -> time
   iq: number;
   eq: number;

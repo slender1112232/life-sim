@@ -45,8 +45,8 @@ const CareerTab: React.FC = () => {
             <div className="text-right flex flex-col items-end flex-shrink-0 relative z-10 px-1 sm:px-2">
               <span className="text-[8px] text-slate-500 font-black uppercase mb-0.5 tracking-tighter">Thu nhập (Gross)</span>
               <span className="text-base font-black text-emerald-400 font-mono">{dailyStats.jobGross.toLocaleString()}đ</span>
-              {dailyStats.iqMultiplier > 1 && (
-                <span className="text-[8px] text-blue-400 font-bold tracking-tight">Gồm +{Math.round((dailyStats.iqMultiplier - 1) * 100)}% IQ</span>
+              {(dailyStats.iqMultiplier > 1 || (1 + Math.max(0, (life.eq - 100) * 0.001) > 1)) && (
+                <span className="text-[8px] text-blue-400 font-bold tracking-tight">Gồm thưởng IQ & EQ</span>
               )}
             </div>
             <button

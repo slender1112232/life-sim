@@ -158,7 +158,8 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const dailyStats = useMemo(() => {
     const baseJobGross = life.currentJob ? life.currentJob.salary : 0;
     const iqMultiplier = 1 + Math.max(0, (life.iq - 100) * 0.001);
-    const jobGross = Math.floor(baseJobGross * iqMultiplier);
+    const eqMultiplier = 1 + Math.max(0, (life.eq - 100) * 0.001);
+    const jobGross = Math.floor(baseJobGross * iqMultiplier * eqMultiplier);
 
     const ptIncome = life.currentPartTime ? life.currentPartTime.salary : 0;
     const allowance = (life.time < 360 && !life.lifestyle.hasBeenKickedOut) ? 20000 : 0;
@@ -213,7 +214,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       foodCost, rentCost, transportCost, clothesCost, livingAloneCost,
       intensiveStudyCost, dailyTuition, assetMaintenance, agingCost, hasFinanceBuff
     };
-  }, [life.currentJob, life.currentPartTime, life.assets, life.time, life.lifestyle, life.skills, life.activeEducation, life.iq]);
+  }, [life.currentJob, life.currentPartTime, life.assets, life.time, life.lifestyle, life.skills, life.activeEducation, life.iq, life.eq]);
 
   const netWorth = useMemo(() => {
     const assetsValue = life.assets.reduce((acc, a) => acc + a.price, 0);
@@ -321,7 +322,12 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
               newState.money += reward.amount;
               newState.transactions = [...prev.transactions, { time: newTime, amount: reward.amount, description: reward.desc, type: 'income' }].slice(-30);
-              newState.educationHistory = [...(prev.educationHistory || []), { level: prev.activeEducation!.level, type: prev.activeEducation!.type, finishTime: newTime }];
+              newState.educationHistory = [...(prev.educationHistory || []), { 
+                level: prev.activeEducation!.level, 
+                type: prev.activeEducation!.type, 
+                finishTime: newTime,
+                majorId: prev.activeEducation!.majorId
+              }];
               
               if (prev.activeEducation!.majorId) {
                 const allMajors = [...MAJORS.Vocational, ...MAJORS.University, ...MAJORS.PHD];
@@ -417,7 +423,8 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         const baseJobGrossLoop = newState.currentJob ? newState.currentJob.salary : 0;
         const iqMultiplierLoop = 1 + Math.max(0, (newState.iq - 100) * 0.001);
-        const jobGrossLoop = Math.floor(baseJobGrossLoop * iqMultiplierLoop);
+        const eqMultiplierLoop = 1 + Math.max(0, (newState.eq - 100) * 0.001);
+        const jobGrossLoop = Math.floor(baseJobGrossLoop * iqMultiplierLoop * eqMultiplierLoop);
         const ptIncome = newState.currentPartTime ? newState.currentPartTime.salary : 0;
         const allowance = (newState.time < 360 && !newState.lifestyle.hasBeenKickedOut) ? 20000 : 0;
 

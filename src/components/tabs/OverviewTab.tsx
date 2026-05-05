@@ -5,7 +5,7 @@ import {
   TrendingUp, History 
 } from 'lucide-react';
 import { useGame } from '../../contexts/GameContext';
-import { EDUCATION_LABELS } from '../../constants';
+import { EDUCATION_LABELS, MAJORS } from '../../constants';
 import { formatSemester } from '../../utils/formatters';
 
 const OverviewTab: React.FC = () => {
@@ -14,6 +14,12 @@ const OverviewTab: React.FC = () => {
   } = useGame();
 
   const [subTab, setSubTab] = React.useState<'dashboard' | 'education'>('dashboard');
+
+  const getMajorName = (majorId?: string) => {
+    if (!majorId) return '';
+    const allMajors = [...MAJORS.Vocational, ...MAJORS.University, ...MAJORS.PHD];
+    return allMajors.find(m => m.id === majorId)?.name || '';
+  };
 
   return (
     <motion.div
@@ -79,12 +85,17 @@ const OverviewTab: React.FC = () => {
               </div>
               <div>
                 <div className="font-bold text-white text-sm sm:text-base font-display leading-tight">
-                  {life.activeEducation?.level === 'Highschool' ? formatSemester(life.activeEducation.totalDaysStudied || 0) :
-                    (life.education === 'JuniorHigh' ? 'Cấp 2 (THCS)' :
-                      life.education === 'Highschool' ? 'Cấp 3 (THPT)' :
-                        life.education === 'Vocational' ? 'Bằng Nghề' :
-                          life.education === 'University' ? 'Bằng Đại học' :
-                            life.education === 'PHD' ? 'Học vị Tiến sĩ' : 'Đang học tập')}
+                  {life.activeEducation ? (
+                    life.activeEducation.level === 'Highschool' ? formatSemester(life.activeEducation.totalDaysStudied || 0) :
+                    `Sinh viên ${getMajorName(life.activeEducation.majorId) || EDUCATION_LABELS[life.activeEducation.level]}`
+                  ) : (
+                    life.education === 'JuniorHigh' ? 'Cấp 2 (THCS)' :
+                    life.education === 'Highschool' ? 'Cấp 3 (THPT)' :
+                    life.education === 'Vocational' ? `Bằng Nghề: ${getMajorName(life.educationHistory.find(h => h.level === 'Vocational')?.majorId)}` :
+                    life.education === 'University' ? `Cử nhân ${getMajorName(life.educationHistory.find(h => h.level === 'University')?.majorId)}` :
+                    life.education === 'PHD' ? `Tiến sĩ ${getMajorName(life.educationHistory.find(h => h.level === 'PHD')?.majorId)}` : 
+                    'Chưa có bằng cấp'
+                  )}
                 </div>
                 <div className="text-[10px] text-primary-400/80 font-black uppercase tracking-widest mt-0.5 flex items-center gap-2">
                   {life.activeEducation ? (
