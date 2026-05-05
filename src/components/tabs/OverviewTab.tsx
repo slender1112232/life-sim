@@ -273,7 +273,7 @@ const OverviewTab: React.FC = () => {
             )}
             {dailyStats.livingAloneCost > 0 && (
               <div className="flex justify-between items-center pl-2">
-                <span className="text-[9px] text-slate-500">Sống tự lập</span>
+                <span className="text-[9px] text-slate-500">Phí sinh hoạt</span>
                 <span className="text-[9px] font-bold text-red-400/70 tabular-nums font-mono">-{dailyStats.livingAloneCost.toLocaleString()}</span>
               </div>
             )}

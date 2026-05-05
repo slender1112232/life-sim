@@ -183,7 +183,13 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const clothesCost = life.time < 360 ? 0 : DAILY_CONSUMPTION.clothes_maint;
     const livingAloneCost = life.lifestyle.hasBeenKickedOut ? 50000 : 0;
 
-    const intensiveStudyCost = (life.activeEducation && life.activeEducation.isIntensive && !life.activeEducation.isPaused) ? 50000 : 0;
+    const intensiveStudyCost = (
+      life.activeEducation && 
+      life.activeEducation.isIntensive && 
+      !life.activeEducation.isPaused && 
+      (!life.activeEducation.status || life.activeEducation.status === 'studying') &&
+      !life.examState
+    ) ? 50000 : 0;
 
     const consumption = foodCost + clothesCost + rentCost + transportCost;
     const hasFinanceBuff = life.skills.includes('finance_mindset');

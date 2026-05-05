@@ -153,7 +153,9 @@ const EducationTab: React.FC = () => {
                             </div>
                             <div className="text-left">
                               <div className="text-[11px] font-black uppercase tracking-wider">Học tăng cường (x2)</div>
-                              <div className={`text-[9px] font-bold ${life.activeEducation.isIntensive ? 'text-blue-100' : 'text-slate-500'}`}>Chi phí: 50.000đ / ngày</div>
+                              <div className={`text-[9px] font-bold ${life.activeEducation.isIntensive ? 'text-blue-100' : 'text-slate-500'}`}>
+                                Chi phí: {(life.activeEducation.isPaused || (life.activeEducation.status && life.activeEducation.status !== 'studying') || life.examState) ? '0đ (Tạm dừng)' : '50.000đ'} / ngày
+                              </div>
                             </div>
                           </div>
                           <div className={`w-10 h-5 rounded-full relative transition-colors ${life.activeEducation.isIntensive ? 'bg-white/30' : 'bg-white/10'}`}>
