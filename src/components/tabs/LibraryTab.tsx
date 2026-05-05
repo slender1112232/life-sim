@@ -45,9 +45,12 @@ const LibraryTab: React.FC = () => {
                 <BookOpen className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
               <div className="text-right">
-                <div className="text-[10px] text-slate-500 font-black uppercase mb-1">Tiến độ học</div>
+                <div className="text-[10px] text-slate-500 font-black uppercase mb-1">{life.activeLearning.status === 'awaiting_results' ? 'Chờ kết quả' : 'Tiến độ học'}</div>
                 <div className="text-lg font-black text-white font-mono">
-                  {Math.round(((life.activeLearning.progress || 0) / life.activeLearning.duration) * 100)}%
+                  {life.activeLearning.status === 'awaiting_results' 
+                    ? `${Math.min(100, Math.round(((life.time - (life.activeLearning.examFinishTime || 0)) / (life.activeLearning.resultWaitDays || 3)) * 100))}%`
+                    : `${Math.round(((life.activeLearning.progress || 0) / life.activeLearning.duration) * 100)}%`
+                  }
                 </div>
               </div>
             </div>
@@ -55,21 +58,34 @@ const LibraryTab: React.FC = () => {
             <h3 className="text-xl sm:text-2xl font-black text-white mb-1 tracking-tight">
               {SKILLS.find(s => s.id === life.activeLearning?.skillId)?.name || 'Đang học...'}
             </h3>
-            <p className="text-[10px] text-blue-500/80 font-bold uppercase tracking-[0.2em] mb-6">Đang nghiên cứu chuyên sâu</p>
+            <p className="text-[10px] text-blue-500/80 font-bold uppercase tracking-[0.2em] mb-6">
+              {life.activeLearning.status === 'awaiting_results' ? 'Đang chấm bài & Phê duyệt' : 'Đang nghiên cứu chuyên sâu'}
+            </p>
             
             <div className="space-y-4">
               <div className="bg-white/5 h-2.5 rounded-full overflow-hidden">
                 <motion.div
                   className="h-full bg-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.5)]"
                   initial={{ width: 0 }}
-                  animate={{ width: `${Math.min(100, ((life.activeLearning.progress || 0) / life.activeLearning.duration) * 100)}%` }}
+                  animate={{ 
+                    width: life.activeLearning.status === 'awaiting_results'
+                      ? `${Math.min(100, ((life.time - (life.activeLearning.examFinishTime || 0)) / (life.activeLearning.resultWaitDays || 3)) * 100)}%`
+                      : `${Math.min(100, ((life.activeLearning.progress || 0) / life.activeLearning.duration) * 100)}%` 
+                  }}
                 />
               </div>
               
               <div className="flex items-center justify-between p-4 bg-white/5 rounded-2xl border border-white/5">
                 <div className="flex flex-col">
-                  <span className="text-[10px] text-slate-500 font-black uppercase tracking-widest mb-1">Thời gian còn lại</span>
-                  <span className="text-sm font-black text-white">~{Math.ceil((life.activeLearning.duration - (life.activeLearning.progress || 0)) / studySpeed)} ngày</span>
+                  <span className="text-[10px] text-slate-500 font-black uppercase tracking-widest mb-1">
+                    {life.activeLearning.status === 'awaiting_results' ? 'Dự kiến có kết quả sau' : 'Thời gian còn lại'}
+                  </span>
+                  <span className="text-sm font-black text-white">
+                    {life.activeLearning.status === 'awaiting_results'
+                      ? `~${Math.max(1, (life.activeLearning.resultWaitDays || 3) - (life.time - (life.activeLearning.examFinishTime || 0)))} ngày`
+                      : `~${Math.ceil((life.activeLearning.duration - (life.activeLearning.progress || 0)) / studySpeed)} ngày`
+                    }
+                  </span>
                 </div>
                 {examStep ? (
                   <div className="flex items-center gap-3 bg-blue-500/10 px-4 py-2.5 rounded-xl border border-blue-500/20">
@@ -92,7 +108,7 @@ const LibraryTab: React.FC = () => {
                   </button>
                 ) : (
                   <div className="text-[9px] text-blue-400 font-black uppercase tracking-widest bg-blue-500/10 px-3 py-1.5 rounded-lg border border-blue-500/20">
-                    Đang học tập...
+                    {life.activeLearning.status === 'awaiting_results' ? 'Đã nộp bài' : 'Đang học tập...'}
                   </div>
                 )}
               </div>

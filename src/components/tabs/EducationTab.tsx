@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
-  GraduationCap, ArrowUpDown, Zap, Sparkles, Play, Pause,
+  GraduationCap, ArrowUpDown, Zap, Sparkles, Play, Pause, Clock,
   Wallet, AlertTriangle, Briefcase, XCircle, ChevronRight, RotateCcw
 } from 'lucide-react';
 import { useGame } from '../../contexts/GameContext';
@@ -70,16 +70,25 @@ const EducationTab: React.FC = () => {
                     <div className="space-y-6">
                       <div className="space-y-2">
                         <div className="flex justify-between items-end px-1">
-                          <span className="text-[10px] text-slate-500 font-black uppercase tracking-widest">Tiến độ kỳ học</span>
+                          <span className="text-[10px] text-slate-500 font-black uppercase tracking-widest">
+                            {life.activeEducation.status === 'awaiting_results' ? 'Đang chấm điểm' : 'Tiến độ kỳ học'}
+                          </span>
                           <span className="text-sm font-black text-white font-mono">
-                            {life.activeEducation.totalDaysStudied} / {life.activeEducation.duration} ngày
+                            {life.activeEducation.status === 'awaiting_results'
+                              ? `${Math.min(100, Math.round(((life.time - (life.activeEducation.examFinishTime || 0)) / (life.activeEducation.resultWaitDays || 3)) * 100))}%`
+                              : `${life.activeEducation.totalDaysStudied} / ${life.activeEducation.duration} ngày`
+                            }
                           </span>
                         </div>
                         <div className="bg-white/5 h-3 rounded-full overflow-hidden p-0.5 border border-white/5">
                           <motion.div
                             className="h-full bg-blue-500 rounded-full shadow-[0_0_15px_rgba(59,130,246,0.5)]"
                             initial={{ width: 0 }}
-                            animate={{ width: `${Math.min(100, ((life.activeEducation.totalDaysStudied || 0) / life.activeEducation.duration) * 100)}%` }}
+                            animate={{ 
+                              width: life.activeEducation.status === 'awaiting_results'
+                                ? `${Math.min(100, ((life.time - (life.activeEducation.examFinishTime || 0)) / (life.activeEducation.resultWaitDays || 3)) * 100)}%`
+                                : `${Math.min(100, ((life.activeEducation.totalDaysStudied || 0) / life.activeEducation.duration) * 100)}%` 
+                            }}
                           />
                         </div>
                       </div>
@@ -95,8 +104,15 @@ const EducationTab: React.FC = () => {
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className="text-[10px] text-slate-500 font-black uppercase tracking-widest">Dự kiến hoàn thành</div>
-                          <div className="text-sm font-black text-blue-400">~{daysRemaining} ngày</div>
+                          <div className="text-[10px] text-slate-500 font-black uppercase tracking-widest">
+                            {life.activeEducation.status === 'awaiting_results' ? 'Kết quả có sau' : 'Dự kiến hoàn thành'}
+                          </div>
+                          <div className="text-sm font-black text-blue-400">
+                            {life.activeEducation.status === 'awaiting_results'
+                              ? `~${Math.max(1, (life.activeEducation.resultWaitDays || 3) - (life.time - (life.activeEducation.examFinishTime || 0)))} ngày`
+                              : `~${daysRemaining} ngày`
+                            }
+                          </div>
                         </div>
                       </div>
 
@@ -219,6 +235,20 @@ const EducationTab: React.FC = () => {
                             >
                               Hối lộ (200k)
                             </button>
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+
+                    {life.activeEducation.status === 'awaiting_results' && (
+                      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="p-6 rounded-[32px] border bg-blue-500/10 border-blue-500/20 shadow-xl shadow-blue-500/5">
+                        <div className="flex items-center gap-4">
+                          <div className="w-14 h-14 rounded-2xl bg-blue-500/20 text-blue-400 flex items-center justify-center animate-pulse">
+                            <Clock className="w-7 h-7" />
+                          </div>
+                          <div className="text-left">
+                            <h4 className="text-lg font-black uppercase tracking-tight text-blue-400">Đang chờ công bố kết quả</h4>
+                            <p className="text-[10px] text-slate-500 font-bold italic">Hệ thống đang xử lý bài thi của bạn. Vui lòng chờ vài ngày để nhận bảng điểm chính thức.</p>
                           </div>
                         </div>
                       </motion.div>

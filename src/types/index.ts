@@ -37,11 +37,13 @@ export interface ActiveEducation {
   startTime: number;
   duration: number; // in days
   majorId?: string;
-  status?: 'studying' | 'ready_for_exam' | 'failed_exam' | 'awaiting_tuition';
+  status?: 'studying' | 'ready_for_exam' | 'failed_exam' | 'awaiting_tuition' | 'awaiting_results';
   isPaused?: boolean;
   totalDaysStudied?: number;
   daysPaidFor?: number;
   isIntensive?: boolean;
+  examFinishTime?: number;
+  resultWaitDays?: number;
 }
 
 export interface PartTimeJob {
@@ -69,8 +71,10 @@ export interface ActiveLearning {
   skillId: string;
   startTime: number;
   duration: number;
-  status?: 'studying' | 'ready_for_exam' | 'failed_exam';
+  status?: 'studying' | 'ready_for_exam' | 'failed_exam' | 'awaiting_results';
   progress?: number;
+  examFinishTime?: number;
+  resultWaitDays?: number;
 }
 
 export interface JobApplication {

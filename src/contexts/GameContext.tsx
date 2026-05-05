@@ -261,27 +261,117 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (prev.examState?.isExamining) return prev;
 
         const newTime = prev.time + 1;
+        let newState = { ...prev, time: newTime };
+        
+        // --- Skill Exam Results Resolution ---
+        if (prev.activeLearning?.status === 'awaiting_results') {
+          const elapsed = newTime - (prev.activeLearning.examFinishTime || 0);
+          if (elapsed >= (prev.activeLearning.resultWaitDays || 3)) {
+            const success = Math.random() < calculateExamSuccessChance(undefined, true);
+            const skill = SKILLS.find(s => s.id === prev.activeLearning!.skillId);
+            
+            newState.isPaused = true;
+            if (success) {
+              newState.skills = [...newState.skills, skill!.id];
+              newState.activeLearning = null;
+              newState.history = [...prev.history, `[Ngày ${newTime}] Kết quả thi đã có: Bạn đã đỗ chứng chỉ ${skill!.name}.`].slice(-50);
+              newState.eventResult = { 
+                message: `Chúc mừng! Bạn đã đỗ chứng chỉ ${skill!.name}!`, 
+                confirmText: "Tuyệt vời!", 
+                event: { id: 'skill_pass', name: 'Kết quả thi kỹ năng', description: '', category: 'milestone' } 
+              };
+            } else {
+              newState.activeLearning = { ...prev.activeLearning!, status: 'failed_exam' };
+              newState.history = [...prev.history, `[Ngày ${newTime}] Kết quả thi đã có: Bạn đã trượt bài thi kỹ năng.`].slice(-50);
+              newState.eventResult = { 
+                message: `Rất tiếc, bạn đã trượt bài thi kỹ năng. Cần nộp ${RETAKE_FEE.toLocaleString()}đ để thi lại.`, 
+                confirmText: "Học tài thi phận...", 
+                event: { id: 'skill_fail', name: 'Kết quả thi kỹ năng', description: '', category: 'normal' } 
+              };
+            }
+          }
+        }
+
+        // --- Education Exam Results Resolution ---
+        if (prev.activeEducation?.status === 'awaiting_results') {
+          const elapsed = newTime - (prev.activeEducation.examFinishTime || 0);
+          if (elapsed >= (prev.activeEducation.resultWaitDays || 3)) {
+            const success = Math.random() < calculateExamSuccessChance(prev.activeEducation.level);
+            const gradRewards = {
+              'Vocational': { amount: 3000000, desc: "Tiền cọc của chủ xưởng", history: `Cầm bằng nghề về, ông chủ xưởng đầu ngõ nhận vào làm luôn và tặng 3 củ 'tiền cọc'!`, notify: "Có nghề trong tay! Nhận 3 triệu tiền mừng!" },
+              'University': { amount: 8000000, desc: "Họ hàng mừng Tân Cử nhân", history: `Bố mẹ tự hào khoe khắp xóm con mình làm Cử nhân, tiền mừng của họ hàng lên tới 8 triệu!`, notify: "Cử nhân rồi! Nhận 8 triệu tiền mừng từ họ hàng!" },
+              'PHD': { amount: 20000000, desc: "Cả họ góp tiền mừng Tiến sĩ", history: `Cả dòng họ góp tiền làm lễ vinh danh Tân Tiến sĩ, trao tặng hẳn 20 triệu vào 'quỹ đen'!`, notify: "Tiến sĩ vinh quy bái tổ! Nhận 20 triệu tiền thưởng!" }
+            };
+            const reward = gradRewards[prev.activeEducation.level as keyof typeof gradRewards] || { amount: 1000000, desc: "Tiền mừng tốt nghiệp", history: `Tốt nghiệp thành công, nhận thưởng nóng 1 triệu!`, notify: "Tốt nghiệp thành công! Nhận 1 triệu!" };
+
+            newState.isPaused = true;
+            if (success) {
+              newState.education = prev.activeEducation!.level;
+              if (prev.activeEducation!.level === 'Highschool' && !newState.lifestyle.hasBeenKickedOut) newState.lifestyle.foodLevel = 0;
+              let bonusMsg = '';
+              if (prev.activeEducation!.type === 'Private') {
+                newState.iq += 5; newState.eq += 5; bonusMsg = ' (Thưởng hệ Dân lập: +5 IQ, +5 EQ)';
+                if (['University', 'PHD'].includes(prev.activeEducation!.level) && !newState.skills.includes('elite_network')) { newState.skills = [...newState.skills, 'elite_network']; bonusMsg += ' + Mạng lưới Elite!'; }
+              }
+
+              newState.money += reward.amount;
+              newState.transactions = [...prev.transactions, { time: newTime, amount: reward.amount, description: reward.desc, type: 'income' }].slice(-30);
+              newState.educationHistory = [...(prev.educationHistory || []), { level: prev.activeEducation!.level, type: prev.activeEducation!.type, finishTime: newTime }];
+              
+              if (prev.activeEducation!.majorId) {
+                const allMajors = [...MAJORS.Vocational, ...MAJORS.University, ...MAJORS.PHD];
+                const major = allMajors.find(m => m.id === prev.activeEducation?.majorId);
+                if (major?.skillEarned && !newState.skills.includes(major.skillEarned)) {
+                  newState.skills = [...newState.skills, major.skillEarned];
+                  const skillName = SKILLS.find(s => s.id === major.skillEarned)?.name || major.skillEarned;
+                  bonusMsg += ` + Kỹ năng: ${skillName}`;
+                }
+              }
+
+              newState.history = [...prev.history, `[Ngày ${newTime}] ${reward.history}${bonusMsg}`].slice(-50);
+              newState.activeEducation = null;
+
+              newState.eventResult = {
+                message: `${reward.history}${bonusMsg} [+${reward.amount.toLocaleString()}đ]`,
+                confirmText: prev.activeEducation!.level === 'PHD' ? "Vinh quy bái tổ!" : prev.activeEducation!.level === 'University' ? "Cầm bằng đi làm thôi!" : "Tuyệt vời quá!",
+                event: {
+                  id: `grad_milestone_${prev.activeEducation!.level}`,
+                  name: `Tốt nghiệp ${EDUCATION_LABELS[prev.activeEducation!.level]}`,
+                  description: '',
+                  options: [],
+                  category: 'milestone'
+                }
+              };
+            } else {
+              newState.activeEducation = { ...prev.activeEducation!, status: 'failed_exam' };
+              newState.history = [...prev.history, `[Ngày ${newTime}] Kết quả thi đã có: Bạn đã trượt kỳ thi ${EDUCATION_LABELS[prev.activeEducation!.level]}.`].slice(-50);
+              newState.eventResult = {
+                message: `Rất tiếc, bạn đã trượt kỳ thi ${EDUCATION_LABELS[prev.activeEducation!.level]}. Cần nộp ${RETAKE_FEE.toLocaleString()}đ để thi lại.`,
+                confirmText: "Học tài thi phận...",
+                event: { id: 'edu_fail', name: 'Kết quả thi học vấn', description: '', category: 'normal' }
+              };
+            }
+          }
+        }
+
         const currentAge = 15 + Math.floor(newTime / 360);
         
         if (currentAge >= 60) {
-          return {
-            ...prev,
-            time: newTime,
-            isRetired: true,
-            history: [...prev.history, `[Ngày ${newTime}] Chúc mừng! Bạn đã chính thức về hưu ở tuổi 60. Hãy tận hưởng thành quả lao động của mình.`].slice(-50)
-          };
+          newState.isRetired = true;
+          newState.history = [...newState.history, `[Ngày ${newTime}] Chúc mừng! Bạn đã chính thức về hưu ở tuổi 60. Hãy tận hưởng thành quả lao động của mình.`].slice(-50);
+          return newState;
         }
 
-        let newExamState = prev.examState;
-        const isHighSchool = prev.activeEducation?.level === 'Highschool';
-        let updatedActiveEducation = prev.activeEducation;
+        let newExamState = newState.examState;
+        const isHighSchool = newState.activeEducation?.level === 'Highschool';
+        let updatedActiveEducation = newState.activeEducation;
         let intensiveStudyCost = 0;
         let iqGain = 0;
         let eqGain = 0;
 
-        if (updatedActiveEducation && !updatedActiveEducation.isPaused && (!updatedActiveEducation.status || updatedActiveEducation.status === 'studying') && !prev.examState) {
+        if (updatedActiveEducation && !updatedActiveEducation.isPaused && (!updatedActiveEducation.status || updatedActiveEducation.status === 'studying') && !newState.examState) {
           const baseSpeed = updatedActiveEducation.isIntensive ? 2 : 1;
-          const finalStudySpeed = baseSpeed * getStudySpeed(prev);
+          const finalStudySpeed = baseSpeed * getStudySpeed(newState);
           intensiveStudyCost = updatedActiveEducation.isIntensive ? 50000 : 0;
 
           updatedActiveEducation = {
@@ -298,7 +388,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         const hsElapsed = updatedActiveEducation?.level === 'Highschool' ? (updatedActiveEducation.totalDaysStudied || 0) : 0;
         const targetGrade = hsElapsed >= 360 ? 12 : hsElapsed >= 240 ? 11 : hsElapsed >= 120 ? 10 : 0;
-        const canTriggerHSExam = isHighSchool && targetGrade > 0 && !prev.passedGrades.includes(targetGrade) && !prev.examState && updatedActiveEducation?.status !== 'failed_exam' && !updatedActiveEducation?.isPaused;
+        const canTriggerHSExam = isHighSchool && targetGrade > 0 && !newState.passedGrades.includes(targetGrade) && !newState.examState && updatedActiveEducation?.status !== 'failed_exam' && !updatedActiveEducation?.isPaused;
 
         if (canTriggerHSExam) {
           newExamState = {
@@ -310,28 +400,28 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           };
         }
 
-        const baseJobGrossLoop = prev.currentJob ? prev.currentJob.salary : 0;
-        const iqMultiplierLoop = 1 + Math.max(0, (prev.iq - 100) * 0.001);
+        const baseJobGrossLoop = newState.currentJob ? newState.currentJob.salary : 0;
+        const iqMultiplierLoop = 1 + Math.max(0, (newState.iq - 100) * 0.001);
         const jobGrossLoop = Math.floor(baseJobGrossLoop * iqMultiplierLoop);
-        const ptIncome = prev.currentPartTime ? prev.currentPartTime.salary : 0;
-        const allowance = (prev.time < 360 && !prev.lifestyle.hasBeenKickedOut) ? 20000 : 0;
+        const ptIncome = newState.currentPartTime ? newState.currentPartTime.salary : 0;
+        const allowance = (newState.time < 360 && !newState.lifestyle.hasBeenKickedOut) ? 20000 : 0;
 
         let jobTax = 0;
         const monthlyJobIncome = jobGrossLoop * 30;
         if (monthlyJobIncome > 30000000) jobTax = Math.floor(jobGrossLoop * 0.2);
         else if (monthlyJobIncome > 10000000) jobTax = Math.floor(jobGrossLoop * 0.1);
 
-        const hasEliteBuff = prev.skills.includes('elite_network');
+        const hasEliteBuff = newState.skills.includes('elite_network');
         const jobNet = hasEliteBuff ? Math.floor((jobGrossLoop - jobTax) * 1.15) : (jobGrossLoop - jobTax);
         const dailyIncome = jobNet + ptIncome + allowance;
 
-        const assetMaintenance = prev.assets.reduce((acc, a) => acc + a.dailyMaintenanceCost, 0);
-        const hasHouse = prev.assets.some(a => a.type === 'House');
+        const assetMaintenance = newState.assets.reduce((acc, a) => acc + a.dailyMaintenanceCost, 0);
+        const hasHouse = newState.assets.some(a => a.type === 'House');
 
-        let hasBeenKickedOut = prev.lifestyle.hasBeenKickedOut;
-        let foodLevel = prev.lifestyle.foodLevel;
-        let rentLevel = prev.lifestyle.rentLevel;
-        let transportLevel = prev.lifestyle.transportLevel;
+        let hasBeenKickedOut = newState.lifestyle.hasBeenKickedOut;
+        let foodLevel = newState.lifestyle.foodLevel;
+        let rentLevel = newState.lifestyle.rentLevel;
+        let transportLevel = newState.lifestyle.transportLevel;
 
         if (!hasBeenKickedOut && newTime >= KICK_OUT_TIME) {
           hasBeenKickedOut = true;
@@ -346,49 +436,42 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const consumption = foodCost + clothesCost + rentCost + transportCost;
         const livingAloneCost = hasBeenKickedOut ? 50000 : 0;
 
-        const hasFinanceBuff = prev.skills.includes('finance_mindset');
+        const hasFinanceBuff = newState.skills.includes('finance_mindset');
         const finalConsumption = hasFinanceBuff ? (consumption + livingAloneCost) * 0.9 : (consumption + livingAloneCost);
         const dailyExpenses = assetMaintenance + finalConsumption + intensiveStudyCost + (newTime > 5400 ? 166666 : 0);
-        let newMoney = prev.money + dailyIncome - dailyExpenses;
+        newState.money += dailyIncome - dailyExpenses;
 
-        let isGameOver = prev.isGameOver;
-        if (newMoney <= -5000000) {
-          isGameOver = true;
+        if (newState.money <= -5000000) {
+          newState.isGameOver = true;
           showNotification("BẠN ĐÃ PHÁ SẢN! Trò chơi kết thúc do nợ vượt quá 5,000,000 VND.");
         }
 
-        let newState = {
-          ...prev,
-          time: newTime,
-          money: newMoney,
-          isGameOver,
-          iq: prev.iq + iqGain,
-          eq: prev.eq + eqGain,
-          examState: newExamState,
-          activeEducation: updatedActiveEducation,
-          lifestyle: {
-            ...prev.lifestyle,
-            hasBeenKickedOut,
-            foodLevel,
-            rentLevel,
-            transportLevel
-          },
-          lastIncomeSurplus: dailyIncome > 0 ? (dailyIncome - dailyExpenses) : 0,
-          lastTransaction: (prev.lastTransaction && newTime > prev.lastTransaction.time + 1) ? null : prev.lastTransaction
+        newState.iq += iqGain;
+        newState.eq += eqGain;
+        newState.examState = newExamState;
+        newState.activeEducation = updatedActiveEducation;
+        newState.lifestyle = {
+          ...newState.lifestyle,
+          hasBeenKickedOut,
+          foodLevel,
+          rentLevel,
+          transportLevel
         };
+        newState.lastIncomeSurplus = dailyIncome > 0 ? (dailyIncome - dailyExpenses) : 0;
+        newState.lastTransaction = (newState.lastTransaction && newTime > newState.lastTransaction.time + 1) ? null : newState.lastTransaction;
 
-        const freelancerInterval = 90 + (prev.lifestyle.foodLevel * 15);
+        const freelancerInterval = 90 + (newState.lifestyle.foodLevel * 15);
         if (newTime % freelancerInterval === 0) {
-          newState.availablePartTimeJobs = generateRandomJobs(prev.lifestyle.transportLevel, prev.assets, prev.skills);
+          newState.availablePartTimeJobs = generateRandomJobs(newState.lifestyle.transportLevel, newState.assets, newState.skills);
         }
 
         if (newTime % 180 === 0) {
-          newState.availableBooks = generateLibraryBooks(prev.readBookNames);
+          newState.availableBooks = generateLibraryBooks(newState.readBookNames);
         }
 
         if (newTime % 50 === 0 && Math.random() < 0.3) {
           const possibleEvents = RANDOM_EVENTS.filter(e => {
-            const meetsJobReq = !e.requiresJob || prev.currentJob;
+            const meetsJobReq = !e.requiresJob || newState.currentJob;
             const notTriggeredBefore = !prev.oneTimeEventsTriggered.includes(e.id);
             return meetsJobReq && notTriggeredBefore;
           });
@@ -406,21 +489,24 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         }
 
-        if (prev.currentPartTime) {
-          const ptElapsed = newTime - (prev.currentPartTime.startTime || 0);
-          if (ptElapsed >= prev.currentPartTime.duration) {
+        if (newState.currentPartTime) {
+          const ptElapsed = newTime - (newState.currentPartTime.startTime || 0);
+          if (ptElapsed >= newState.currentPartTime.duration) {
+            const finishedJobName = newState.currentPartTime.name;
             newState.currentPartTime = null;
-            newState.history = [...prev.history, `[Ngày ${newTime}] Công việc "${prev.currentPartTime.name}" đã kết thúc/hết hợp đồng.`].slice(-50);
+            newState.history = [...newState.history, `[Ngày ${newTime}] Công việc "${finishedJobName}" đã kết thúc/hết hợp đồng.`].slice(-50);
           }
         }
 
         if (newState.autoFreelance && newState.skills.includes('time_management') && !newState.currentPartTime && newState.availablePartTimeJobs.length > 0) {
           const hasTransport = newState.lifestyle.transportLevel > 0 || newState.assets.some(a => a.type.startsWith('Vehicle_'));
           if (hasTransport) {
+            const eduRanks: Record<EducationLevel, number> = { 'JuniorHigh': 0, 'Highschool': 1, 'Vocational': 2, 'University': 3, 'PHD': 4 };
             const qualifiedJobs = newState.availablePartTimeJobs.filter(job => {
               const hasSkill = !job.requiredSkill || newState.skills.includes(job.requiredSkill);
+              const hasEdu = !job.requiredEducation || eduRanks[newState.education] >= eduRanks[job.requiredEducation];
               const hasAssets = !job.requiredAssetTypes || job.requiredAssetTypes.every(type => newState.assets.some(a => a.type === type));
-              return hasSkill && hasAssets;
+              return hasSkill && hasEdu && hasAssets;
             });
             if (qualifiedJobs.length > 0) {
               const bestJob = qualifiedJobs.sort((a, b) => b.salary - a.salary)[0];
@@ -456,8 +542,8 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         }
 
-        if (prev.pendingJobApplication) {
-          const app = prev.pendingJobApplication;
+        if (newState.pendingJobApplication) {
+          const app = newState.pendingJobApplication;
           const job = JOBS.find(j => j.id === app.jobId);
           if (job) {
             if (app.status === 'pending' && newTime >= app.applyTime + app.waitDuration) {
@@ -471,23 +557,23 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 foodLevel: newState.lifestyle.foodLevel === 0 ? 1 : newState.lifestyle.foodLevel,
                 rentLevel: (!hasHouse && newState.lifestyle.rentLevel === 0) ? 2 : newState.lifestyle.rentLevel,
               };
-              newState.history = [...prev.history, `[Ngày ${newTime}] Chính thức bắt đầu công việc: ${job.name}. Bạn đã chuyển ra ở riêng và tự lo sinh hoạt.`].slice(-50);
+              newState.history = [...newState.history, `[Ngày ${newTime}] Chính thức bắt đầu công việc: ${job.name}. Bạn đã chuyển ra ở riêng và tự lo sinh hoạt.`].slice(-50);
               newState.pendingJobApplication = null;
             }
           }
         }
 
-        if (prev.currentJob || prev.currentPartTime) {
-          const currentJobObj = prev.currentJob || prev.currentPartTime;
+        if (newState.currentJob || newState.currentPartTime) {
+          const currentJobObj = newState.currentJob || newState.currentPartTime;
           if (currentJobObj) {
-            const currentJobKey = prev.currentJob ? currentJobObj.id : currentJobObj.name;
-            const currentExp = (prev.jobExperience[currentJobKey] || 0) + 1;
-            newState.jobExperience = { ...prev.jobExperience, [currentJobKey]: currentExp };
-            if (currentJobObj.rewardSkill && currentExp === currentJobObj.daysToReward && !prev.skills.includes(currentJobObj.rewardSkill)) {
+            const currentJobKey = newState.currentJob ? currentJobObj.id : currentJobObj.name;
+            const currentExp = (newState.jobExperience[currentJobKey] || 0) + 1;
+            newState.jobExperience = { ...newState.jobExperience, [currentJobKey]: currentExp };
+            if (currentJobObj.rewardSkill && currentExp === currentJobObj.daysToReward && !newState.skills.includes(currentJobObj.rewardSkill)) {
               const rewardedSkillObj = SKILLS.find(s => s.id === currentJobObj.rewardSkill);
               if (rewardedSkillObj) {
-                newState.skills = [...prev.skills, currentJobObj.rewardSkill];
-                newState.history = [...prev.history, `[Ngày ${newTime}] Chúc mừng! Bạn đã nắm vững công việc "${currentJobObj.name}" và học được kỹ năng: ${rewardedSkillObj.name}!`].slice(-50);
+                newState.skills = [...newState.skills, currentJobObj.rewardSkill];
+                newState.history = [...newState.history, `[Ngày ${newTime}] Chúc mừng! Bạn đã nắm vững công việc "${currentJobObj.name}" và học được kỹ năng: ${rewardedSkillObj.name}!`].slice(-50);
               }
             }
           }
@@ -904,66 +990,19 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const takeEducationExam = () => {
     if (!life.activeEducation || life.activeEducation.status !== 'ready_for_exam') return;
-    const success = Math.random() < calculateExamSuccessChance(life.activeEducation.level);
-    const gradRewards = {
-      'Vocational': { amount: 3000000, desc: "Tiền cọc của chủ xưởng", history: `Cầm bằng nghề về, ông chủ xưởng đầu ngõ nhận vào làm luôn và tặng 3 củ 'tiền cọc'!`, notify: "Có nghề trong tay! Nhận 3 triệu tiền mừng!" },
-      'University': { amount: 8000000, desc: "Họ hàng mừng Tân Cử nhân", history: `Bố mẹ tự hào khoe khắp xóm con mình làm Cử nhân, tiền mừng của họ hàng lên tới 8 triệu!`, notify: "Cử nhân rồi! Nhận 8 triệu tiền mừng từ họ hàng!" },
-      'PHD': { amount: 20000000, desc: "Cả họ góp tiền mừng Tiến sĩ", history: `Cả dòng họ góp tiền làm lễ vinh danh Tân Tiến sĩ, trao tặng hẳn 20 triệu vào 'quỹ đen'!`, notify: "Tiến sĩ vinh quy bái tổ! Nhận 20 triệu tiền thưởng!" }
-    };
-    const reward = gradRewards[life.activeEducation.level as keyof typeof gradRewards] || { amount: 1000000, desc: "Tiền mừng tốt nghiệp", history: `Tốt nghiệp thành công, nhận thưởng nóng 1 triệu!`, notify: "Tốt nghiệp thành công! Nhận 1 triệu!" };
-
-    if (success) {
-      setLife(prev => {
-        const newState = { ...prev };
-        newState.education = prev.activeEducation!.level;
-        if (prev.activeEducation!.level === 'Highschool' && !newState.lifestyle.hasBeenKickedOut) newState.lifestyle.foodLevel = 0;
-        let bonusMsg = '';
-        if (prev.activeEducation!.type === 'Private') {
-          newState.iq += 5; newState.eq += 5; bonusMsg = ' (Thưởng hệ Dân lập: +5 IQ, +5 EQ)';
-          if (['University', 'PHD'].includes(prev.activeEducation!.level) && !newState.skills.includes('elite_network')) { newState.skills = [...newState.skills, 'elite_network']; bonusMsg += ' + Mạng lưới Elite!'; }
-        }
-
-        newState.money += reward.amount;
-        newState.transactions = [...prev.transactions, { time: prev.time, amount: reward.amount, description: reward.desc, type: 'income' }].slice(-30);
-        newState.educationHistory = [...(prev.educationHistory || []), { level: prev.activeEducation!.level, type: prev.activeEducation!.type, finishTime: prev.time }];
-        
-        // Award skill from major if applicable
-        if (prev.activeEducation!.majorId) {
-          const allMajors = [...MAJORS.Vocational, ...MAJORS.University, ...MAJORS.PHD];
-          const major = allMajors.find(m => m.id === prev.activeEducation?.majorId);
-          if (major?.skillEarned && !newState.skills.includes(major.skillEarned)) {
-            newState.skills = [...newState.skills, major.skillEarned];
-            const skillName = SKILLS.find(s => s.id === major.skillEarned)?.name || major.skillEarned;
-            bonusMsg += ` + Kỹ năng: ${skillName}`;
-          }
-        }
-
-        newState.history = [...prev.history, `[Ngày ${prev.time}] ${reward.history}${bonusMsg}`].slice(-50);
-        newState.activeEducation = null;
-
-        newState.eventResult = {
-          message: `${reward.history}${bonusMsg} [+${reward.amount.toLocaleString()}đ]`,
-          confirmText: prev.activeEducation!.level === 'PHD' ? "Vinh quy bái tổ!" : prev.activeEducation!.level === 'University' ? "Cầm bằng đi làm thôi!" : "Tuyệt vời quá!",
-          event: {
-            id: `grad_milestone_${prev.activeEducation!.level}`,
-            name: `Tốt nghiệp ${EDUCATION_LABELS[prev.activeEducation!.level]}`,
-            description: '',
-            options: [],
-            category: 'milestone'
-          }
-        };
-
-        return newState;
-      });
-      triggerMoneyChange(reward.amount, 'income');
-    } else {
-      setLife(prev => ({
-        ...prev,
-        activeEducation: { ...prev.activeEducation!, status: 'failed_exam' },
-        history: [...prev.history, `[Ngày ${prev.time}] Bạn đã thi trượt kỳ thi ${EDUCATION_LABELS[prev.activeEducation!.level]}. Cần nộp ${RETAKE_FEE.toLocaleString()}đ để thi lại.`].slice(-50)
-      }));
-      showNotification(`Bạn đã thi trượt kỳ thi ${EDUCATION_LABELS[life.activeEducation.level]}!`);
-    }
+    
+    const waitDays = Math.floor(Math.random() * 3) + 3; // 3-5 days
+    setLife(prev => ({
+      ...prev,
+      activeEducation: prev.activeEducation ? {
+        ...prev.activeEducation,
+        status: 'awaiting_results',
+        examFinishTime: prev.time,
+        resultWaitDays: waitDays
+      } : null,
+      history: [...prev.history, `[Ngày ${prev.time}] Bạn đã hoàn thành kỳ thi ${EDUCATION_LABELS[prev.activeEducation!.level]}. Kết quả sẽ có sau ${waitDays} ngày.`].slice(-50)
+    }));
+    showNotification("Đã nộp bài thi! Vui lòng chờ kết quả.");
   };
 
   const bribeEducationExam = () => {
@@ -1031,21 +1070,19 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const takeSkillExam = async (onStepChange?: (step: string | null) => void) => {
     if (!life.activeLearning || life.activeLearning.status !== 'ready_for_exam') return;
-    onStepChange?.('Đang làm bài kiểm tra...'); await new Promise(r => setTimeout(r, 1200));
-    onStepChange?.('Đang chấm điểm...'); await new Promise(r => setTimeout(r, 1000));
-    onStepChange?.('Đang nộp kết quả...'); await new Promise(r => setTimeout(r, 800));
-    const success = Math.random() < calculateExamSuccessChance(undefined, true);
-    setLife(prev => {
-      if (!prev.activeLearning) return prev;
-      if (success) {
-        const skill = SKILLS.find(s => s.id === prev.activeLearning!.skillId);
-        return { ...prev, skills: [...prev.skills, skill!.id], activeLearning: null, history: [...prev.history, `[Ngày ${prev.time}] Chúc mừng! Bạn đã vượt qua bài kiểm tra kỹ năng: ${skill!.name}.`].slice(-50) };
-      } else {
-        return { ...prev, activeLearning: { ...prev.activeLearning!, status: 'failed_exam' }, history: [...prev.history, `[Ngày ${prev.time}] Bạn đã trượt bài kiểm tra kỹ năng. Cần nộp ${RETAKE_FEE.toLocaleString()}đ để thi lại.`].slice(-50) };
-      }
-    });
-    if (success) showNotification("Chúc mừng! Bạn đã thi đỗ chứng chỉ!");
-    else showNotification("Rất tiếc, bạn đã thi trượt.");
+    
+    const waitDays = Math.floor(Math.random() * 3) + 3; // 3-5 days
+    setLife(prev => ({
+      ...prev,
+      activeLearning: prev.activeLearning ? {
+        ...prev.activeLearning,
+        status: 'awaiting_results',
+        examFinishTime: prev.time,
+        resultWaitDays: waitDays
+      } : null,
+      history: [...prev.history, `[Ngày ${prev.time}] Bạn đã hoàn thành bài thi kỹ năng. Kết quả sẽ có sau ${waitDays} ngày.`].slice(-50)
+    }));
+    showNotification("Đã nộp bài! Kết quả sẽ có sau vài ngày.");
     onStepChange?.(null);
   };
 
