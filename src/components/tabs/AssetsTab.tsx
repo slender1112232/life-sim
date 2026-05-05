@@ -300,7 +300,15 @@ const AssetsTab: React.FC = () => {
                     if (marketTab === 'Apparel') return asset.type.startsWith('Apparel_');
                     if (marketTab === 'Vehicle') return asset.type.startsWith('Vehicle_');
                     return asset.type === 'House';
-                  }).map((asset, i) => {
+                  })
+                  .sort((a, b) => {
+                    const isOwnedA = life.assets.some(asset => asset.id === a.id);
+                    const isOwnedB = life.assets.some(asset => asset.id === b.id);
+                    if (isOwnedA && !isOwnedB) return 1;
+                    if (!isOwnedA && isOwnedB) return -1;
+                    return a.price - b.price;
+                  })
+                  .map((asset, i) => {
                     const isOwned = life.assets.some(a => a.id === asset.id);
                     const canAfford = life.money >= asset.price;
                     
