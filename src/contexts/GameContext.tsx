@@ -276,24 +276,15 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
             const success = Math.random() < calculateExamSuccessChance(undefined, true);
             const skill = SKILLS.find(s => s.id === prev.activeLearning!.skillId);
             
-            newState.isPaused = true;
             if (success) {
               newState.skills = [...newState.skills, skill!.id];
               newState.activeLearning = null;
               newState.history = [...prev.history, `[Ngày ${newTime}] Kết quả thi đã có: Bạn đã đỗ chứng chỉ ${skill!.name}.`].slice(-50);
-              newState.eventResult = { 
-                message: `Chúc mừng! Bạn đã đỗ chứng chỉ ${skill!.name}!`, 
-                confirmText: "Tuyệt vời!", 
-                event: { id: 'skill_pass', name: 'Kết quả thi kỹ năng', description: '', category: 'milestone' } 
-              };
+              showNotification(`Chúc mừng! Bạn đã đỗ chứng chỉ ${skill!.name}!`);
             } else {
               newState.activeLearning = { ...prev.activeLearning!, status: 'failed_exam' };
               newState.history = [...prev.history, `[Ngày ${newTime}] Kết quả thi đã có: Bạn đã trượt bài thi kỹ năng.`].slice(-50);
-              newState.eventResult = { 
-                message: `Rất tiếc, bạn đã trượt bài thi kỹ năng. Cần nộp ${RETAKE_FEE.toLocaleString()}đ để thi lại.`, 
-                confirmText: "Học tài thi phận...", 
-                event: { id: 'skill_fail', name: 'Kết quả thi kỹ năng', description: '', category: 'normal' } 
-              };
+              showNotification(`Rất tiếc, bạn đã trượt bài thi kỹ năng.`);
             }
           }
         }
