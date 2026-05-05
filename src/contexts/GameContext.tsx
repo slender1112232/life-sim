@@ -783,6 +783,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const startEducation = (level: EducationLevel, type: EducationType, majorId?: string) => {
     if (life.activeEducation) { showNotification("Bạn đang theo học một chương trình khác!"); return; }
+    if (life.currentJob) { showNotification("Bạn đang có công việc toàn thời gian. Vui lòng nghỉ việc trước khi bắt đầu chương trình học mới!"); return; }
     const edu = EDUCATION_TYPES[level][type];
     const totalTerms = Math.ceil(edu.duration / 90);
     const termCost = totalTerms > 0 ? Math.floor(edu.cost / totalTerms) : 0;
