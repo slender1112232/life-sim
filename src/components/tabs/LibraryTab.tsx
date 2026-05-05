@@ -11,8 +11,9 @@ import { getStudySpeed } from '../../utils/gameHelpers';
 const FREELANCE_SKILL_IDS = [
   'reading_books', 'systems_thinking', 'time_management', 'singing_skill', 'driving_a1', 'driving_b2',
   'english_basic', 'english_comm', 'english_ielts',
-  'office_basic', 'office_pro', 'design_basic', 'design_graphic',
-  'marketing_digital', 'coding_logic', 'coding_basic', 'coding_fullstack'
+  'office_basic', 'design_basic', 'design_graphic',
+  'coding_logic', 'coding_basic', 
+  'data_analysis', 'public_speaking', 'video_editing', 'social_media_mgmt', 'ai_prompting'
 ];
 
 const LibraryTab: React.FC = () => {

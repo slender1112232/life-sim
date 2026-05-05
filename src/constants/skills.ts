@@ -16,21 +16,26 @@ export const SKILLS: Skill[] = [
 
   // --- Office & Management Tree ---
   { id: 'office_basic', name: 'Tin học Văn phòng Căn bản', cost: 2000000, duration: 30 },
-  { id: 'office_pro', name: 'Chứng chỉ MOS (Office Professional)', cost: 5000000, duration: 60, prerequisiteSkillId: 'office_basic' },
-  { id: 'management_mba', name: 'Quản trị Kinh doanh (Cấp độ MBA)', cost: 250000000, duration: 730, prerequisiteSkillId: 'office_pro' },
+  { id: 'data_analysis', name: 'Phân tích dữ liệu & Dashboard', cost: 8000000, duration: 90, prerequisiteSkillId: 'office_basic' },
+  { id: 'public_speaking', name: 'Thuyết trình & Nói trước công chúng', cost: 12000000, duration: 60 },
 
   // --- Creative & Marketing Tree ---
   { id: 'design_basic', name: 'Nguyên lý Thiết kế & Phối màu', cost: 3000000, duration: 45 },
   { id: 'design_graphic', name: 'Thiết kế Đồ họa (PS/AI/Figma)', cost: 25000000, duration: 180, prerequisiteSkillId: 'design_basic' },
-  { id: 'marketing_digital', name: 'Digital Marketing & Content AI', cost: 15000000, duration: 90, prerequisiteSkillId: 'office_pro' },
+  { id: 'video_editing', name: 'Dựng phim & Sáng tạo Video Tiktok/YT', cost: 15000000, duration: 120, prerequisiteSkillId: 'design_basic' },
+  { id: 'social_media_mgmt', name: 'Quản trị Cộng đồng & Mạng xã hội', cost: 10000000, duration: 60, prerequisiteSkillId: 'office_basic' },
 
   // --- Tech & IT Tree ---
   { id: 'coding_logic', name: 'Tư duy Thuật toán & Logic', cost: 5000000, duration: 45 },
   { id: 'coding_basic', name: 'Lập trình Cơ bản (Python/C++)', cost: 12000000, duration: 90, prerequisiteSkillId: 'coding_logic' },
-  { id: 'coding_fullstack', name: 'Lập trình Web Fullstack (JS/TS)', cost: 50000000, duration: 240, prerequisiteSkillId: 'coding_basic' },
+  { id: 'ai_prompting', name: 'Kỹ năng điều khiển AI (Prompt Engineering)', cost: 20000000, duration: 45, prerequisiteSkillId: 'coding_logic' },
 
   // --- Specialized / Licensed (Earned via Education) ---
-  { id: 'medical_license', name: 'Chứng chỉ hành nghề Y tế', cost: 150000000, duration: 540, prerequisiteSkillId: 'medical_basic' },
+  { id: 'medical_license', name: 'Chứng chỉ hành nghề Y tế', cost: 0, duration: 0, prerequisiteSkillId: 'medical_basic' },
+  { id: 'office_pro', name: 'Chứng chỉ MOS (Office Professional)', cost: 0, duration: 0, prerequisiteSkillId: 'office_basic' },
+  { id: 'management_mba', name: 'Quản trị Kinh doanh (Cấp độ MBA)', cost: 0, duration: 0, prerequisiteSkillId: 'office_pro' },
+  { id: 'marketing_digital', name: 'Digital Marketing & Content AI', cost: 0, duration: 0, prerequisiteSkillId: 'office_pro' },
+  { id: 'coding_fullstack', name: 'Lập trình Web Fullstack (JS/TS)', cost: 0, duration: 0, prerequisiteSkillId: 'coding_basic' },
 
   // Skilled derived from vocational/uni
   { id: 'electric_repair', name: 'Kỹ thuật Điện lạnh cơ bản', cost: 0, duration: 0 },

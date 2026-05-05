@@ -5,7 +5,8 @@ import {
   Wallet, AlertTriangle, Briefcase, XCircle, ChevronRight, RotateCcw
 } from 'lucide-react';
 import { useGame } from '../../contexts/GameContext';
-import { EDUCATION_LABELS, EDUCATION_TYPES } from '../../constants';
+import { EDUCATION_LABELS, EDUCATION_TYPES, MAJORS, SKILLS } from '../../constants';
+import { EducationLevel, EducationType } from '../../types';
 import { getStudySpeed } from '../../utils/gameHelpers';
 
 const EducationTab: React.FC = () => {
@@ -14,6 +15,8 @@ const EducationTab: React.FC = () => {
     toggleEducationPause, takeEducationExam, retakeEducationExam, bribeEducationExam,
     payTuition, startEducation, RETAKE_FEE, withdrawEducation
   } = useGame();
+
+  const [pendingEnrollment, setPendingEnrollment] = React.useState<{ level: EducationLevel, type: EducationType } | null>(null);
 
   const studySpeed = getStudySpeed(life);
   const currentSpeed = studySpeed * (life.activeEducation?.isIntensive ? 2 : 1);
@@ -310,6 +313,59 @@ const EducationTab: React.FC = () => {
                   <div className="p-8 bg-black/20 border border-dashed border-white/10 rounded-[32px] text-center">
                     <p className="text-slate-500 font-bold italic text-sm">Bạn đang theo học một chương trình chính quy. Hãy hoàn thành nó trước khi đăng ký học vấn mới.</p>
                   </div>
+                ) : pendingEnrollment ? (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="space-y-8"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-4">
+                        <button 
+                          onClick={() => setPendingEnrollment(null)}
+                          className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:bg-white/10 transition-all"
+                        >
+                          <ChevronRight className="w-5 h-5 rotate-180" />
+                        </button>
+                        <div>
+                          <h3 className="text-2xl font-black text-white">Chọn chuyên ngành</h3>
+                          <p className="text-[11px] text-slate-500 font-bold uppercase tracking-widest">
+                            {EDUCATION_LABELS[pendingEnrollment.level]} - {pendingEnrollment.type === 'Public' ? 'Công lập' : 'Dân lập'}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {MAJORS[pendingEnrollment.level as keyof typeof MAJORS]?.map((major) => {
+                        const skill = SKILLS.find(s => s.id === major.skillEarned);
+                        return (
+                          <button
+                            key={major.id}
+                            onClick={() => {
+                              startEducation(pendingEnrollment.level, pendingEnrollment.type, major.id);
+                              setPendingEnrollment(null);
+                            }}
+                            className="bg-white/[0.03] backdrop-blur-md border border-white/5 p-6 rounded-[24px] hover:border-emerald-500/30 hover:bg-white/[0.05] transition-all text-left group"
+                          >
+                            <div className="flex justify-between items-start mb-4">
+                              <div className="w-10 h-10 bg-emerald-500/10 rounded-xl flex items-center justify-center text-emerald-400 group-hover:bg-emerald-500 group-hover:text-white transition-all">
+                                <Sparkles className="w-5 h-5" />
+                              </div>
+                              <div className="px-2 py-1 bg-white/5 rounded-lg text-[9px] font-black text-slate-500 uppercase">
+                                Chuyên ngành
+                              </div>
+                            </div>
+                            <h4 className="text-lg font-black text-white mb-1 group-hover:text-emerald-400 transition-colors">{major.name}</h4>
+                            <div className="flex items-center gap-1.5">
+                              <Zap className="w-3 h-3 text-slate-500" />
+                              <span className="text-[10px] text-slate-500 font-bold">Kỹ năng: <span className="text-emerald-400/80">{skill?.name}</span></span>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </motion.div>
                 ) : (
                   <div className="space-y-10">
                     {/* 1. THPT */}
@@ -385,8 +441,8 @@ const EducationTab: React.FC = () => {
                               </div>
                             </div>
                             <div className="grid grid-cols-2 gap-3">
-                              <button onClick={() => startEducation('University', 'Public')} className="py-4 bg-white text-black text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all">Công lập (Q1: 15tr)</button>
-                              <button onClick={() => startEducation('University', 'Private')} className="py-4 bg-indigo-600 text-white text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all">Dân lập (Q1: 66tr)</button>
+                              <button onClick={() => setPendingEnrollment({ level: 'University', type: 'Public' })} className="py-4 bg-white text-black text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all">Công lập (Q1: 15tr)</button>
+                              <button onClick={() => setPendingEnrollment({ level: 'University', type: 'Private' })} className="py-4 bg-indigo-600 text-white text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all">Dân lập (Q1: 66tr)</button>
                             </div>
                           </div>
 
@@ -414,8 +470,8 @@ const EducationTab: React.FC = () => {
                               </div>
                             </div>
                             <div className="grid grid-cols-2 gap-3">
-                              <button onClick={() => startEducation('Vocational', 'Public')} className="py-4 bg-white text-black text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all">Công lập (Q1: 10tr)</button>
-                              <button onClick={() => startEducation('Vocational', 'Private')} className="py-4 bg-orange-600 text-white text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all">Dân lập (Q1: 40tr)</button>
+                              <button onClick={() => setPendingEnrollment({ level: 'Vocational', type: 'Public' })} className="py-4 bg-white text-black text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all">Công lập (Q1: 10tr)</button>
+                              <button onClick={() => setPendingEnrollment({ level: 'Vocational', type: 'Private' })} className="py-4 bg-orange-600 text-white text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all">Dân lập (Q1: 40tr)</button>
                             </div>
                           </div>
                         </div>
@@ -454,8 +510,8 @@ const EducationTab: React.FC = () => {
                             </div>
                           </div>
                           <div className="flex flex-col gap-3 w-full md:w-auto">
-                            <button onClick={() => startEducation('PHD', 'Public')} className="px-10 py-4 bg-white text-black text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all shadow-xl">Công lập (Q1: 30tr)</button>
-                            <button onClick={() => startEducation('PHD', 'Private')} className="px-10 py-4 bg-purple-600 text-white text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all shadow-xl">Dân lập (Q1: 150tr)</button>
+                            <button onClick={() => setPendingEnrollment({ level: 'PHD', type: 'Public' })} className="px-10 py-4 bg-white text-black text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all shadow-xl">Công lập (Q1: 30tr)</button>
+                            <button onClick={() => setPendingEnrollment({ level: 'PHD', type: 'Private' })} className="px-10 py-4 bg-purple-600 text-white text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all shadow-xl">Dân lập (Q1: 150tr)</button>
                           </div>
                         </div>
                       </div>

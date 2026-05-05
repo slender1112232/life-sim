@@ -926,6 +926,18 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         newState.money += reward.amount;
         newState.transactions = [...prev.transactions, { time: prev.time, amount: reward.amount, description: reward.desc, type: 'income' }].slice(-30);
         newState.educationHistory = [...(prev.educationHistory || []), { level: prev.activeEducation!.level, type: prev.activeEducation!.type, finishTime: prev.time }];
+        
+        // Award skill from major if applicable
+        if (prev.activeEducation!.majorId) {
+          const allMajors = [...MAJORS.Vocational, ...MAJORS.University, ...MAJORS.PHD];
+          const major = allMajors.find(m => m.id === prev.activeEducation?.majorId);
+          if (major?.skillEarned && !newState.skills.includes(major.skillEarned)) {
+            newState.skills = [...newState.skills, major.skillEarned];
+            const skillName = SKILLS.find(s => s.id === major.skillEarned)?.name || major.skillEarned;
+            bonusMsg += ` + Kỹ năng: ${skillName}`;
+          }
+        }
+
         newState.history = [...prev.history, `[Ngày ${prev.time}] ${reward.history}${bonusMsg}`].slice(-50);
         newState.activeEducation = null;
 
@@ -994,7 +1006,8 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       newState.transactions = [...prev.transactions, { time: prev.time, amount: -bribeCost, description: `Hối lộ tốt nghiệp (Chi phí)`, type: 'expense' }].slice(-30);
       newState.history = [...prev.history, `[Ngày ${prev.time}] Bạn đã tốt nghiệp ${EDUCATION_LABELS[prev.activeEducation!.level]} sau khi hối lộ bạn bè.${bonusMsg}. Tuy nhiên, phụ huynh thấy bảng điểm "ảo" quá nên không thưởng đồng nào!`].slice(-50);
       if (prev.activeEducation!.majorId) {
-        const major = [...MAJORS.Vocational, ...MAJORS.University].find(m => m.id === prev.activeEducation?.majorId);
+        const allMajors = [...MAJORS.Vocational, ...MAJORS.University, ...MAJORS.PHD];
+        const major = allMajors.find(m => m.id === prev.activeEducation?.majorId);
         if (major?.skillEarned && !newState.skills.includes(major.skillEarned)) newState.skills = [...newState.skills, major.skillEarned];
       }
       newState.activeEducation = null;

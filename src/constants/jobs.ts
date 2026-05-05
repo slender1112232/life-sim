@@ -58,17 +58,20 @@ export const PART_TIME_JOBS_POOL: Omit<PartTimeJob, 'id'>[] = [
   
   // Skilled jobs
   { name: 'Dịch thuật tài liệu đơn giản', salary: 500000, duration: 7, requiredSkill: 'english_basic', requiredAssetTypes: ['Apparel_Basic'] },
-  { name: 'Trực fanpage bán hàng', salary: 320000, duration: 30, requiredSkill: 'office_basic', requiredAssetTypes: ['Apparel_Basic'], rewardSkill: 'marketing_digital', daysToReward: 30 },
+  { name: 'Trực fanpage bán hàng', salary: 320000, duration: 30, requiredSkill: 'office_basic', requiredAssetTypes: ['Apparel_Basic'], rewardSkill: 'social_media_mgmt', daysToReward: 30 },
   { name: 'Tài xế công nghệ (GrabCar)', salary: 650000, duration: 30, requiredSkill: 'driving_b2', requiredAssetTypes: ['Vehicle_Car', 'Apparel_Basic'] },
   { name: 'Gia sư Tiếng Anh (IELTS)', salary: 1200000, duration: 30, requiredSkill: 'english_ielts', requiredAssetTypes: ['Apparel_Office'] },
   { name: 'Gia sư Tiếng Anh cơ bản', salary: 550000, duration: 20, requiredSkill: 'english_comm', requiredAssetTypes: ['Apparel_Basic'] },
   { name: 'Freelance Designer (UI/UX)', salary: 1800000, duration: 21, requiredSkill: 'design_graphic', requiredAssetTypes: ['Apparel_Basic'] },
   { name: 'Content Creator (Tiếng Anh)', salary: 950000, duration: 30, requiredSkill: 'english_comm', requiredAssetTypes: ['Apparel_Basic'] },
   { name: 'Cộng tác viên Code (Junior)', salary: 1550000, duration: 45, requiredSkill: 'coding_basic', requiredAssetTypes: ['Apparel_Basic'] },
-  { name: 'Quản trị trang Web (Hành chính)', salary: 750000, duration: 30, requiredSkill: 'office_pro', requiredAssetTypes: ['Apparel_Basic'], rewardSkill: 'coding_basic', daysToReward: 30 },
+  { name: 'Phân tích báo cáo Excel', salary: 750000, duration: 30, requiredSkill: 'office_basic', requiredAssetTypes: ['Apparel_Basic'], rewardSkill: 'data_analysis', daysToReward: 30 },
   { name: 'Hát phòng trà cuối tuần', salary: 1500000, duration: 5, requiredSkill: 'singing_skill', requiredAssetTypes: ['Apparel_Office'] },
   { name: 'Chơi chứng khoán lướt sóng', salary: 3000000, duration: 7, requiredSkill: 'stock_investment', requiredAssetTypes: ['Apparel_Basic'] },
   { name: 'Cố vấn Quỹ đầu tư (Part-time)', salary: 15000000, duration: 15, requiredSkill: 'advanced_finance', requiredAssetTypes: ['Apparel_Formal'] },
+  { name: 'Prompt Engineer (Freelance)', salary: 2500000, duration: 45, requiredSkill: 'ai_prompting', requiredAssetTypes: ['Apparel_Basic'] },
+  { name: 'Biên tập Video Tiktok', salary: 1200000, duration: 30, requiredSkill: 'video_editing', requiredAssetTypes: ['Apparel_Basic'] },
+  { name: 'Quản trị Web chuyên sâu', salary: 1800000, duration: 30, requiredSkill: 'data_analysis', requiredAssetTypes: ['Apparel_Basic'] },
 ];
 
 export const BROKER_FEE = 1500000;
