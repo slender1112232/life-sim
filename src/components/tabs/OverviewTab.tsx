@@ -283,6 +283,12 @@ const OverviewTab: React.FC = () => {
                 <span className="text-[9px] font-bold text-red-400/70 tabular-nums font-mono">-{dailyStats.intensiveStudyCost.toLocaleString()}</span>
               </div>
             )}
+            {dailyStats.dailyTuition > 0 && (
+              <div className="flex justify-between items-center pl-2">
+                <span className="text-[9px] text-slate-500">Tiền học hằng ngày</span>
+                <span className="text-[9px] font-bold text-red-400/70 tabular-nums font-mono">-{dailyStats.dailyTuition.toLocaleString()}</span>
+              </div>
+            )}
             {dailyStats.assetMaintenance > 0 && (
               <div className="flex justify-between items-center pl-2">
                 <span className="text-[9px] text-slate-500">Bảo trì tài sản</span>

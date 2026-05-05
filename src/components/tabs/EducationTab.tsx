@@ -13,7 +13,7 @@ const EducationTab: React.FC = () => {
   const {
     life, setLife, expandedStudySection, setExpandedStudySection, toggleIntensiveStudy,
     toggleEducationPause, takeEducationExam, retakeEducationExam, bribeEducationExam,
-    payTuition, startEducation, RETAKE_FEE, withdrawEducation
+    startEducation, RETAKE_FEE, withdrawEducation
   } = useGame();
 
   const [pendingEnrollment, setPendingEnrollment] = React.useState<{ level: EducationLevel, type: EducationType } | null>(null);
@@ -116,6 +116,22 @@ const EducationTab: React.FC = () => {
                         </div>
                       </div>
 
+                      {life.activeEducation.dailyTuition && life.activeEducation.status === 'studying' && (
+                        <div className="flex items-center justify-between p-4 bg-emerald-500/5 rounded-2xl border border-emerald-500/10">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 bg-emerald-500/10 rounded-xl flex items-center justify-center text-emerald-400">
+                              <Wallet className="w-5 h-5" />
+                            </div>
+                            <div>
+                              <div className="text-[10px] text-slate-500 font-black uppercase tracking-widest">Học phí hằng ngày</div>
+                              <div className="text-sm font-black text-emerald-400">
+                                ~{Math.floor(life.activeEducation.dailyTuition * currentSpeed).toLocaleString()}đ
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
                       {/* Buffs */}
                       <div className="flex flex-wrap gap-2">
                         {life.activeEducation.type === 'Private' && (
@@ -154,7 +170,7 @@ const EducationTab: React.FC = () => {
                             <div className="text-left">
                               <div className="text-[11px] font-black uppercase tracking-wider">Học tăng cường (x2)</div>
                               <div className={`text-[9px] font-bold ${life.activeEducation.isIntensive ? 'text-blue-100' : 'text-slate-500'}`}>
-                                Chi phí: {(life.activeEducation.isPaused || (life.activeEducation.status && life.activeEducation.status !== 'studying') || life.examState) ? '0đ (Tạm dừng)' : '50.000đ'} / ngày
+                                Chi phí: {(life.activeEducation.isPaused || (life.activeEducation.status && life.activeEducation.status !== 'studying') || life.examState) ? '0đ (Tạm dừng)' : `${( (life.activeEducation.isIntensive ? 50000 : 0) + (life.activeEducation.dailyTuition || 0) * currentSpeed).toLocaleString()}đ`} / ngày
                               </div>
                             </div>
                           </div>
@@ -256,27 +272,6 @@ const EducationTab: React.FC = () => {
                       </motion.div>
                     )}
 
-                    {life.activeEducation.status === 'awaiting_tuition' && (
-                      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="p-6 rounded-[32px] border bg-red-500/10 border-red-500/20 shadow-xl shadow-red-500/5">
-                        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-                          <div className="flex items-center gap-4">
-                            <div className="w-14 h-14 rounded-2xl bg-red-500/20 text-red-400 flex items-center justify-center">
-                              <Wallet className="w-7 h-7" />
-                            </div>
-                            <div className="text-left">
-                              <h4 className="text-lg font-black uppercase tracking-tight text-red-400">Hết hạn học phí</h4>
-                              <p className="text-[10px] text-slate-500 font-bold">Vui lòng nộp học phí kỳ tiếp theo để tiếp tục chương trình học.</p>
-                            </div>
-                          </div>
-                          <button
-                            onClick={payTuition}
-                            className="w-full md:w-auto px-10 py-4 bg-red-600 text-white text-[10px] font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-red-500/20 transition-all hover:bg-red-500 active:scale-95 animate-pulse"
-                          >
-                            Đóng học phí ({Math.floor(EDUCATION_TYPES[life.activeEducation.level][life.activeEducation.type].cost / Math.ceil(life.activeEducation.duration / 90)).toLocaleString()}đ)
-                          </button>
-                        </div>
-                      </motion.div>
-                    )}
 
                     {life.examState && !life.examState.isExamining && (
                       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="p-6 rounded-[32px] border bg-red-500/10 border-red-500/20 shadow-xl shadow-red-500/5">
@@ -435,7 +430,7 @@ const EducationTab: React.FC = () => {
                                 <div className="flex gap-2 items-center"><Sparkles className="w-3.5 h-3.5 text-indigo-400" /> Thưởng +5 IQ & EQ lúc ra trường</div>
                               </div>
                             </div>
-                            <button onClick={() => startEducation('Highschool', 'Private')} className="w-full py-4 bg-indigo-600 text-white text-[10px] font-black uppercase tracking-widest rounded-2xl shadow-lg hover:scale-[1.02] active:scale-95 transition-all">Nhập học (Quý 1: 50tr)</button>
+                            <button onClick={() => startEducation('Highschool', 'Private')} className="w-full py-4 bg-indigo-600 text-white text-[10px] font-black uppercase tracking-widest rounded-2xl shadow-lg hover:scale-[1.02] active:scale-95 transition-all">Nhập học (5%: 10tr)</button>
                           </div>
                         </div>
                       </div>
@@ -459,8 +454,8 @@ const EducationTab: React.FC = () => {
                               <p className="text-[12px] text-slate-400 leading-relaxed mb-4">Mở khóa các vị trí quản lý và chuyên gia cao cấp với mức lương hấp dẫn.</p>
                               
                               <div className="space-y-2 mb-4 text-[11px] font-bold">
-                                <div className="flex justify-between"><span className="text-slate-500">Công lập (600 ngày):</span><span className="text-emerald-400">100tr</span></div>
-                                <div className="flex justify-between"><span className="text-slate-500">Dân lập (480 ngày):</span><span className="text-indigo-400">400tr</span></div>
+                                <div className="flex justify-between text-emerald-400"><span className="text-slate-500">Công lập (600 ngày):</span><span>5tr (nhập học) + 158k/ngày</span></div>
+                                <div className="flex justify-between text-indigo-400"><span className="text-slate-500">Dân lập (480 ngày):</span><span>20tr (nhập học) + 791k/ngày</span></div>
                               </div>
 
                               <div className="mb-6 bg-indigo-500/10 border border-indigo-500/20 p-3 rounded-xl">
@@ -473,8 +468,8 @@ const EducationTab: React.FC = () => {
                               </div>
                             </div>
                             <div className="grid grid-cols-2 gap-3">
-                              <button onClick={() => setPendingEnrollment({ level: 'University', type: 'Public' })} className="py-4 bg-white text-black text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all">Công lập (Q1: 15tr)</button>
-                              <button onClick={() => setPendingEnrollment({ level: 'University', type: 'Private' })} className="py-4 bg-indigo-600 text-white text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all">Dân lập (Q1: 66tr)</button>
+                              <button onClick={() => setPendingEnrollment({ level: 'University', type: 'Public' })} className="py-4 bg-white text-black text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all">Công lập (5%: 5tr)</button>
+                              <button onClick={() => setPendingEnrollment({ level: 'University', type: 'Private' })} className="py-4 bg-indigo-600 text-white text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all">Dân lập (5%: 20tr)</button>
                             </div>
                           </div>
 
@@ -489,8 +484,8 @@ const EducationTab: React.FC = () => {
                               <p className="text-[12px] text-slate-400 leading-relaxed mb-4">Tập trung kỹ năng tay nghề, thời gian đào tạo ngắn, nhanh tham gia thị trường.</p>
                               
                               <div className="space-y-2 mb-4 text-[11px] font-bold">
-                                <div className="flex justify-between"><span className="text-slate-500">Công lập (300 ngày):</span><span className="text-emerald-400">40tr</span></div>
-                                <div className="flex justify-between"><span className="text-slate-500">Dân lập (240 ngày):</span><span className="text-orange-400">120tr</span></div>
+                                <div className="flex justify-between text-emerald-400"><span className="text-slate-500">Công lập (300 ngày):</span><span>2tr (nhập học) + 126k/ngày</span></div>
+                                <div className="flex justify-between text-orange-400"><span className="text-slate-500">Dân lập (240 ngày):</span><span>6tr (nhập học) + 475k/ngày</span></div>
                               </div>
 
                               <div className="mb-6 bg-orange-500/10 border border-orange-500/20 p-3 rounded-xl">
@@ -502,8 +497,8 @@ const EducationTab: React.FC = () => {
                               </div>
                             </div>
                             <div className="grid grid-cols-2 gap-3">
-                              <button onClick={() => setPendingEnrollment({ level: 'Vocational', type: 'Public' })} className="py-4 bg-white text-black text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all">Công lập (Q1: 10tr)</button>
-                              <button onClick={() => setPendingEnrollment({ level: 'Vocational', type: 'Private' })} className="py-4 bg-orange-600 text-white text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all">Dân lập (Q1: 40tr)</button>
+                              <button onClick={() => setPendingEnrollment({ level: 'Vocational', type: 'Public' })} className="py-4 bg-white text-black text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all">Công lập (5%: 2tr)</button>
+                              <button onClick={() => setPendingEnrollment({ level: 'Vocational', type: 'Private' })} className="py-4 bg-orange-600 text-white text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all">Dân lập (5%: 6tr)</button>
                             </div>
                           </div>
                         </div>
@@ -524,11 +519,11 @@ const EducationTab: React.FC = () => {
                             <div className="grid grid-cols-2 gap-4 mb-4 max-w-md text-[11px] font-bold">
                               <div className="bg-white/5 p-3 rounded-xl border border-white/5">
                                 <div className="text-[9px] text-slate-500 uppercase mb-1">Công lập (450 ngày)</div>
-                                <div className="text-emerald-400 text-sm">150tr</div>
+                                <div className="text-emerald-400 text-sm">7.5tr + 316k/ngày</div>
                               </div>
                               <div className="bg-white/5 p-3 rounded-xl border border-white/5">
                                 <div className="text-[9px] text-slate-500 uppercase mb-1">Dân lập (360 ngày)</div>
-                                <div className="text-purple-400 text-sm">600tr</div>
+                                <div className="text-purple-400 text-sm">30tr + 1.5tr/ngày</div>
                               </div>
                             </div>
 
@@ -542,8 +537,8 @@ const EducationTab: React.FC = () => {
                             </div>
                           </div>
                           <div className="flex flex-col gap-3 w-full md:w-auto">
-                            <button onClick={() => setPendingEnrollment({ level: 'PHD', type: 'Public' })} className="px-10 py-4 bg-white text-black text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all shadow-xl">Công lập (Q1: 30tr)</button>
-                            <button onClick={() => setPendingEnrollment({ level: 'PHD', type: 'Private' })} className="px-10 py-4 bg-purple-600 text-white text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all shadow-xl">Dân lập (Q1: 150tr)</button>
+                            <button onClick={() => setPendingEnrollment({ level: 'PHD', type: 'Public' })} className="px-10 py-4 bg-white text-black text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all shadow-xl">Công lập (5%: 7.5tr)</button>
+                            <button onClick={() => setPendingEnrollment({ level: 'PHD', type: 'Private' })} className="px-10 py-4 bg-purple-600 text-white text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all shadow-xl">Dân lập (5%: 30tr)</button>
                           </div>
                         </div>
                       </div>

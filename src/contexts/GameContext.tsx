@@ -191,19 +191,27 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       !life.examState
     ) ? 50000 : 0;
 
+    const speedMultiplier = getStudySpeed(life) * (life.activeEducation?.isIntensive ? 2 : 1);
+    const dailyTuition = (
+      life.activeEducation && 
+      !life.activeEducation.isPaused && 
+      life.activeEducation.status === 'studying' &&
+      life.activeEducation.dailyTuition
+    ) ? Math.floor(life.activeEducation.dailyTuition * speedMultiplier) : 0;
+
     const consumption = foodCost + clothesCost + rentCost + transportCost;
     const hasFinanceBuff = life.skills.includes('finance_mindset');
     const hasSystemsThinking = life.skills.includes('systems_thinking');
     const agingCost = life.time > 5400 ? 166666 : 0;
     const finalConsumption = hasFinanceBuff ? (consumption + livingAloneCost) * 0.9 : (consumption + livingAloneCost);
     const finalAssetMaintenance = hasSystemsThinking ? assetMaintenance * 0.85 : assetMaintenance;
-    const expenses = finalAssetMaintenance + finalConsumption + intensiveStudyCost + agingCost;
+    const expenses = finalAssetMaintenance + finalConsumption + intensiveStudyCost + agingCost + dailyTuition;
     
     return {
       income, expenses, balance: income - expenses, consumption: expenses,
       baseJobGross, iqMultiplier, jobGross, jobTax, jobNet, ptIncome, allowance,
       foodCost, rentCost, transportCost, clothesCost, livingAloneCost,
-      intensiveStudyCost, assetMaintenance, agingCost, hasFinanceBuff
+      intensiveStudyCost, dailyTuition, assetMaintenance, agingCost, hasFinanceBuff
     };
   }, [life.currentJob, life.currentPartTime, life.assets, life.time, life.lifestyle, life.skills, life.activeEducation, life.iq]);
 
@@ -371,15 +379,25 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           const finalStudySpeed = baseSpeed * getStudySpeed(newState);
           intensiveStudyCost = updatedActiveEducation.isIntensive ? 50000 : 0;
 
-          updatedActiveEducation = {
-            ...updatedActiveEducation,
-            totalDaysStudied: (updatedActiveEducation.totalDaysStudied || 0) + finalStudySpeed
-          };
+          const baseDailyTuition = updatedActiveEducation.dailyTuition || 0;
+          const tuitionCharge = Math.floor(baseDailyTuition * finalStudySpeed);
 
-          const isPrivateActual = updatedActiveEducation.type === 'Private';
-          if (isPrivateActual && newTime % 20 === 0) {
-            iqGain = Math.random() < 0.5 ? 1 : 0;
-            eqGain = Math.random() < 0.5 ? 1 : 0;
+          if (newState.money < (tuitionCharge + intensiveStudyCost)) {
+            updatedActiveEducation = { ...updatedActiveEducation, isPaused: true };
+            showNotification(`Số dư không đủ để đóng tiền học hằng ngày (${(tuitionCharge + intensiveStudyCost).toLocaleString()}đ). Chương trình học đã tạm dừng.`);
+            intensiveStudyCost = 0;
+          } else {
+            newState.money -= tuitionCharge; // Intensive cost is handled in dailyExpenses below
+            updatedActiveEducation = {
+              ...updatedActiveEducation,
+              totalDaysStudied: (updatedActiveEducation.totalDaysStudied || 0) + finalStudySpeed
+            };
+
+            const isPrivateActual = updatedActiveEducation.type === 'Private';
+            if (isPrivateActual && newTime % 20 === 0) {
+              iqGain = Math.random() < 0.5 ? 1 : 0;
+              eqGain = Math.random() < 0.5 ? 1 : 0;
+            }
           }
         }
 
@@ -785,9 +803,10 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (life.activeEducation) { showNotification("Bạn đang theo học một chương trình khác!"); return; }
     if (life.currentJob) { showNotification("Bạn đang có công việc toàn thời gian. Vui lòng nghỉ việc trước khi bắt đầu chương trình học mới!"); return; }
     const edu = EDUCATION_TYPES[level][type];
-    const totalTerms = Math.ceil(edu.duration / 90);
-    const termCost = totalTerms > 0 ? Math.floor(edu.cost / totalTerms) : 0;
-    if (life.money < termCost) { showNotification(`Bạn không đủ tiền để nộp học phí kỳ đầu (${termCost.toLocaleString()}đ)!`); return; }
+    const enrollmentFee = Math.floor(edu.cost * 0.05);
+    const dailyTuition = edu.duration > 0 ? Math.floor((edu.cost - enrollmentFee) / edu.duration) : 0;
+
+    if (life.money < enrollmentFee) { showNotification(`Bạn không đủ tiền để nộp phí nhập học (${enrollmentFee.toLocaleString()}đ)!`); return; }
     const eduRanks: Record<EducationLevel, number> = { 'JuniorHigh': 0, 'Highschool': 1, 'Vocational': 2, 'University': 3, 'PHD': 4 };
     const currentEduRank = eduRanks[life.education];
     if (level === 'Highschool' && currentEduRank < 0) { showNotification("Cần tốt nghiệp Cấp 2 (THCS) trước!"); return; }
@@ -796,36 +815,18 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     setLife(prev => ({
       ...prev,
-      money: prev.money - termCost,
+      money: prev.money - enrollmentFee,
       activeEducation: {
         level, type, majorId, startTime: prev.time, duration: edu.duration,
         totalDaysStudied: 0, status: 'studying', isIntensive: false, isPaused: false,
-        daysPaidFor: termCost > 0 ? 90 : edu.duration
+        dailyTuition
       },
-      history: [...prev.history, `[Ngày ${prev.time}] Đã nhập học ${EDUCATION_LABELS[level]} (${type === 'Public' ? 'Công lập' : 'Dân lập'}). Đã đóng học phí kỳ 1: ${termCost.toLocaleString()} VND.`].slice(-50)
+      history: [...prev.history, `[Ngày ${prev.time}] Đã nhập học ${EDUCATION_LABELS[level]} (${type === 'Public' ? 'Công lập' : 'Dân lập'}). Phí nhập học (5%): ${enrollmentFee.toLocaleString()} VND. Học phí còn lại sẽ được trừ hằng ngày.`].slice(-50)
     }));
-    triggerMoneyChange(termCost, 'expense');
+    triggerMoneyChange(enrollmentFee, 'expense');
     showNotification(`Đã nhập học ${EDUCATION_LABELS[level]}!`);
   };
 
-  const payTuition = () => {
-    if (!life.activeEducation || life.activeEducation.status !== 'awaiting_tuition') return;
-    const { level, type, duration } = life.activeEducation;
-    const edu = EDUCATION_TYPES[level][type];
-    const totalTerms = Math.ceil(duration / 90);
-    const termCost = totalTerms > 0 ? Math.floor(edu.cost / totalTerms) : 0;
-    if (life.money < termCost) { showNotification(`Số dư không đủ để đóng học phí kỳ tiếp theo (${termCost.toLocaleString()}đ)!`); return; }
-
-    setLife(prev => ({
-      ...prev,
-      money: prev.money - termCost,
-      activeEducation: { ...prev.activeEducation!, status: 'studying', daysPaidFor: (prev.activeEducation!.daysPaidFor || 0) + 90 },
-      transactions: [...prev.transactions, { time: prev.time, amount: -termCost, description: `Đóng học phí ${EDUCATION_LABELS[level]}`, type: 'expense' }].slice(-30),
-      history: [...prev.history, `[Ngày ${prev.time}] Đã đóng học phí kỳ tiếp theo cho chương trình ${EDUCATION_LABELS[level]}: ${termCost.toLocaleString()}đ.`].slice(-50)
-    }));
-    triggerMoneyChange(termCost, 'expense');
-    showNotification("Đã đóng học phí thành công.");
-  };
 
   const toggleIntensiveStudy = () => {
     if (!life.activeEducation) return;
@@ -1239,7 +1240,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       scrollContainerRef, quizInputRef,
       showNotification, triggerMoneyChange, togglePause, dailyStats, netWorth, sortedJobs,
       validateApplyJob, applyJob, confirmApplyJob, startInterview, submitInterviewAnswer, resignJob, applyFreelance,
-      refreshFreelanceMarket, quitFreelance, startEducation, payTuition, toggleIntensiveStudy,
+      refreshFreelanceMarket, quitFreelance, startEducation, toggleIntensiveStudy,
       toggleEducationPause, startLearningSkill, buyAsset, sellAsset, readBook,
       setLifestyleLevel, handleEventOption, closeEventResult, takeEducationExam, retakeEducationExam,
       bribeEducationExam, takeSkillExam, retakeSkillExam, bribeSkillExam, bribeHSExam, submitHSExamAnswer,

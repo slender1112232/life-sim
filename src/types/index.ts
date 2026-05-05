@@ -44,6 +44,7 @@ export interface ActiveEducation {
   isIntensive?: boolean;
   examFinishTime?: number;
   resultWaitDays?: number;
+  dailyTuition?: number;
 }
 
 export interface PartTimeJob {
