@@ -994,14 +994,44 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const setLifestyleLevel = (type: 'food' | 'transport' | 'rent', level: number) => {
-    setLife(prev => {
-      const field = type === 'food' ? 'foodLevel' : type === 'transport' ? 'transportLevel' : 'rentLevel';
-      return {
-        ...prev,
-        lifestyle: { ...prev.lifestyle, [field]: level },
-        history: [...prev.history, `[Ngày ${prev.time}] Đã điều chỉnh mức sống ${type === 'food' ? 'Ăn uống' : type === 'transport' ? 'Di chuyển' : 'Nhà ở'} lên mức mới.`].slice(-50)
-      };
-    });
+    const field = type === 'food' ? 'foodLevel' : type === 'transport' ? 'transportLevel' : 'rentLevel';
+    const currentLevel = life.lifestyle[field];
+
+    // Downgrade detection
+    if (life.currentJob && life.currentJob.requiredLifestyle) {
+      const requirement = life.currentJob.requiredLifestyle[type] || 0;
+      if (level < requirement && level < currentLevel) {
+        // Humorous messages
+        const messages = {
+          food: "Sếp vô tình thấy bạn ăn mì gói: 'Lương tôi trả cậu hẻo thế sao? Hay là cậu không còn tâm huyết với hình ảnh chuyên nghiệp của công ty nữa?'. Nếu tiếp tục sống kham khổ, bạn sẽ bị đuổi việc ngay lập tức!",
+          transport: "Đồng nghiệp thấy bạn đi xe đạp: 'Này, cậu đang làm gương xấu cho cả team đấy à? Một lãnh đạo mà đi xe này thì khách hàng nhìn vào họ nghĩ gì?'. Giữ lối sống này đồng nghĩa với việc chấp nhận thôi việc.",
+          rent: "Chủ tịch nghe tin bạn chuyển về khu ổ chuột: 'Uy tín của tập đoàn đang bị cậu bôi nhọ đấy. Một quản lý cao cấp không thể sống ở nơi như vậy được!'. Bạn có chắc muốn đánh đổi sự nghiệp lấy sự tiết kiệm này không?"
+        };
+
+        setConfirmDialog({
+          title: "Cảnh báo Lối sống",
+          message: messages[type],
+          onConfirm: () => {
+            setLife(prev => ({
+              ...prev,
+              lifestyle: { ...prev.lifestyle, [field]: level },
+              currentJob: null,
+              jobProgress: 0,
+              history: [...prev.history, `[Ngày ${prev.time}] BỊ ĐUỔI VIỆC! Bạn đã bị sa thải vì duy trì mức sống thấp hơn yêu cầu của vị trí ${prev.currentJob?.name}.`].slice(-50)
+            }));
+            showNotification("Bạn đã bị sa thải vì lối sống không phù hợp!");
+            setConfirmDialog(null);
+          }
+        });
+        return;
+      }
+    }
+
+    setLife(prev => ({
+      ...prev,
+      lifestyle: { ...prev.lifestyle, [field]: level },
+      history: [...prev.history, `[Ngày ${prev.time}] Đã điều chỉnh mức sống ${type === 'food' ? 'Ăn uống' : type === 'transport' ? 'Di chuyển' : 'Nhà ở'} lên mức mới.`].slice(-50)
+    }));
   };
 
   const handleEventOption = (option: EventOption) => {
