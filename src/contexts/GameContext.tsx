@@ -946,6 +946,50 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const assetIdx = parseInt(id);
     const asset = life.assets[assetIdx];
     if (!asset) return;
+
+    // Check if selling this asset causes a lifestyle violation for current job
+    if (life.currentJob) {
+      let potentialRentLevel = life.lifestyle.rentLevel;
+      let potentialTransportLevel = life.lifestyle.transportLevel;
+
+      if (asset.type === 'House') {
+        potentialRentLevel = life.lifestyle.hasBeenKickedOut ? 2 : 0;
+      }
+      if (asset.type.startsWith('Vehicle_')) {
+        const remainingVehicles = life.assets.filter((a, i) => i !== assetIdx && a.type.startsWith('Vehicle_'));
+        if (remainingVehicles.length === 0) potentialTransportLevel = 0;
+      }
+
+      const reqRent = life.currentJob.requiredLifestyle?.rent || 0;
+      const reqTrans = life.currentJob.requiredLifestyle?.transport || 0;
+      const isRequiredAsset = life.currentJob.requiredAssetTypes?.includes(asset.type);
+
+      if (potentialRentLevel < reqRent || potentialTransportLevel < reqTrans || isRequiredAsset) {
+        setConfirmDialog({
+          title: "Cảnh báo Tài sản & Sự nghiệp",
+          message: `Việc bán ${asset.name} sẽ khiến mức sống của bạn tụt xuống thấp hơn yêu cầu của vị trí ${life.currentJob.name}. Sếp và đồng nghiệp sẽ coi thường và bạn chắc chắn sẽ bị sa thải. Bạn vẫn muốn bán chứ?`,
+          onConfirm: () => {
+            const refund = Math.floor(asset.price * 0.7);
+            setLife(prev => {
+              const newState = { ...prev };
+              newState.money += refund;
+              if (asset.type === 'House') newState.lifestyle.rentLevel = potentialRentLevel;
+              if (asset.type.startsWith('Vehicle_')) newState.lifestyle.transportLevel = potentialTransportLevel;
+              newState.assets = prev.assets.filter((_, idx) => idx !== assetIdx);
+              newState.currentJob = null;
+              newState.jobProgress = 0;
+              newState.transactions = [...prev.transactions, { time: prev.time, amount: refund, description: `Bán tháo ${asset.name} (Chấp nhận mất việc)`, type: 'income' }].slice(-30);
+              newState.history = [...prev.history, `[Ngày ${prev.time}] BỊ SA THẢI! Bạn đã bán đi tài sản/nhà cửa cần thiết cho vị trí công việc, dẫn đến việc mất uy tín và bị đuổi việc.`].slice(-50);
+              return newState;
+            });
+            showNotification(`Đã bán ${asset.name} và bạn cũng đã mất việc!`);
+            setConfirmDialog(null);
+          }
+        });
+        return;
+      }
+    }
+
     const refund = Math.floor(asset.price * 0.7);
     setLife(prev => {
       const newState = { ...prev };
