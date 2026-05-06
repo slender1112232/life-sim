@@ -89,28 +89,30 @@ export const EDUCATION_TYPES: Record<EducationLevel, Record<'Public' | 'Private'
 
 export const MAJORS = {
   Vocational: [
-    { id: 'voc_electric', name: 'Sửa chữa điện lạnh', skillEarned: 'electric_repair' },
+    { id: 'voc_electric', name: 'Kỹ thuật điện', skillEarned: 'electric_repair' },
     { id: 'voc_auto', name: 'Cơ khí ô tô', skillEarned: 'auto_mechanic' },
-    { id: 'voc_chef', name: 'Bếp trưởng nhà hàng', skillEarned: 'professional_chef' },
-    { id: 'voc_tailor', name: 'Thiết kế thời trang & May mặc', skillEarned: 'tailoring' },
-    { id: 'voc_beauty', name: 'Chăm sóc sắc đẹp (Spa)', skillEarned: 'beauty_spa' },
+    { id: 'voc_chef', name: 'Kỹ thuật chế biến món ăn', skillEarned: 'professional_chef' },
+    { id: 'voc_tailor', name: 'May mặc & Thời trang', skillEarned: 'tailoring' },
+    { id: 'voc_beauty', name: 'Chăm sóc sắc đẹp', skillEarned: 'beauty_spa' },
   ],
   University: [
-    { id: 'uni_cs', name: 'Khoa học máy tính', skillEarned: 'coding_fullstack' },
-    { id: 'uni_finance', name: 'Tài chính ngân hàng', skillEarned: 'finance_mgmt' },
+    { id: 'uni_cs', name: 'Khoa học máy tính', skillEarned: 'coding_logic' },
+    { id: 'uni_finance', name: 'Tài chính ngân hàng', skillEarned: 'office_pro' },
     { id: 'uni_accounting', name: 'Kế toán kiểm toán', skillEarned: 'office_pro' },
-    { id: 'uni_marketing', name: 'Marketing & Truyền thông', skillEarned: 'marketing_digital' },
-    { id: 'uni_law', name: 'Luật kinh tế', skillEarned: 'legal_advice' },
+    { id: 'uni_marketing', name: 'Marketing & Truyền thông', skillEarned: 'office_pro' },
+    { id: 'uni_law', name: 'Luật học', skillEarned: 'office_pro' },
     { id: 'uni_med', name: 'Y đa khoa', skillEarned: 'medical_basic' },
-    { id: 'uni_arch', name: 'Kiến trúc & Quy hoạch', skillEarned: 'arch_design' },
-    { id: 'uni_management', name: 'Quản trị kinh doanh (MBA)', skillEarned: 'management_mba' },
+    { id: 'uni_arch', name: 'Kiến trúc', skillEarned: 'office_pro' },
+    { id: 'uni_management', name: 'Quản trị kinh doanh', skillEarned: 'office_basic' },
   ],
   PHD: [
     { id: 'phd_data', name: 'Tiến sĩ Khoa học dữ liệu', skillEarned: 'coding_fullstack' },
-    { id: 'phd_physics', name: 'Tiến sĩ Vật lý lượng tử', skillEarned: 'coding_fullstack' },
     { id: 'phd_econ', name: 'Tiến sĩ Kinh tế học', skillEarned: 'advanced_finance' },
     { id: 'phd_medicine', name: 'Tiến sĩ Y khoa chuyên sâu', skillEarned: 'medical_license' },
     { id: 'phd_mba', name: 'Tiến sĩ Quản trị cấp cao', skillEarned: 'management_mba' },
+    { id: 'phd_law', name: 'Tiến sĩ Luật học', skillEarned: 'legal_advice' },
+    { id: 'phd_arch', name: 'Tiến sĩ Kiến trúc sư', skillEarned: 'arch_design' },
+    { id: 'phd_art', name: 'Tiến sĩ Nghệ thuật & Thiết kế', skillEarned: 'design_graphic' },
   ]
 };
 

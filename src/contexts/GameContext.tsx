@@ -585,18 +585,30 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         }
 
-        if (newState.currentJob || newState.currentPartTime) {
-          const currentJobObj = newState.currentJob || newState.currentPartTime;
-          if (currentJobObj) {
-            const currentJobKey = newState.currentJob ? currentJobObj.id : currentJobObj.name;
-            const currentExp = (newState.jobExperience[currentJobKey] || 0) + 1;
-            newState.jobExperience = { ...newState.jobExperience, [currentJobKey]: currentExp };
-            if (currentJobObj.rewardSkill && currentExp === currentJobObj.daysToReward && !newState.skills.includes(currentJobObj.rewardSkill)) {
-              const rewardedSkillObj = SKILLS.find(s => s.id === currentJobObj.rewardSkill);
-              if (rewardedSkillObj) {
-                newState.skills = [...newState.skills, currentJobObj.rewardSkill];
-                newState.history = [...newState.history, `[Ngày ${newTime}] Chúc mừng! Bạn đã nắm vững công việc "${currentJobObj.name}" và học được kỹ năng: ${rewardedSkillObj.name}!`].slice(-50);
-              }
+        // Update experience for full-time job
+        if (newState.currentJob) {
+          const currentExp = (newState.jobExperience[newState.currentJob.id] || 0) + 1;
+          newState.jobExperience = { ...newState.jobExperience, [newState.currentJob.id]: currentExp };
+          
+          if (newState.currentJob.rewardSkill && currentExp === newState.currentJob.daysToReward && !newState.skills.includes(newState.currentJob.rewardSkill)) {
+            const rewardedSkillObj = SKILLS.find(s => s.id === newState.currentJob!.rewardSkill);
+            if (rewardedSkillObj) {
+              newState.skills = [...newState.skills, newState.currentJob.rewardSkill];
+              newState.history = [...newState.history, `[Ngày ${newTime}] Chúc mừng! Bạn đã nắm vững công việc "${newState.currentJob.name}" và học được kỹ năng: ${rewardedSkillObj.name}!`].slice(-50);
+            }
+          }
+        }
+
+        // Update experience for part-time job
+        if (newState.currentPartTime) {
+          const currentExp = (newState.jobExperience[newState.currentPartTime.name] || 0) + 1;
+          newState.jobExperience = { ...newState.jobExperience, [newState.currentPartTime.name]: currentExp };
+          
+          if (newState.currentPartTime.rewardSkill && currentExp === newState.currentPartTime.daysToReward && !newState.skills.includes(newState.currentPartTime.rewardSkill)) {
+            const rewardedSkillObj = SKILLS.find(s => s.id === newState.currentPartTime!.rewardSkill);
+            if (rewardedSkillObj) {
+              newState.skills = [...newState.skills, newState.currentPartTime.rewardSkill];
+              newState.history = [...newState.history, `[Ngày ${newTime}] Chúc mừng! Bạn đã nắm vững công việc "${newState.currentPartTime.name}" và học được kỹ năng: ${rewardedSkillObj.name}!`].slice(-50);
             }
           }
         }
@@ -630,6 +642,16 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (life.money < fee) { showNotification(`Không đủ tiền nộp lệ phí ứng tuyển (${fee.toLocaleString()}đ)!`); return false; }
     const eduRanks: Record<EducationLevel, number> = { 'JuniorHigh': 0, 'Highschool': 1, 'Vocational': 2, 'University': 3, 'PHD': 4 };
     if (eduRanks[life.education] < eduRanks[job.requiredEducation]) { showNotification("Bằng cấp của bạn không đáp ứng yêu cầu của vị trí này!"); return false; }
+    
+    if (job.requiredJobId) {
+      const exp = life.jobExperience[job.requiredJobId] || 0;
+      if (exp < (job.requiredJobDays || 0)) {
+        const reqJobName = JOBS.find(j => j.id === job.requiredJobId)?.name || job.requiredJobId;
+        showNotification(`Vị trí này yêu cầu ít nhất ${job.requiredJobDays} ngày kinh nghiệm tại vị trí: ${reqJobName}`);
+        return false;
+      }
+    }
+
     if (life.activeEducation && !life.activeEducation.isPaused) { showNotification("Bạn đang đi học. Vui lòng Tạm dừng / Bảo lưu chương trình học trước khi ứng tuyển!"); return false; }
 
     return true; 

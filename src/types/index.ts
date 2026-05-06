@@ -17,6 +17,8 @@ export interface Career {
   applicationFee?: number;
   rewardSkill?: string;
   daysToReward?: number;
+  requiredJobId?: string;
+  requiredJobDays?: number;
 }
 
 export interface LifeAsset {
