@@ -46,6 +46,7 @@ export const INITIAL_LIFE_STATE: LifeState = {
   isPaused: false,
   autoFreelance: false,
   isRetired: false,
+  jobProgress: 0,
 };
 
 export const TICK_INTERVAL = 1000; // 1 giây mỗi tick

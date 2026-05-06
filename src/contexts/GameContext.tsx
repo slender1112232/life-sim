@@ -99,6 +99,7 @@ interface GameContextType {
   retakeJobInterview: () => void;
   dismissJobApplication: () => void;
   withdrawEducation: () => void;
+  requestPromotion: () => void;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -240,7 +241,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [life.availablePartTimeJobs, life.skills, life.assets, freelanceSort, showOnlyQualified]);
 
   const sortedJobs = useMemo(() => {
-    let result = [...JOBS];
+    let result = JOBS.filter(j => !j.requiredJobId);
     if (jobEduFilter !== 'All') {
       result = result.filter(j => j.requiredEducation === jobEduFilter);
     }
@@ -573,6 +574,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
             }
             if (app.status === 'accepted' && newTime >= (app.scheduledStartTime || 0)) {
               newState.currentJob = job;
+              newState.jobProgress = 0; // Reset progress for the new job
               newState.lifestyle = {
                 ...newState.lifestyle,
                 hasBeenKickedOut: true,
@@ -585,11 +587,22 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         }
 
-        // Update experience for full-time job
+        // Update experience and progress for full-time job
         if (newState.currentJob) {
           const currentExp = (newState.jobExperience[newState.currentJob.id] || 0) + 1;
           newState.jobExperience = { ...newState.jobExperience, [newState.currentJob.id]: currentExp };
           
+          // Calculate job progress gain influenced by EQ and Target Job Tenure
+          if (newState.currentJob.nextJobId) {
+            const nextJob = JOBS.find(j => j.id === newState.currentJob.nextJobId);
+            if (nextJob) {
+              const reqDays = nextJob.requiredJobDays || 100;
+              const eqFactor = Math.max(0.1, newState.eq / 100);
+              const progressGain = (100 / reqDays) * eqFactor;
+              newState.jobProgress = Math.min(100, (newState.jobProgress || 0) + progressGain);
+            }
+          }
+
           if (newState.currentJob.rewardSkill && currentExp === newState.currentJob.daysToReward && !newState.skills.includes(newState.currentJob.rewardSkill)) {
             const rewardedSkillObj = SKILLS.find(s => s.id === newState.currentJob!.rewardSkill);
             if (rewardedSkillObj) {
@@ -653,6 +666,22 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     if (life.activeEducation && !life.activeEducation.isPaused) { showNotification("Bạn đang đi học. Vui lòng Tạm dừng / Bảo lưu chương trình học trước khi ứng tuyển!"); return false; }
+
+    // Lifestyle check
+    if (job.requiredLifestyle) {
+      if (job.requiredLifestyle.food && life.lifestyle.foodLevel < job.requiredLifestyle.food) {
+        showNotification(`Vị trí này yêu cầu mức ăn uống tối thiểu: ${FOOD_LEVELS[job.requiredLifestyle.food].name}!`);
+        return false;
+      }
+      if (job.requiredLifestyle.rent && life.lifestyle.rentLevel < job.requiredLifestyle.rent) {
+        showNotification(`Vị trí này yêu cầu mức chỗ ở tối thiểu: ${RENT_LEVELS[job.requiredLifestyle.rent].name}!`);
+        return false;
+      }
+      if (job.requiredLifestyle.transport && life.lifestyle.transportLevel < job.requiredLifestyle.transport) {
+        showNotification(`Vị trí này yêu cầu phương tiện di chuyển tối thiểu: ${TRANSPORT_LEVELS[job.requiredLifestyle.transport].name}!`);
+        return false;
+      }
+    }
 
     return true; 
   };
@@ -762,6 +791,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setLife(prev => ({
       ...prev,
       currentJob: null,
+      jobProgress: 0,
       history: [...prev.history, `[Ngày ${prev.time}] Bạn đã nghỉ việc tại ${jobName}.`].slice(-50)
     }));
     showNotification("Đã nghỉ việc.");
@@ -1213,6 +1243,74 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const requestPromotion = () => {
+    if (!life.currentJob || !life.currentJob.nextJobId) return;
+    if (life.jobProgress < 100) {
+      showNotification(`Cần đạt 100% thâm niên để thăng chức! (Hiện tại: ${Math.floor(life.jobProgress)}%)`);
+      return;
+    }
+    
+    const nextJob = JOBS.find(j => j.id === life.currentJob!.nextJobId);
+    if (!nextJob) return;
+
+    // Check tenure (as safety)
+    const currentExp = life.jobExperience[life.currentJob.id] || 0;
+    if (currentExp < (nextJob.requiredJobDays || 0)) {
+      showNotification(`Cần thêm ${ (nextJob.requiredJobDays || 0) - currentExp } ngày kinh nghiệm để thăng chức!`);
+      return;
+    }
+
+    // Check skills
+    if (nextJob.requiredSkill && !life.skills.includes(nextJob.requiredSkill)) {
+      showNotification(`Không thể thăng chức! Bạn thiếu kỹ năng: ${SKILLS.find(s => s.id === nextJob.requiredSkill)?.name}`);
+      return;
+    }
+    
+    // Check assets
+    if (nextJob.requiredAssetTypes && nextJob.requiredAssetTypes.length > 0) {
+      const missingAssets = nextJob.requiredAssetTypes.filter(
+        type => !life.assets.some(a => a.type === type)
+      );
+      if (missingAssets.length > 0) {
+        showNotification(`Vị trí này yêu cầu các tài sản sau: ${missingAssets.join(', ')}`);
+        return;
+      }
+    }
+
+    // Check education
+    if (nextJob.requiredEducation) {
+      const eduRanks: Record<EducationLevel, number> = { 'JuniorHigh': 0, 'Highschool': 1, 'Vocational': 2, 'University': 3, 'PHD': 4 };
+      if (eduRanks[life.education] < eduRanks[nextJob.requiredEducation]) {
+        showNotification(`Cần bằng cấp ${EDUCATION_LABELS[nextJob.requiredEducation]} để lên vị trí này!`);
+        return;
+      }
+    }
+
+    // Check lifestyle
+    if (nextJob.requiredLifestyle) {
+      if (nextJob.requiredLifestyle.food && life.lifestyle.foodLevel < nextJob.requiredLifestyle.food) {
+        showNotification(`Vị trí mới yêu cầu mức ăn uống tối thiểu: ${FOOD_LEVELS[nextJob.requiredLifestyle.food].name}!`);
+        return;
+      }
+      if (nextJob.requiredLifestyle.rent && life.lifestyle.rentLevel < nextJob.requiredLifestyle.rent) {
+        showNotification(`Vị trí mới yêu cầu mức chỗ ở tối thiểu: ${RENT_LEVELS[nextJob.requiredLifestyle.rent].name}!`);
+        return;
+      }
+      if (nextJob.requiredLifestyle.transport && life.lifestyle.transportLevel < nextJob.requiredLifestyle.transport) {
+        showNotification(`Vị trí mới yêu cầu mức di chuyển tối thiểu: ${TRANSPORT_LEVELS[nextJob.requiredLifestyle.transport].name}!`);
+        return;
+      }
+    }
+
+    setLife(prev => ({
+      ...prev,
+      currentJob: nextJob,
+      jobProgress: 0,
+      history: [...prev.history, `[Ngày ${prev.time}] CHÚC MỪNG! Bạn đã được thăng chức lên vị trí: ${nextJob.name} tại ${nextJob.company}.`].slice(-50)
+    }));
+    showNotification(`Chúc mừng! Bạn đã được thăng chức thành ${nextJob.name}!`);
+  };
+
   const withdrawEducation = () => {
     if (!life.activeEducation) return;
     setConfirmDialog({
@@ -1274,7 +1372,8 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setLifestyleLevel, handleEventOption, closeEventResult, takeEducationExam, retakeEducationExam,
       bribeEducationExam, takeSkillExam, retakeSkillExam, bribeSkillExam, bribeHSExam, submitHSExamAnswer,
       resetGame, finishQuiz, confirmDialog, setConfirmDialog, RETAKE_FEE,
-      retakeJobInterview, dismissJobApplication, withdrawEducation
+      retakeJobInterview, dismissJobApplication, withdrawEducation,
+      requestPromotion
     }}>
       {children}
     </GameContext.Provider>

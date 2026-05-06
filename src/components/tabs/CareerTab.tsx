@@ -5,7 +5,7 @@ import {
   GraduationCap, Award, Wallet, Shirt, Car as CarIcon, Home, Sparkles 
 } from 'lucide-react';
 import { useGame } from '../../contexts/GameContext';
-import { SKILLS, JOBS, BROKER_FEE } from '../../constants';
+import { SKILLS, JOBS, BROKER_FEE, FOOD_LEVELS, RENT_LEVELS, TRANSPORT_LEVELS } from '../../constants';
 import { EducationLevel } from '../../types';
 
 const EDU_RANKS: Record<EducationLevel, number> = { 'JuniorHigh': 0, 'Highschool': 1, 'Vocational': 2, 'University': 3, 'PHD': 4 };
@@ -16,7 +16,8 @@ const CareerTab: React.FC = () => {
     expandedCareerSection, setExpandedCareerSection, applyJob, applyFreelance,
     quitFreelance, startInterview, refreshFreelanceMarket, 
     freelanceSort, setFreelanceSort, showOnlyQualified, setShowOnlyQualified, sortedFreelanceJobs,
-    showNotification, setConfirmDialog, RETAKE_FEE, retakeJobInterview, dismissJobApplication, dailyStats
+    showNotification, setConfirmDialog, RETAKE_FEE, retakeJobInterview, dismissJobApplication, dailyStats,
+    requestPromotion, resignJob
   } = useGame();
 
   return (
@@ -31,43 +32,139 @@ const CareerTab: React.FC = () => {
       <div className="flex flex-col gap-4">
         {/* Main Job Status */}
         {life.currentJob ? (
-          <div className="bg-gradient-to-br from-blue-900/20 to-zinc-900/40 backdrop-blur-xl border border-blue-500/30 p-3 sm:p-4 rounded-2xl shadow-xl flex items-center gap-3 sm:gap-4 group relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 blur-[50px] rounded-full -mr-16 -mt-16 group-hover:bg-blue-500/10 transition-all" />
-            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-500/10 rounded-xl flex items-center justify-center text-blue-400 flex-shrink-0 relative z-10">
-              <Briefcase className="w-5 h-5 sm:w-6 sm:h-6" />
+          <div className="flex flex-col gap-2">
+            <div className="bg-gradient-to-br from-blue-900/20 to-zinc-900/40 backdrop-blur-xl border border-blue-500/30 p-3 sm:p-4 rounded-2xl shadow-xl flex items-center gap-3 sm:gap-4 group relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 blur-[50px] rounded-full -mr-16 -mt-16 group-hover:bg-blue-500/10 transition-all" />
+              <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-500/10 rounded-xl flex items-center justify-center text-blue-400 flex-shrink-0 relative z-10">
+                <Briefcase className="w-5 h-5 sm:w-6 sm:h-6" />
+              </div>
+              <div className="flex-1 min-w-0 relative z-10">
+                <h3 className="text-base sm:text-lg font-black text-white truncate leading-tight">{life.currentJob.name}</h3>
+                <p className="text-[9px] text-blue-400/80 font-bold uppercase tracking-wider mt-0.5">
+                  {life.currentJob.company} • Thâm niên {life.jobExperience[life.currentJob.id] || 0} ngày
+                </p>
+              </div>
+              <div className="text-right flex flex-col items-end flex-shrink-0 relative z-10 px-1 sm:px-2">
+                <span className="text-[8px] text-slate-500 font-black uppercase mb-0.5 tracking-tighter">Thu nhập (Gross)</span>
+                <span className="text-base font-black text-emerald-400 font-mono">{dailyStats.jobGross.toLocaleString()}đ</span>
+                {(dailyStats.iqMultiplier > 1 || (1 + Math.max(0, (life.eq - 100) * 0.001) > 1)) && (
+                  <span className="text-[8px] text-blue-400 font-bold tracking-tight">Gồm thưởng IQ & EQ</span>
+                )}
+              </div>
+              <button
+                onClick={() => {
+                  setConfirmDialog({
+                    title: "Nghỉ việc",
+                    message: "Bạn có chắc chắn muốn thôi việc? Các quyền lợi và thâm niên sẽ bị mất.",
+                    onConfirm: () => {
+                      resignJob();
+                      setConfirmDialog(null);
+                    }
+                  });
+                }}
+                className="p-3 bg-red-500/10 hover:bg-red-500/20 text-red-500 rounded-xl transition-all relative z-10"
+              >
+                <RotateCcw className="w-4 h-4" />
+              </button>
             </div>
-            <div className="flex-1 min-w-0 relative z-10">
-              <h3 className="text-base sm:text-lg font-black text-white truncate leading-tight">{life.currentJob.name}</h3>
-              <p className="text-[9px] text-blue-400/80 font-bold uppercase tracking-wider mt-0.5">
-                Chính thức • Thâm niên {life.jobExperience[life.currentJob.id] || 0} ngày
-              </p>
-            </div>
-            <div className="text-right flex flex-col items-end flex-shrink-0 relative z-10 px-1 sm:px-2">
-              <span className="text-[8px] text-slate-500 font-black uppercase mb-0.5 tracking-tighter">Thu nhập (Gross)</span>
-              <span className="text-base font-black text-emerald-400 font-mono">{dailyStats.jobGross.toLocaleString()}đ</span>
-              {(dailyStats.iqMultiplier > 1 || (1 + Math.max(0, (life.eq - 100) * 0.001) > 1)) && (
-                <span className="text-[8px] text-blue-400 font-bold tracking-tight">Gồm thưởng IQ & EQ</span>
-              )}
-            </div>
-            <button
-              onClick={() => {
-                setConfirmDialog({
-                  title: "Nghỉ việc",
-                  message: "Bạn có chắc chắn muốn thôi việc? Các quyền lợi và thâm niên sẽ bị mất.",
-                  onConfirm: () => {
-                    setLife(prev => ({
-                      ...prev,
-                      currentJob: null,
-                      history: [...prev.history, `[Ngày ${prev.time}] Đã thôi việc tại ${prev.currentJob?.name}.`].slice(-50)
-                    }));
-                    setConfirmDialog(null);
+
+            {/* Promotion Progress */}
+            {life.currentJob.nextJobId && (
+              <motion.div 
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-zinc-900/60 backdrop-blur-xl border border-amber-500/20 p-4 rounded-2xl space-y-3 relative overflow-hidden"
+              >
+                <div className="absolute top-0 right-0 w-24 h-24 bg-amber-500/5 blur-[40px] rounded-full -mr-12 -mt-12" />
+                
+                <div className="flex justify-between items-center relative z-10">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-amber-400" />
+                    <span className="text-[10px] font-black text-white uppercase tracking-widest">Tiến độ thăng chức</span>
+                  </div>
+                  <span className="text-xs font-black text-amber-400 font-mono">{Math.floor(life.jobProgress || 0)}%</span>
+                </div>
+                
+                <div className="bg-white/5 h-2 rounded-full overflow-hidden relative z-10">
+                  <motion.div 
+                    initial={{ width: 0 }}
+                    animate={{ width: `${life.jobProgress || 0}%` }}
+                    className="h-full bg-gradient-to-r from-amber-600 to-yellow-400 shadow-[0_0_10px_rgba(251,191,36,0.3)]"
+                  />
+                </div>
+                
+                <div className="flex justify-between items-center relative z-10">
+                  <p className="text-[9px] text-slate-500 font-bold uppercase tracking-tight">
+                    {life.jobProgress >= 100 
+                      ? "Đã đủ thâm niên để thăng chức!" 
+                      : `Tốc độ thăng tiến (+${(Math.max(0.1, life.eq / 100)).toFixed(1)}%/ngày) phụ thuộc vào EQ`}
+                  </p>
+                  {life.jobProgress >= 100 && (
+                    <motion.button
+                      initial={{ scale: 0.9, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      whileHover={{ scale: 1.02 }}
+                      whileActive={{ scale: 0.98 }}
+                      onClick={requestPromotion}
+                      className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-black text-[9px] font-black uppercase tracking-widest rounded-lg shadow-lg shadow-amber-500/20 transition-all flex items-center gap-2"
+                    >
+                      <Award className="w-3.5 h-3.5" />
+                      Thăng chức ngay
+                    </motion.button>
+                  )}
+                </div>
+
+                {/* Missing Requirements List */}
+                {(() => {
+                  const nextJob = JOBS.find(j => j.id === life.currentJob!.nextJobId);
+                  if (!nextJob) return null;
+
+                  const missing = [];
+                  if (nextJob.requiredSkill && !life.skills.includes(nextJob.requiredSkill)) {
+                    missing.push(`Kỹ năng: ${SKILLS.find(s => s.id === nextJob.requiredSkill)?.name}`);
                   }
-                });
-              }}
-              className="p-3 bg-red-500/10 hover:bg-red-500/20 text-red-500 rounded-xl transition-all relative z-10"
-            >
-              <RotateCcw className="w-4 h-4" />
-            </button>
+                  if (nextJob.requiredLifestyle) {
+                    if (nextJob.requiredLifestyle.food && life.lifestyle.foodLevel < nextJob.requiredLifestyle.food) {
+                      missing.push(`Ăn uống: ${FOOD_LEVELS[nextJob.requiredLifestyle.food].name}`);
+                    }
+                    if (nextJob.requiredLifestyle.rent && life.lifestyle.rentLevel < nextJob.requiredLifestyle.rent) {
+                      missing.push(`Chỗ ở: ${RENT_LEVELS[nextJob.requiredLifestyle.rent].name}`);
+                    }
+                    if (nextJob.requiredLifestyle.transport && life.lifestyle.transportLevel < nextJob.requiredLifestyle.transport) {
+                      missing.push(`Di chuyển: ${TRANSPORT_LEVELS[nextJob.requiredLifestyle.transport].name}`);
+                    }
+                  }
+                  if (nextJob.requiredEducation && EDU_RANKS[life.education] < EDU_RANKS[nextJob.requiredEducation]) {
+                    missing.push(`Bằng cấp: ${nextJob.requiredEducation === 'PHD' ? 'Tiến sĩ' : 'Đại học'}`);
+                  }
+                  if (nextJob.requiredAssetTypes) {
+                    nextJob.requiredAssetTypes.forEach(type => {
+                      if (!life.assets.some(a => a.type === type)) {
+                        const label = type.startsWith('Apparel_Formal') ? 'Âu phục cao cấp' : 
+                                      type.startsWith('Vehicle_Car') ? 'Xe ô tô' :
+                                      type === 'House' ? 'Sở hữu nhà' : type;
+                        missing.push(`Cần có: ${label}`);
+                      }
+                    });
+                  }
+
+                  if (missing.length === 0) return null;
+
+                  return (
+                    <div className="pt-2 border-t border-white/5 relative z-10">
+                      <p className="text-[8px] text-slate-500 font-bold uppercase tracking-widest mb-1.5 opacity-60">Yêu cầu vị trí kế tiếp:</p>
+                      <div className="flex flex-wrap gap-2">
+                        {missing.map((m, i) => (
+                          <span key={i} className="text-[8px] px-2 py-0.5 bg-red-500/10 text-red-400 rounded-md border border-red-500/10 font-bold">
+                            {m}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()}
+              </motion.div>
+            )}
           </div>
         ) : (
           <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/5 p-4 rounded-2xl flex items-center gap-4 opacity-50">
@@ -398,7 +495,11 @@ const CareerTab: React.FC = () => {
                   {sortedJobs.map((job) => {
                     const isEduQualified = EDU_RANKS[life.education] >= EDU_RANKS[job.requiredEducation];
                     const hasSkill = !job.requiredSkill || life.skills.includes(job.requiredSkill);
-                    const isFullyQualified = isEduQualified && hasSkill;
+                    const hasAssets = !job.requiredAssetTypes || job.requiredAssetTypes.every(type => life.assets.some(a => a.type === type));
+                    const isFoodQualified = !job.requiredLifestyle?.food || life.lifestyle.foodLevel >= job.requiredLifestyle.food;
+                    const isRentQualified = !job.requiredLifestyle?.rent || life.lifestyle.rentLevel >= job.requiredLifestyle.rent;
+                    const isTransQualified = !job.requiredLifestyle?.transport || life.lifestyle.transportLevel >= job.requiredLifestyle.transport;
+                    const isFullyQualified = isEduQualified && hasSkill && hasAssets && isFoodQualified && isRentQualified && isTransQualified;
 
                     return (
                       <div
@@ -457,6 +558,32 @@ const CareerTab: React.FC = () => {
                               <Wallet className="w-3.5 h-3.5 text-slate-500" />
                               <span className="text-[10px] font-bold text-slate-400">
                                 Lệ phí: {job.applicationFee.toLocaleString()}đ
+                              </span>
+                            </div>
+                          )}
+
+                          {/* Lifestyle Requirements */}
+                          {job.requiredLifestyle?.food && (
+                            <div className="flex items-center gap-2">
+                              <Sparkles className={`w-3.5 h-3.5 ${life.lifestyle.foodLevel >= job.requiredLifestyle.food ? 'text-emerald-400' : 'text-red-400'}`} />
+                              <span className={`text-[10px] font-bold ${life.lifestyle.foodLevel >= job.requiredLifestyle.food ? 'text-slate-400' : 'text-red-400'}`}>
+                                Ăn uống: {FOOD_LEVELS[job.requiredLifestyle.food].name}
+                              </span>
+                            </div>
+                          )}
+                          {job.requiredLifestyle?.rent && (
+                            <div className="flex items-center gap-2">
+                              <Home className={`w-3.5 h-3.5 ${life.lifestyle.rentLevel >= job.requiredLifestyle.rent ? 'text-emerald-400' : 'text-red-400'}`} />
+                              <span className={`text-[10px] font-bold ${life.lifestyle.rentLevel >= job.requiredLifestyle.rent ? 'text-slate-400' : 'text-red-400'}`}>
+                                Chỗ ở: {RENT_LEVELS[job.requiredLifestyle.rent].name}
+                              </span>
+                            </div>
+                          )}
+                          {job.requiredLifestyle?.transport && (
+                            <div className="flex items-center gap-2">
+                              <CarIcon className={`w-3.5 h-3.5 ${life.lifestyle.transportLevel >= job.requiredLifestyle.transport ? 'text-emerald-400' : 'text-red-400'}`} />
+                              <span className={`text-[10px] font-bold ${life.lifestyle.transportLevel >= job.requiredLifestyle.transport ? 'text-slate-400' : 'text-red-400'}`}>
+                                Di chuyển: {TRANSPORT_LEVELS[job.requiredLifestyle.transport].name}
                               </span>
                             </div>
                           )}

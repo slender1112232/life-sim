@@ -19,6 +19,12 @@ export interface Career {
   daysToReward?: number;
   requiredJobId?: string;
   requiredJobDays?: number;
+  nextJobId?: string;
+  requiredLifestyle?: {
+    food?: number;
+    rent?: number;
+    transport?: number;
+  };
 }
 
 export interface LifeAsset {
@@ -164,6 +170,7 @@ export interface LifeState {
   isPaused: boolean;
   autoFreelance: boolean;
   isRetired: boolean;
+  jobProgress: number;
 }
 export interface FoodLevel {
   name: string;
