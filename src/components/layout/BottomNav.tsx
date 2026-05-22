@@ -1,5 +1,5 @@
 import React from 'react';
-import { User, Briefcase, GraduationCap, ShoppingBag } from 'lucide-react';
+import { User, Briefcase, GraduationCap, ShoppingBag, Building2 } from 'lucide-react';
 import { useGame } from '../../contexts/GameContext';
 
 const BottomNav: React.FC = () => {
@@ -27,6 +27,13 @@ const BottomNav: React.FC = () => {
       notifyType: life.pendingJobApplication?.status === 'interview_ready' ? 'critical' : (!life.currentJob && !life.currentPartTime) ? 'warning' : 'info'
     },
     { id: 'assets', label: 'Tài sản', icon: ShoppingBag },
+    {
+      id: 'realEstate',
+      label: 'BĐS',
+      icon: Building2,
+      notify: life.assets.some(asset => asset.type === 'House' && !!asset.rentalOffer),
+      notifyType: 'info'
+    },
   ];
 
   return (
@@ -69,7 +76,7 @@ const BottomNav: React.FC = () => {
                 style={{ minHeight: '48px' }}
               >
                 {/* MD3 Active Indicator Pill container */}
-                <div className={`relative px-5 py-1.5 rounded-full transition-all duration-200 ${
+                <div className={`relative px-4 py-1.5 rounded-full transition-all duration-200 ${
                   isActive 
                     ? 'bg-primary-500/15 text-primary-400 scale-105' 
                     : 'text-slate-400 hover:bg-white/5'

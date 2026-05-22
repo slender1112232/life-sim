@@ -23,8 +23,8 @@ import {
 interface GameContextType {
   life: LifeState;
   setLife: React.Dispatch<React.SetStateAction<LifeState>>;
-  activeTab: 'overview' | 'career' | 'activities' | 'library' | 'assets' | 'wiki';
-  setActiveTab: (tab: 'overview' | 'career' | 'activities' | 'library' | 'assets' | 'wiki') => void;
+  activeTab: 'overview' | 'career' | 'activities' | 'library' | 'assets' | 'realEstate' | 'wiki';
+  setActiveTab: (tab: 'overview' | 'career' | 'activities' | 'library' | 'assets' | 'realEstate' | 'wiki') => void;
   bookCategoryFilter: string;
   setBookCategoryFilter: (filter: string) => void;
   gamePhase: 'menu' | 'playing';
@@ -42,8 +42,8 @@ interface GameContextType {
   showOnlyQualified: boolean;
   setShowOnlyQualified: (val: boolean) => void;
   sortedFreelanceJobs: PartTimeJob[];
-  marketTab: 'Apparel' | 'Vehicle' | 'House';
-  setMarketTab: (tab: 'Apparel' | 'Vehicle' | 'House') => void;
+  marketTab: 'Apparel' | 'Vehicle';
+  setMarketTab: (tab: 'Apparel' | 'Vehicle') => void;
   jobEduFilter: EducationLevel | 'All';
   setJobEduFilter: (filter: EducationLevel | 'All') => void;
   notification: string | null;
@@ -127,7 +127,9 @@ const getPropertyConditionFactor = (condition = 100) => 0.65 + (Math.max(0, Math
 
 const calculatePropertyMarketValue = (asset: LifeAsset, time: number) => {
   const baseValue = asset.marketBaseValue || asset.purchasePrice || asset.price;
-  return roundMoney(baseValue * getRealEstateMarketIndex(time) * getPropertyConditionFactor(asset.condition) * (1 + (asset.renovationBoost || 0)));
+  const monthsElapsed = Math.max(0, Math.floor((time - (asset.purchaseTime || 1)) / 30));
+  const growthFactor = Math.pow(1 + REAL_ESTATE_MONTHLY_GROWTH, monthsElapsed);
+  return roundMoney(baseValue * growthFactor * getPropertyConditionFactor(asset.condition) * (1 + (asset.renovationBoost || 0)));
 };
 
 const calculateMonthlyMarketRent = (asset: LifeAsset, time: number) => {
@@ -191,7 +193,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   });
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'career' | 'activities' | 'library' | 'assets' | 'wiki'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'career' | 'activities' | 'library' | 'assets' | 'realEstate' | 'wiki'>('overview');
   const [bookCategoryFilter, setBookCategoryFilter] = useState<string>('All');
   const [gamePhase, setGamePhase] = useState<'menu' | 'playing'>('menu');
   const [menuStep, setMenuStep] = useState<number>(0); 
@@ -200,7 +202,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [jobSort, setJobSort] = useState<'salary' | 'fee' | 'education'>('salary');
   const [freelanceSort, setFreelanceSort] = useState<'default' | 'salary'>('default');
   const [showOnlyQualified, setShowOnlyQualified] = useState<boolean>(false);
-  const [marketTab, setMarketTab] = useState<'Apparel' | 'Vehicle' | 'House'>('Apparel');
+  const [marketTab, setMarketTab] = useState<'Apparel' | 'Vehicle'>('Apparel');
   const [jobEduFilter, setJobEduFilter] = useState<EducationLevel | 'All'>('All');
   const [notification, setNotification] = useState<string | null>(null);
   const [quizAnswers, setQuizAnswers] = useState<string[]>([]);
@@ -1099,8 +1101,9 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const ownedAsset: LifeAsset = {
         ...target,
         purchasePrice,
+        purchaseTime: prev.time,
         marketBaseValue: purchasePrice,
-        marketValue: calculatePropertyMarketValue(target, prev.time),
+        marketValue: calculatePropertyMarketValue({ ...target, purchaseTime: prev.time, marketBaseValue: purchasePrice }, prev.time),
         condition: target.condition ?? 100,
         renovationBoost: target.renovationBoost || 0,
         isListedForRent: false,

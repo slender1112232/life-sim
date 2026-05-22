@@ -43,6 +43,7 @@ export interface LifeAsset {
   propertyKind?: string;
   marketTag?: 'good' | 'fair' | 'overpriced';
   purchasePrice?: number;
+  purchaseTime?: number;
   marketBaseValue?: number;
   marketValue?: number;
   condition?: number;
@@ -218,19 +219,6 @@ export interface LifeState {
   readBookNames: string[];
   activeEvent: RandomEvent | null;
   eventResult: { message: string; event: RandomEvent; confirmText?: string } | null;
-  lastTransaction: { amount: number, time: number, type: 'income' | 'expense' } | null;
-  lastIncomeSurplus: number;
-  isPaused: boolean;
-  autoFreelance: boolean;
-  isRetired: boolean;
-  jobProgress: number;
-  tuitionDebt: number;
-}
-export interface FoodLevel {
-  name: string;
-  cost: number;
-  availability: 'always' | 'family_only' | 'independent_only';
-  buffDesc: string;
 }
 
 export interface RentLevel {

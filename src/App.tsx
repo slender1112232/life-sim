@@ -11,6 +11,7 @@ import OverviewTab from './components/tabs/OverviewTab';
 import CareerTab from './components/tabs/CareerTab';
 import EducationTab from './components/tabs/EducationTab';
 import AssetsTab from './components/tabs/AssetsTab';
+import RealEstateTab from './components/tabs/RealEstateTab';
 import WikiTab from './components/tabs/WikiTab';
 
 // Modal components
@@ -83,6 +84,7 @@ export default function App() {
                 {activeTab === 'activities' && <EducationTab key="activities" />}
                 {activeTab === 'career' && <CareerTab key="career" />}
                 {activeTab === 'assets' && <AssetsTab key="assets" />}
+                {activeTab === 'realEstate' && <RealEstateTab key="realEstate" />}
               </AnimatePresence>
             </div>
 
