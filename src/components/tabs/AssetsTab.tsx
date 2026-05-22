@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { useGame } from '../../contexts/GameContext';
 import { 
-  TRANSPORT_LEVELS, FOOD_LEVELS, RENT_LEVELS, ASSETS_MARKET 
+  TRANSPORT_LEVELS, FOOD_LEVELS, RENT_LEVELS, ASSETS_MARKET, READ_BOOK_ENERGY_COST
 } from '../../constants';
 import { FoodLevel, RentLevel, TransportLevel } from '../../types';
 
@@ -430,6 +430,8 @@ const AssetsTab: React.FC = () => {
       inventoryTab === 'Vehicle' ? 'Phương tiện' :
       'Nhà đất & Bất động sản';
 
+    const hasActiveReading = books.some(item => item.asset.isReading);
+
     const tabIcons = {
       Book: BookOpen,
       Apparel: Shirt,
@@ -489,12 +491,20 @@ const AssetsTab: React.FC = () => {
           ) : (
             <div className="grid grid-cols-1 gap-2">
               {currentTabItems.map(({ asset, idx }) => {
+                const hasReadEnergy = life.energy >= READ_BOOK_ENERGY_COST;
+                const isReading = !!asset.isReading;
+                const isBookBlocked = inventoryTab === 'Book' && hasActiveReading && !isReading;
+                const readingProgress = Math.min(100, Math.max(0, Math.round(asset.readingProgress || 0)));
                 return (
                   <div
                     key={idx}
-                    className="p-3 bg-white/[0.03] border border-white/5 rounded-xl flex items-center justify-between shadow-md hover:bg-white/[0.05] transition-all"
+                    className={`p-3 border rounded-xl flex items-center justify-between gap-3 shadow-md transition-all ${
+                      isReading
+                        ? 'bg-indigo-500/[0.06] border-indigo-500/25'
+                        : 'bg-white/[0.03] border-white/5 hover:bg-white/[0.05]'
+                    }`}
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 flex-1 min-w-0">
                       <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
                         inventoryTab === 'Book' ? 'bg-indigo-500/10 text-indigo-400' :
                         inventoryTab === 'Apparel' ? 'bg-purple-500/10 text-purple-400' :
@@ -506,27 +516,68 @@ const AssetsTab: React.FC = () => {
                         {inventoryTab === 'Vehicle' && <CarIcon className="w-5 h-5" />}
                         {inventoryTab === 'House' && <Home className="w-5 h-5" />}
                       </div>
-                      <div>
-                        <h4 className="text-xs font-bold text-white leading-tight">{asset.name}</h4>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <h4 className="text-xs font-bold text-white leading-tight truncate">{asset.name}</h4>
+                          {isReading && (
+                            <span className="px-1.5 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300 border border-indigo-500/20 text-[7px] font-black uppercase tracking-wider shrink-0">
+                              Đang đọc
+                            </span>
+                          )}
+                        </div>
                         <p className="text-[9px] text-slate-500 font-bold uppercase tracking-wider mt-0.5">
-                          {currentTabLabel}
+                          {isReading ? `${readingProgress}% hoàn thành` : currentTabLabel}
                         </p>
+                        {isReading && (
+                          <div className="mt-2 space-y-1">
+                            <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
+                              <div
+                                className="h-full bg-indigo-500 rounded-full transition-all"
+                                style={{ width: `${readingProgress}%` }}
+                              />
+                            </div>
+                            <div className="flex justify-between text-[8px] text-slate-500 font-bold uppercase tracking-wider">
+                              <span>Tiến độ</span>
+                              <span>{readingProgress}%</span>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 shrink-0">
                       {inventoryTab === 'Book' && (
                         <button
                           onClick={() => readBook(idx.toString())}
-                          className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-[9px] font-black uppercase tracking-wider transition-colors active:scale-95"
+                          disabled={isReading || isBookBlocked || !hasReadEnergy}
+                          className={`px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-wider transition-colors ${
+                            isReading || isBookBlocked || !hasReadEnergy
+                              ? 'relative bg-white/5 text-transparent cursor-not-allowed'
+                              : 'bg-indigo-600 hover:bg-indigo-700 text-white active:scale-95'
+                          }`}
                         >
-                          Đọc sách
+                          {(isReading || isBookBlocked || !hasReadEnergy) && (
+                            <span className="absolute inset-0 flex items-center justify-center text-slate-600">
+                              {isReading ? 'Đang đọc' : isBookBlocked ? 'Bận' : 'Quá mệt'}
+                            </span>
+                          )}
+                          {hasReadEnergy ? 'Đọc sách' : 'Quá mệt'}
                         </button>
                       )}
                       <button
                         onClick={() => sellAsset(idx.toString())}
-                        className="px-3 py-1.5 bg-zinc-850 hover:bg-red-500/20 hover:text-red-400 border border-white/5 text-orange-400 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all flex items-center gap-1 active:scale-95"
+                        disabled={isReading}
+                        className={`px-3 py-1.5 border border-white/5 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all flex items-center gap-1 ${
+                          isReading
+                            ? 'relative bg-white/5 text-transparent cursor-not-allowed'
+                            : 'bg-zinc-850 hover:bg-red-500/20 hover:text-red-400 text-orange-400 active:scale-95'
+                        }`}
                       >
+                        {isReading && (
+                          <span className="absolute inset-0 flex items-center justify-center text-slate-600">
+                            Khóa
+                          </span>
+                        )}
                         <Wallet className="w-3 h-3" />
                         Bán ({(asset.price * 0.7).toLocaleString()}đ)
                       </button>

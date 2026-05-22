@@ -5,7 +5,7 @@ import {
   Wallet, AlertTriangle, Briefcase, XCircle, ChevronRight, Check, BookOpen
 } from 'lucide-react';
 import { useGame } from '../../contexts/GameContext';
-import { EDUCATION_LABELS, MAJORS, SKILLS } from '../../constants';
+import { EDUCATION_LABELS, MAJORS, SKILLS, INTENSIVE_STUDY_DAILY_ENERGY_COST } from '../../constants';
 import { EducationLevel, EducationType } from '../../types';
 import { getStudySpeed } from '../../utils/gameHelpers';
 import { formatSemester } from '../../utils/formatters';
@@ -34,6 +34,7 @@ const EducationTab: React.FC = () => {
 
   const studySpeed = getStudySpeed(life);
   const currentSpeed = studySpeed * (life.activeEducation?.isIntensive ? 2 : 1);
+  const canToggleIntensiveOn = !life.activeEducation || life.activeEducation.isIntensive || life.energy >= INTENSIVE_STUDY_DAILY_ENERGY_COST;
   const daysRemaining = life.activeEducation ? Math.ceil((life.activeEducation.duration - (life.activeEducation.totalDaysStudied || 0)) / currentSpeed) : 0;
 
   const getMajorName = (majorId?: string) => {
@@ -157,12 +158,14 @@ const EducationTab: React.FC = () => {
                   className={`flex flex-col items-center justify-center p-2 rounded-xl border transition-all text-center ${
                     life.activeEducation.isIntensive 
                       ? 'bg-blue-600 border-blue-500 text-white shadow-md' 
-                      : 'bg-white/5 border-white/10 text-slate-400 hover:text-white'
+                      : canToggleIntensiveOn
+                        ? 'bg-white/5 border-white/10 text-slate-400 hover:text-white'
+                        : 'bg-white/5 border-white/10 text-slate-600 cursor-not-allowed'
                   }`}
                   style={{ minHeight: '44px' }}
                 >
                   <Zap className="w-4 h-4 mb-0.5" />
-                  <span className="text-[9px] font-black uppercase leading-none">Học nhanh</span>
+                  <span className="text-[9px] font-black uppercase leading-none">{canToggleIntensiveOn ? 'Học nhanh' : 'Quá mệt'}</span>
                 </button>
 
                 <button

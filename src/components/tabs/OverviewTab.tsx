@@ -183,6 +183,34 @@ const OverviewTab: React.FC = () => {
               </div>
             </div>
 
+            {!life.lifestyle.hasBeenKickedOut && (
+              <div className="col-span-1 bg-zinc-900/30 border border-white/10 p-3 sm:p-6 rounded-2xl relative overflow-hidden group hover:border-rose-500/30 transition-all flex flex-col justify-between">
+                <div className="absolute top-0 right-0 p-2 opacity-5">
+                  <Heart className="w-10 h-10 text-rose-400" />
+                </div>
+                <div>
+                  <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-2">Phụ huynh</h3>
+                  <div className="space-y-2">
+                    <div className="font-bold text-white text-xs sm:text-sm font-display leading-tight">
+                      Hài lòng {Math.round(life.parentSatisfaction)}%
+                    </div>
+                    <div className="space-y-1">
+                      <div className="flex justify-between items-end text-[9px] font-bold text-slate-500">
+                        <span>Mức độ</span>
+                        <span>{life.parentSatisfaction < 50 ? 'Cắt trợ cấp' : 'Ổn định'}</span>
+                      </div>
+                      <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden">
+                        <div 
+                          className={`h-full ${life.parentSatisfaction < 30 ? 'bg-red-500' : life.parentSatisfaction < 50 ? 'bg-amber-500' : 'bg-rose-500'}`}
+                          style={{ width: `${Math.min(100, Math.max(0, life.parentSatisfaction))}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Cashflow Card (Collapsible on mobile) */}
             <div 
               onClick={() => setIsCashflowExpanded(!isCashflowExpanded)}

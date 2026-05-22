@@ -9,7 +9,12 @@ import {
   DAILY_CONSUMPTION, KICK_OUT_TIME, RANDOM_EVENTS, SKILLS,
   EXAM_QUESTIONS_G10, EXAM_QUESTIONS_G11, EXAM_QUESTIONS_G12,
   EXAM_QUESTIONS, INTERVIEW_QUESTIONS, BROKER_FEE, BOOK_EVENTS, MAJORS,
-  RETAKE_FEE
+  RETAKE_FEE, MAX_ENERGY, DAILY_ENERGY_RECOVERY, READ_BOOK_ENERGY_COST,
+  FREELANCE_ENERGY_COST, INTENSIVE_STUDY_DAILY_ENERGY_COST,
+  REAL_ESTATE_MARKET_REFRESH_DAYS, REAL_ESTATE_LISTING_COUNT,
+  REAL_ESTATE_MONTHLY_GROWTH, REAL_ESTATE_DOWN_PAYMENT_RATE,
+  RENTAL_OFFER_INTERVAL_DAYS, REAL_ESTATE_RENOVATION_VALUE_BOOST,
+  MORTGAGE_OPTIONS, REAL_ESTATE_TEMPLATES
 } from '../constants';
 import { 
   generateRandomJobs, generateLibraryBooks, getStudySpeed, getAssetTypeLabel 
@@ -72,6 +77,12 @@ interface GameContextType {
   applyFreelance: (job: PartTimeJob) => void;
   refreshFreelanceMarket: () => void;
   quitFreelance: () => void;
+  buyRealEstate: (listingId: string, mortgageMonths?: 60 | 120 | 240) => void;
+  listPropertyForRent: (id: string) => void;
+  cancelPropertyListing: (id: string) => void;
+  acceptRentalOffer: (id: string) => void;
+  rejectRentalOffer: (id: string) => void;
+  repairProperty: (id: string) => void;
   startEducation: (level: EducationLevel, type: EducationType, majorId?: string) => void;
   payTuition: () => void;
   toggleIntensiveStudy: () => void;
@@ -104,12 +115,76 @@ interface GameContextType {
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
 
+const LOW_ENERGY_MESSAGE = "Bạn đã quá mệt mỏi, hãy đợi tích lũy thêm năng lượng";
+const roundMoney = (amount: number, step = 1000000) => Math.round(amount / step) * step;
+
+const getRealEstateMarketIndex = (time: number) => {
+  const monthsElapsed = Math.max(0, Math.floor((time - 1) / 30));
+  return Math.pow(1 + REAL_ESTATE_MONTHLY_GROWTH, monthsElapsed);
+};
+
+const getPropertyConditionFactor = (condition = 100) => 0.65 + (Math.max(0, Math.min(100, condition)) / 100) * 0.35;
+
+const calculatePropertyMarketValue = (asset: LifeAsset, time: number) => {
+  const baseValue = asset.marketBaseValue || asset.purchasePrice || asset.price;
+  return roundMoney(baseValue * getRealEstateMarketIndex(time) * getPropertyConditionFactor(asset.condition) * (1 + (asset.renovationBoost || 0)));
+};
+
+const calculateMonthlyMarketRent = (asset: LifeAsset, time: number) => {
+  const marketValue = asset.marketValue || calculatePropertyMarketValue(asset, time);
+  return roundMoney(marketValue * (asset.monthlyYield || 0.004), 100000);
+};
+
+const getMarketTagConfig = () => {
+  const roll = Math.random();
+  if (roll < 0.25) return { tag: 'good' as const, multiplier: 0.85 + Math.random() * 0.10 };
+  if (roll > 0.78) return { tag: 'overpriced' as const, multiplier: 1.15 + Math.random() * 0.20 };
+  return { tag: 'fair' as const, multiplier: 0.96 + Math.random() * 0.12 };
+};
+
+const generateRealEstateListings = (time: number) => {
+  const pool = [...REAL_ESTATE_TEMPLATES].sort(() => Math.random() - 0.5);
+  return pool.slice(0, REAL_ESTATE_LISTING_COUNT).map((template, index) => {
+    const { tag, multiplier } = getMarketTagConfig();
+    const marketBase = roundMoney(template.basePrice * getRealEstateMarketIndex(time));
+    const price = roundMoney(marketBase * multiplier);
+    return {
+      id: `${template.id}_${time}_${index}_${Math.floor(Math.random() * 10000)}`,
+      name: template.name,
+      price,
+      dailyMaintenanceCost: template.dailyMaintenanceCost,
+      type: 'House',
+      propertyKind: template.propertyKind,
+      marketTag: tag,
+      purchasePrice: price,
+      marketBaseValue: price,
+      marketValue: price,
+      condition: Math.floor(88 + Math.random() * 13),
+      renovationBoost: 0,
+      monthlyYield: template.monthlyYield,
+      isListedForRent: false,
+      lastRentalOfferTime: time,
+    } satisfies LifeAsset;
+  });
+};
+
+const createRentalOffer = (asset: LifeAsset, time: number) => {
+  const months = [3, 6, 12, 24][Math.floor(Math.random() * 4)];
+  return {
+    rentPerMonth: roundMoney(calculateMonthlyMarketRent(asset, time) * (0.9 + Math.random() * 0.25), 100000),
+    months,
+    createdTime: time,
+  };
+};
+
 export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [life, setLife] = useState<LifeState>(() => {
     return {
       ...INITIAL_LIFE_STATE,
       availablePartTimeJobs: generateRandomJobs(INITIAL_LIFE_STATE.lifestyle.transportLevel, [], []),
       availableBooks: generateLibraryBooks([]),
+      availableRealEstateListings: generateRealEstateListings(INITIAL_LIFE_STATE.time),
+      lastRealEstateRefreshTime: INITIAL_LIFE_STATE.time,
       lifestyle: {
         ...INITIAL_LIFE_STATE.lifestyle
       }
@@ -173,7 +248,16 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const hasEliteBuff = life.skills.includes('elite_network');
     const jobNet = hasEliteBuff ? Math.floor((jobGross - jobTax) * 1.15) : (jobGross - jobTax);
 
-    const income = jobNet + ptIncome + allowance;
+    const realEstateRentalIncome = life.assets.reduce((acc, asset) => {
+      if (asset.type !== 'House' || !asset.rentalContract) return acc;
+      return acc + Math.floor(asset.rentalContract.rentPerMonth / 30);
+    }, 0);
+    const realEstateMortgageExpense = life.assets.reduce((acc, asset) => {
+      if (asset.type !== 'House' || !asset.mortgage || asset.mortgage.remainingDays <= 0) return acc;
+      return acc + asset.mortgage.dailyPayment;
+    }, 0);
+
+    const income = jobNet + ptIncome + allowance + realEstateRentalIncome;
 
     const assetMaintenance = life.assets.reduce((acc, a) => acc + a.dailyMaintenanceCost, 0);
     const hasHouse = life.assets.some(a => a.type === 'House');
@@ -207,18 +291,20 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const agingCost = life.time > 5400 ? 166666 : 0;
     const finalConsumption = hasFinanceBuff ? (consumption + livingAloneCost) * 0.9 : (consumption + livingAloneCost);
     const finalAssetMaintenance = hasSystemsThinking ? assetMaintenance * 0.85 : assetMaintenance;
-    const expenses = finalAssetMaintenance + finalConsumption + intensiveStudyCost + agingCost + dailyTuition;
+    const expenses = finalAssetMaintenance + finalConsumption + intensiveStudyCost + agingCost + dailyTuition + realEstateMortgageExpense;
     
     return {
       income, expenses, balance: income - expenses, consumption: expenses,
       baseJobGross, iqMultiplier, jobGross, jobTax, jobNet, ptIncome, allowance,
       foodCost, rentCost, transportCost, clothesCost, livingAloneCost,
-      intensiveStudyCost, dailyTuition, assetMaintenance, agingCost, hasFinanceBuff
+      intensiveStudyCost, dailyTuition, assetMaintenance, agingCost, hasFinanceBuff,
+      realEstateRentalIncome, realEstateMortgageExpense,
+      realEstateNetProfit: realEstateRentalIncome - realEstateMortgageExpense
     };
   }, [life.currentJob, life.currentPartTime, life.assets, life.time, life.lifestyle, life.skills, life.activeEducation, life.iq, life.eq]);
 
   const netWorth = useMemo(() => {
-    const assetsValue = life.assets.reduce((acc, a) => acc + a.price, 0);
+    const assetsValue = life.assets.reduce((acc, a) => acc + (a.type === 'House' ? (a.marketValue || a.price) : a.price), 0);
     return life.money + assetsValue;
   }, [life.assets, life.money]);
 
@@ -277,7 +363,13 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (prev.examState?.isExamining) return prev;
 
         const newTime = prev.time + 1;
-        let newState = { ...prev, time: newTime };
+        let newState = {
+          ...prev,
+          time: newTime,
+          energy: Math.min(MAX_ENERGY, (prev.energy ?? MAX_ENERGY) + DAILY_ENERGY_RECOVERY),
+          availableRealEstateListings: prev.availableRealEstateListings?.length ? prev.availableRealEstateListings : generateRealEstateListings(prev.time),
+          lastRealEstateRefreshTime: prev.lastRealEstateRefreshTime || prev.time,
+        };
         
         // --- Skill Exam Results Resolution ---
         if (prev.activeLearning?.status === 'awaiting_results') {

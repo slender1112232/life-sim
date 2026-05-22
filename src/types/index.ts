@@ -37,6 +37,53 @@ export interface LifeAsset {
   impact?: number;
   category?: string;
   triggerEventId?: string;
+  isReading?: boolean;
+  readingProgress?: number;
+  duration?: number;
+  propertyKind?: string;
+  marketTag?: 'good' | 'fair' | 'overpriced';
+  purchasePrice?: number;
+  marketBaseValue?: number;
+  marketValue?: number;
+  condition?: number;
+  renovationBoost?: number;
+  monthlyYield?: number;
+  isListedForRent?: boolean;
+  lastRentalOfferTime?: number;
+  rentalOffer?: RentalOffer;
+  rentalContract?: RentalContract;
+  mortgage?: Mortgage;
+}
+
+export interface RentalOffer {
+  rentPerMonth: number;
+  months: number;
+  createdTime: number;
+}
+
+export interface RentalContract {
+  rentPerMonth: number;
+  months: number;
+  remainingDays: number;
+  startTime: number;
+}
+
+export interface Mortgage {
+  principal: number;
+  months: number;
+  remainingDays: number;
+  dailyPayment: number;
+  interestRate: number;
+  downPayment: number;
+}
+
+export interface RealEstateTemplate {
+  id: string;
+  name: string;
+  propertyKind: string;
+  basePrice: number;
+  dailyMaintenanceCost: number;
+  monthlyYield: number;
 }
 
 export interface ActiveEducation {
@@ -53,6 +100,8 @@ export interface ActiveEducation {
   examFinishTime?: number;
   resultWaitDays?: number;
   dailyTuition?: number;
+  isPartTime?: boolean;
+  pausedDays?: number;
 }
 
 export interface PartTimeJob {
@@ -117,6 +166,8 @@ export interface LifeState {
   playerName: string;
   time: number;
   money: number;
+  parentSatisfaction: number;
+  energy: number;
   education: EducationLevel;
   activeEducation: ActiveEducation | null;
   currentJob: Career | null;
@@ -124,6 +175,8 @@ export interface LifeState {
   currentPartTime: PartTimeJob | null;
   availablePartTimeJobs: PartTimeJob[];
   availableBooks: LifeAsset[];
+  availableRealEstateListings: LifeAsset[];
+  lastRealEstateRefreshTime: number;
   skills: string[]; // IDs of learned skills
   activeLearning: ActiveLearning | null;
   assets: LifeAsset[];
@@ -171,6 +224,7 @@ export interface LifeState {
   autoFreelance: boolean;
   isRetired: boolean;
   jobProgress: number;
+  tuitionDebt: number;
 }
 export interface FoodLevel {
   name: string;

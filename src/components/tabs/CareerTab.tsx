@@ -5,7 +5,7 @@ import {
   GraduationCap, Award, Wallet, Shirt, Car as CarIcon, Home, Sparkles 
 } from 'lucide-react';
 import { useGame } from '../../contexts/GameContext';
-import { SKILLS, JOBS, BROKER_FEE, FOOD_LEVELS, RENT_LEVELS, TRANSPORT_LEVELS } from '../../constants';
+import { SKILLS, JOBS, BROKER_FEE, FOOD_LEVELS, RENT_LEVELS, TRANSPORT_LEVELS, FREELANCE_ENERGY_COST } from '../../constants';
 import { EducationLevel } from '../../types';
 
 const EDU_RANKS: Record<EducationLevel, number> = { 'JuniorHigh': 0, 'Highschool': 1, 'Vocational': 2, 'University': 3, 'PHD': 4 };
@@ -359,6 +359,7 @@ const CareerTab: React.FC = () => {
                     const hasSkill = !job.requiredSkill || life.skills.includes(job.requiredSkill);
                     const hasAssets = !job.requiredAssetTypes || job.requiredAssetTypes.every(type => life.assets.some(a => a.type === type));
                     const isQualified = hasSkill && hasAssets;
+                    const hasEnergy = life.energy >= FREELANCE_ENERGY_COST;
 
                     return (
                       <div
@@ -407,12 +408,12 @@ const CareerTab: React.FC = () => {
                         <button
                           disabled={!isQualified || life.currentPartTime !== null}
                           onClick={() => applyFreelance(job)}
-                          className={`w-full py-2.5 rounded-xl text-[9px] sm:text-[10px] font-black uppercase tracking-widest transition-all ${isQualified && life.currentPartTime === null
+                          className={`w-full py-2.5 rounded-xl text-[9px] sm:text-[10px] font-black uppercase tracking-widest transition-all ${isQualified && hasEnergy && life.currentPartTime === null
                             ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/10 hover:scale-[1.02] active:scale-95'
                             : 'bg-white/5 text-slate-600 cursor-not-allowed'
                             }`}
                         >
-                          {life.currentPartTime !== null ? 'Đang có việc' : isQualified ? 'Nhận việc ngay' : 'Chưa đủ trình độ'}
+                          {life.currentPartTime !== null ? 'Đang có việc' : !isQualified ? 'Chưa đủ trình độ' : !hasEnergy ? 'Quá mệt' : 'Nhận việc ngay'}
                         </button>
                       </div>
                     );
