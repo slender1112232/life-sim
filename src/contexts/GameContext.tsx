@@ -84,7 +84,7 @@ interface GameContextType {
   rejectRentalOffer: (id: string) => void;
   repairProperty: (id: string) => void;
   startEducation: (level: EducationLevel, type: EducationType, majorId?: string) => void;
-  payTuition: () => void;
+  payTuitionDebt: () => void;
   toggleIntensiveStudy: () => void;
   toggleEducationPause: () => void;
   startLearningSkill: (skill: Skill) => void;
@@ -278,11 +278,13 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     ) ? 50000 : 0;
 
     const speedMultiplier = getStudySpeed(life) * (life.activeEducation?.isIntensive ? 2 : 1);
+    const isPartTime = !!life.activeEducation?.isPartTime;
     const dailyTuition = (
       life.activeEducation && 
       !life.activeEducation.isPaused && 
       life.activeEducation.status === 'studying' &&
-      life.activeEducation.dailyTuition
+      life.activeEducation.dailyTuition &&
+      !isPartTime
     ) ? Math.floor(life.activeEducation.dailyTuition * speedMultiplier) : 0;
 
     const consumption = foodCost + clothesCost + rentCost + transportCost;
@@ -473,20 +475,72 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         let iqGain = 0;
         let eqGain = 0;
 
+        // Voluntary Pause Limit Check (Max 120 days)
+        if (updatedActiveEducation) {
+          if (updatedActiveEducation.isPaused) {
+            const currentPausedDays = (updatedActiveEducation.pausedDays || 0) + 1;
+            if (currentPausedDays > 120) {
+              newState.history = [...newState.history, `[Ngày ${newTime}] Hồ sơ học tập chương trình ${EDUCATION_LABELS[updatedActiveEducation.level]} đã tự động bị hủy do bảo lưu quá 120 ngày liên tục.`].slice(-50);
+              updatedActiveEducation = null;
+              showNotification("Thời gian bảo lưu đã vượt quá 120 ngày. Hồ sơ học tập đã bị hủy!");
+            } else {
+              updatedActiveEducation = {
+                ...updatedActiveEducation,
+                pausedDays: currentPausedDays
+              };
+            }
+          } else {
+            if (updatedActiveEducation.pausedDays) {
+              updatedActiveEducation = {
+                ...updatedActiveEducation,
+                pausedDays: 0
+              };
+            }
+          }
+        }
+
+        // Daily Study / Tuition Check
         if (updatedActiveEducation && !updatedActiveEducation.isPaused && (!updatedActiveEducation.status || updatedActiveEducation.status === 'studying') && !newState.examState) {
           const baseSpeed = updatedActiveEducation.isIntensive ? 2 : 1;
-          const finalStudySpeed = baseSpeed * getStudySpeed(newState);
+          const normalStudySpeed = baseSpeed * getStudySpeed(newState);
+          const isPartTime = !!updatedActiveEducation.isPartTime;
+          const finalStudySpeed = isPartTime ? normalStudySpeed * 0.3 : normalStudySpeed;
           intensiveStudyCost = updatedActiveEducation.isIntensive ? 50000 : 0;
 
           const baseDailyTuition = updatedActiveEducation.dailyTuition || 0;
           const tuitionCharge = Math.floor(baseDailyTuition * finalStudySpeed);
 
-          if (newState.money < (tuitionCharge + intensiveStudyCost)) {
-            updatedActiveEducation = { ...updatedActiveEducation, isPaused: true };
-            showNotification(`Số dư không đủ để đóng tiền học hằng ngày (${(tuitionCharge + intensiveStudyCost).toLocaleString()}đ). Chương trình học đã tạm dừng.`);
+          if (!isPartTime && newState.money < (tuitionCharge + intensiveStudyCost)) {
+            // Trigger auto switch to part-time study
+            updatedActiveEducation = {
+              ...updatedActiveEducation,
+              isPartTime: true,
+              isIntensive: false // Force turn off intensive study as part-time
+            };
             intensiveStudyCost = 0;
+            showNotification("Số dư không đủ đóng học phí hằng ngày. Tự động chuyển sang chế độ Vừa học vừa làm (Học bán thời gian).");
+            
+            // Recompute study speed and tuition charge under part-time study
+            const ptStudySpeed = normalStudySpeed * 0.3;
+            const ptTuitionCharge = Math.floor(baseDailyTuition * ptStudySpeed);
+            
+            newState.tuitionDebt = (newState.tuitionDebt || 0) + ptTuitionCharge;
+            updatedActiveEducation = {
+              ...updatedActiveEducation,
+              totalDaysStudied: (updatedActiveEducation.totalDaysStudied || 0) + ptStudySpeed
+            };
+            
+            newState.history = [...prev.history, `[Ngày ${newTime}] Ví không đủ tiền đóng học phí hằng ngày. Tự động chuyển sang chế độ Vừa học vừa làm. Nợ học phí tích lũy tăng thêm +&nbsp;${ptTuitionCharge.toLocaleString()}đ.`.replace('&nbsp;', '')].slice(-50);
+          } else if (isPartTime) {
+            // In part-time study mode: daily tuition = 0 (paid from money), but added to tuitionDebt
+            newState.tuitionDebt = (newState.tuitionDebt || 0) + tuitionCharge;
+            updatedActiveEducation = {
+              ...updatedActiveEducation,
+              totalDaysStudied: (updatedActiveEducation.totalDaysStudied || 0) + finalStudySpeed
+            };
           } else {
-            newState.money -= tuitionCharge; // Intensive cost is handled in dailyExpenses below
+            // Normal study mode
+            newState.money -= tuitionCharge;
             updatedActiveEducation = {
               ...updatedActiveEducation,
               totalDaysStudied: (updatedActiveEducation.totalDaysStudied || 0) + finalStudySpeed
@@ -555,6 +609,74 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const finalConsumption = hasFinanceBuff ? (consumption + livingAloneCost) * 0.9 : (consumption + livingAloneCost);
         const dailyExpenses = assetMaintenance + finalConsumption + intensiveStudyCost + (newTime > 5400 ? 166666 : 0);
         newState.money += dailyIncome - dailyExpenses;
+
+        if (newTime - (newState.lastRealEstateRefreshTime || 0) >= REAL_ESTATE_MARKET_REFRESH_DAYS) {
+          newState.availableRealEstateListings = generateRealEstateListings(newTime);
+          newState.lastRealEstateRefreshTime = newTime;
+        }
+
+        const realEstateHistory: string[] = [];
+        newState.assets = newState.assets.flatMap(asset => {
+          if (asset.type !== 'House' || !asset.propertyKind) return [asset];
+
+          let updatedAsset: LifeAsset = {
+            ...asset,
+            marketValue: calculatePropertyMarketValue(asset, newTime)
+          };
+
+          if (updatedAsset.rentalContract) {
+            const dailyRent = Math.floor(updatedAsset.rentalContract.rentPerMonth / 30);
+            newState.money += dailyRent;
+            updatedAsset.condition = Math.max(25, (updatedAsset.condition ?? 100) - 0.04);
+            updatedAsset.rentalContract = {
+              ...updatedAsset.rentalContract,
+              remainingDays: updatedAsset.rentalContract.remainingDays - 1
+            };
+            if (updatedAsset.rentalContract.remainingDays <= 0) {
+              realEstateHistory.push(`[Ngày ${newTime}] Hợp đồng thuê ${updatedAsset.name} đã kết thúc.`);
+              updatedAsset.rentalContract = undefined;
+              updatedAsset.isListedForRent = false;
+              updatedAsset.lastRentalOfferTime = newTime;
+            }
+          }
+
+          if (updatedAsset.mortgage && updatedAsset.mortgage.remainingDays > 0) {
+            if (newState.money < updatedAsset.mortgage.dailyPayment) {
+              realEstateHistory.push(`[Ngày ${newTime}] Ngân hàng thu hồi ${updatedAsset.name} vì bạn không đủ tiền trả góp hằng ngày.`);
+              showNotification(`Ngân hàng đã thu hồi ${updatedAsset.name} vì không đủ tiền trả góp.`);
+              return [];
+            }
+
+            newState.money -= updatedAsset.mortgage.dailyPayment;
+            const remainingDays = updatedAsset.mortgage.remainingDays - 1;
+            updatedAsset.mortgage = remainingDays <= 0 ? undefined : {
+              ...updatedAsset.mortgage,
+              remainingDays
+            };
+            if (remainingDays <= 0) {
+              realEstateHistory.push(`[Ngày ${newTime}] Bạn đã trả xong khoản vay mua ${updatedAsset.name}.`);
+            }
+          }
+
+          if (
+            updatedAsset.isListedForRent &&
+            !updatedAsset.rentalContract &&
+            !updatedAsset.rentalOffer &&
+            newTime - (updatedAsset.lastRentalOfferTime || 0) >= RENTAL_OFFER_INTERVAL_DAYS
+          ) {
+            updatedAsset.rentalOffer = createRentalOffer(updatedAsset, newTime);
+            updatedAsset.lastRentalOfferTime = newTime;
+            realEstateHistory.push(`[Ngày ${newTime}] Có khách đề xuất thuê ${updatedAsset.name}.`);
+            showNotification(`Có khách đề xuất thuê ${updatedAsset.name}!`);
+          }
+
+          updatedAsset.marketValue = calculatePropertyMarketValue(updatedAsset, newTime);
+          return [updatedAsset];
+        });
+
+        if (realEstateHistory.length > 0) {
+          newState.history = [...newState.history, ...realEstateHistory].slice(-50);
+        }
 
         if (newState.money <= -5000000) {
           newState.isGameOver = true;
@@ -634,14 +756,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         if (newState.activeEducation && (!newState.activeEducation.status || newState.activeEducation.status === 'studying')) {
           const elapsed = newState.activeEducation.totalDaysStudied || 0;
-          const daysPaidFor = newState.activeEducation.daysPaidFor || 0;
-          const totalCost = EDUCATION_TYPES[newState.activeEducation.level][newState.activeEducation.type].cost;
-          if (totalCost > 0 && elapsed >= daysPaidFor && elapsed < newState.activeEducation.duration) {
-            newState.activeEducation = { ...newState.activeEducation, status: 'awaiting_tuition' };
-            showNotification("Đến hạn đóng học phí! Hãy vào tab Học tập để thanh toán.");
-          } else if (totalCost === 0 && elapsed >= daysPaidFor) {
-            newState.activeEducation = { ...newState.activeEducation, daysPaidFor: daysPaidFor + 90 };
-          } else if (elapsed >= newState.activeEducation.duration) {
+          if (elapsed >= newState.activeEducation.duration) {
             newState.activeEducation = { ...newState.activeEducation, status: 'ready_for_exam' };
             newState.history = [...prev.history, `[Ngày ${newTime}] Bạn đã hoàn thành chương trình học ${EDUCATION_LABELS[newState.activeEducation.level]}. Hãy tham gia kỳ thi tốt nghiệp!`].slice(-50);
           }
@@ -950,6 +1065,160 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     showNotification("Đã nghỉ việc Freelance.");
   };
 
+  const buyRealEstate = (listingId: string, mortgageMonths?: 60 | 120 | 240) => {
+    const listing = life.availableRealEstateListings.find(item => item.id === listingId);
+    if (!listing) return;
+
+    const purchasePrice = listing.price;
+    let mortgage = undefined;
+    let upfrontCost = purchasePrice;
+
+    if (mortgageMonths) {
+      const option = MORTGAGE_OPTIONS[mortgageMonths];
+      upfrontCost = Math.floor(purchasePrice * REAL_ESTATE_DOWN_PAYMENT_RATE);
+      const principal = purchasePrice - upfrontCost;
+      const totalDebt = principal * (1 + option.interestRate * (mortgageMonths / 12));
+      mortgage = {
+        principal,
+        months: mortgageMonths,
+        remainingDays: mortgageMonths * 30,
+        dailyPayment: Math.ceil(totalDebt / (mortgageMonths * 30)),
+        interestRate: option.interestRate,
+        downPayment: upfrontCost,
+      };
+    }
+
+    if (life.money < upfrontCost) {
+      showNotification(`Không đủ tiền mua bất động sản! Cần ${upfrontCost.toLocaleString()}đ.`);
+      return;
+    }
+
+    setLife(prev => {
+      const target = prev.availableRealEstateListings.find(item => item.id === listingId);
+      if (!target) return prev;
+      const ownedAsset: LifeAsset = {
+        ...target,
+        purchasePrice,
+        marketBaseValue: purchasePrice,
+        marketValue: calculatePropertyMarketValue(target, prev.time),
+        condition: target.condition ?? 100,
+        renovationBoost: target.renovationBoost || 0,
+        isListedForRent: false,
+        rentalOffer: undefined,
+        rentalContract: undefined,
+        mortgage,
+      };
+      return {
+        ...prev,
+        money: prev.money - upfrontCost,
+        assets: [...prev.assets, ownedAsset],
+        availableRealEstateListings: prev.availableRealEstateListings.filter(item => item.id !== listingId),
+        transactions: [...prev.transactions, { time: prev.time, amount: -upfrontCost, description: mortgage ? `Trả trước BĐS: ${target.name}` : `Mua BĐS: ${target.name}`, type: 'expense' }].slice(-30),
+        history: [...prev.history, `[Ngày ${prev.time}] Đã ${mortgage ? `mua trả góp` : `mua đứt`} bất động sản: ${target.name}.`].slice(-50)
+      };
+    });
+    triggerMoneyChange(upfrontCost, 'expense');
+    showNotification(mortgage ? `Đã mua trả góp ${listing.name}.` : `Đã mua đứt ${listing.name}.`);
+  };
+
+  const listPropertyForRent = (id: string) => {
+    const assetIdx = parseInt(id);
+    const asset = life.assets[assetIdx];
+    if (!asset || asset.type !== 'House') return;
+    if (asset.rentalContract) { showNotification("Bất động sản đang có hợp đồng thuê."); return; }
+    setLife(prev => ({
+      ...prev,
+      assets: prev.assets.map((item, idx) => idx === assetIdx ? {
+        ...item,
+        isListedForRent: true,
+        lastRentalOfferTime: prev.time,
+        rentalOffer: undefined,
+      } : item),
+      history: [...prev.history, `[Ngày ${prev.time}] Đã đăng tin cho thuê ${asset.name}.`].slice(-50)
+    }));
+    showNotification(`Đã đăng tin cho thuê ${asset.name}.`);
+  };
+
+  const cancelPropertyListing = (id: string) => {
+    const assetIdx = parseInt(id);
+    setLife(prev => ({
+      ...prev,
+      assets: prev.assets.map((item, idx) => idx === assetIdx ? {
+        ...item,
+        isListedForRent: false,
+        rentalOffer: undefined,
+      } : item)
+    }));
+    showNotification("Đã hủy đăng tin cho thuê.");
+  };
+
+  const acceptRentalOffer = (id: string) => {
+    const assetIdx = parseInt(id);
+    const asset = life.assets[assetIdx];
+    if (!asset?.rentalOffer) return;
+    setLife(prev => ({
+      ...prev,
+      assets: prev.assets.map((item, idx) => idx === assetIdx && item.rentalOffer ? {
+        ...item,
+        rentalContract: {
+          rentPerMonth: item.rentalOffer.rentPerMonth,
+          months: item.rentalOffer.months,
+          remainingDays: item.rentalOffer.months * 30,
+          startTime: prev.time,
+        },
+        rentalOffer: undefined,
+        isListedForRent: false,
+      } : item),
+      history: [...prev.history, `[Ngày ${prev.time}] Đã ký hợp đồng cho thuê ${asset.name} trong ${asset.rentalOffer.months} tháng.`].slice(-50)
+    }));
+    showNotification(`Đã ký hợp đồng thuê ${asset.name}.`);
+  };
+
+  const rejectRentalOffer = (id: string) => {
+    const assetIdx = parseInt(id);
+    setLife(prev => ({
+      ...prev,
+      assets: prev.assets.map((item, idx) => idx === assetIdx ? {
+        ...item,
+        rentalOffer: undefined,
+        lastRentalOfferTime: prev.time,
+      } : item)
+    }));
+    showNotification("Đã từ chối đề xuất thuê.");
+  };
+
+  const repairProperty = (id: string) => {
+    const assetIdx = parseInt(id);
+    const asset = life.assets[assetIdx];
+    if (!asset || asset.type !== 'House') return;
+    const condition = asset.condition ?? 100;
+    if (condition >= 100) { showNotification("Bất động sản chưa cần sửa chữa."); return; }
+    const marketValue = asset.marketValue || calculatePropertyMarketValue(asset, life.time);
+    const repairCost = Math.max(1000000, roundMoney(marketValue * ((100 - condition) / 100) * 0.08, 1000000));
+    if (life.money < repairCost) {
+      showNotification(`Không đủ tiền sửa chữa! Cần ${repairCost.toLocaleString()}đ.`);
+      return;
+    }
+    setLife(prev => ({
+      ...prev,
+      money: prev.money - repairCost,
+      assets: prev.assets.map((item, idx) => {
+        if (idx !== assetIdx) return item;
+        const renovationBoost = Math.min(0.5, (item.renovationBoost || 0) + REAL_ESTATE_RENOVATION_VALUE_BOOST);
+        return {
+          ...item,
+          condition: 100,
+          renovationBoost,
+          marketValue: calculatePropertyMarketValue({ ...item, condition: 100, renovationBoost }, prev.time),
+        };
+      }),
+      transactions: [...prev.transactions, { time: prev.time, amount: -repairCost, description: `Sửa chữa BĐS: ${asset.name}`, type: 'expense' }].slice(-30),
+      history: [...prev.history, `[Ngày ${prev.time}] Đã sửa chữa ${asset.name}, chất lượng phục hồi và giá trị tăng lên.`].slice(-50)
+    }));
+    triggerMoneyChange(repairCost, 'expense');
+    showNotification(`Đã sửa chữa ${asset.name}.`);
+  };
+
   const startEducation = (level: EducationLevel, type: EducationType, majorId?: string) => {
     if (life.activeEducation) { showNotification("Bạn đang theo học một chương trình khác!"); return; }
     if (life.currentJob) { showNotification("Bạn đang có công việc toàn thời gian. Vui lòng nghỉ việc trước khi bắt đầu chương trình học mới!"); return; }
@@ -998,7 +1267,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const isPaused = !prev.activeEducation!.isPaused;
       return {
         ...prev,
-        activeEducation: { ...prev.activeEducation!, isPaused },
+        activeEducation: { ...prev.activeEducation!, isPaused, pausedDays: isPaused ? 0 : 0 },
         history: [...prev.history, `[Ngày ${prev.time}] ${isPaused ? 'Tạm dừng' : 'Tiếp tục'} chương trình học ${EDUCATION_LABELS[prev.activeEducation!.level]}.`].slice(-50)
       };
     });
@@ -1038,6 +1307,14 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const assetIdx = parseInt(id);
     const asset = life.assets[assetIdx];
     if (!asset) return;
+    if (asset.type === 'House' && asset.mortgage?.remainingDays) {
+      showNotification("Không thể bán bất động sản khi còn khoản trả góp.");
+      return;
+    }
+    if (asset.type === 'House' && asset.rentalContract) {
+      showNotification("Không thể bán bất động sản đang có hợp đồng thuê.");
+      return;
+    }
 
     // Check if selling this asset causes a lifestyle violation for current job
     if (life.currentJob) {
@@ -1061,7 +1338,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           title: "Cảnh báo Tài sản & Sự nghiệp",
           message: `Việc bán ${asset.name} sẽ khiến mức sống của bạn tụt xuống thấp hơn yêu cầu của vị trí ${life.currentJob.name}. Sếp và đồng nghiệp sẽ coi thường và bạn chắc chắn sẽ bị sa thải. Bạn vẫn muốn bán chứ?`,
           onConfirm: () => {
-            const refund = Math.floor(asset.price * 0.7);
+            const refund = Math.floor((asset.type === 'House' ? (asset.marketValue || asset.price) : asset.price) * 0.7);
             setLife(prev => {
               const newState = { ...prev };
               newState.money += refund;
@@ -1082,7 +1359,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     }
 
-    const refund = Math.floor(asset.price * 0.7);
+    const refund = Math.floor((asset.type === 'House' ? (asset.marketValue || asset.price) : asset.price) * 0.7);
     setLife(prev => {
       const newState = { ...prev };
       newState.money += refund;
@@ -1214,6 +1491,10 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const takeEducationExam = () => {
     if (!life.activeEducation || life.activeEducation.status !== 'ready_for_exam') return;
+    if (life.tuitionDebt > 0) {
+      showNotification("Bạn không được phép đăng ký thi tốt nghiệp khi còn nợ học phí!");
+      return;
+    }
     
     const waitDays = Math.floor(Math.random() * 3) + 3; // 3-5 days
     setLife(prev => ({
@@ -1231,6 +1512,10 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const bribeEducationExam = () => {
     if (!life.activeEducation || (life.activeEducation.status !== 'ready_for_exam' && life.activeEducation.status !== 'failed_exam')) return;
+    if (life.tuitionDebt > 0) {
+      showNotification("Bạn cần thanh toán nợ học phí trước khi tốt nghiệp!");
+      return;
+    }
     const bribeCost = 200000;
     if (life.money < bribeCost) { showNotification("Không đủ tiền để hối lộ!"); return; }
 
@@ -1493,11 +1778,44 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
   };
 
+  const payTuitionDebt = () => {
+    if (life.tuitionDebt <= 0) {
+      showNotification("Bạn không có nợ học phí cần thanh toán.");
+      return;
+    }
+    if (life.money < life.tuitionDebt) {
+      showNotification(`Không đủ tiền để thanh toán nợ học phí (${life.tuitionDebt.toLocaleString()}đ)!`);
+      return;
+    }
+
+    const debt = life.tuitionDebt;
+    setLife(prev => ({
+      ...prev,
+      money: prev.money - debt,
+      tuitionDebt: 0,
+      activeEducation: prev.activeEducation ? {
+        ...prev.activeEducation,
+        isPartTime: false
+      } : null,
+      transactions: [...prev.transactions, {
+        time: prev.time,
+        amount: -debt,
+        description: 'Thanh toán nợ học phí tích lũy',
+        type: 'expense'
+      }].slice(-30),
+      history: [...prev.history, `[Ngày ${prev.time}] Đã thanh lý toàn bộ nợ học phí tích lũy: ${debt.toLocaleString()}đ và quay lại học bình thường.`].slice(-50)
+    }));
+    triggerMoneyChange(debt, 'expense');
+    showNotification("Đã thanh toán nợ học phí thành công!");
+  };
+
   const resetGame = () => {
     setLife({
       ...INITIAL_LIFE_STATE,
       availablePartTimeJobs: generateRandomJobs(INITIAL_LIFE_STATE.lifestyle.transportLevel, [], []),
       availableBooks: generateLibraryBooks([]),
+      availableRealEstateListings: generateRealEstateListings(INITIAL_LIFE_STATE.time),
+      lastRealEstateRefreshTime: INITIAL_LIFE_STATE.time,
     });
     setGamePhase('menu'); setMenuStep(0); setActiveTab('overview'); setQuizAnswers([]); setCurrentQuizIndex(0); setTempName('');
   };
@@ -1533,9 +1851,10 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       scrollContainerRef, quizInputRef,
       showNotification, triggerMoneyChange, togglePause, dailyStats, netWorth, sortedJobs,
       validateApplyJob, applyJob, confirmApplyJob, startInterview, submitInterviewAnswer, resignJob, applyFreelance,
-      refreshFreelanceMarket, quitFreelance, startEducation, toggleIntensiveStudy,
+      refreshFreelanceMarket, quitFreelance, buyRealEstate, listPropertyForRent, cancelPropertyListing,
+      acceptRentalOffer, rejectRentalOffer, repairProperty, startEducation, toggleIntensiveStudy,
       toggleEducationPause, startLearningSkill, buyAsset, sellAsset, readBook,
-      setLifestyleLevel, handleEventOption, closeEventResult, takeEducationExam, retakeEducationExam,
+      setLifestyleLevel, handleEventOption, closeEventResult, takeEducationExam, retakeEducationExam, payTuitionDebt,
       bribeEducationExam, takeSkillExam, retakeSkillExam, bribeSkillExam, bribeHSExam, submitHSExamAnswer,
       resetGame, finishQuiz, confirmDialog, setConfirmDialog, RETAKE_FEE,
       retakeJobInterview, dismissJobApplication, withdrawEducation,

@@ -22,7 +22,7 @@ const EducationTab: React.FC = () => {
   const {
     life, setLife, expandedStudySection, setExpandedStudySection, toggleIntensiveStudy,
     toggleEducationPause, takeEducationExam, retakeEducationExam, bribeEducationExam,
-    startEducation, RETAKE_FEE, withdrawEducation,
+    startEducation, RETAKE_FEE, withdrawEducation, payTuitionDebt,
     expandedLibrarySection, setExpandedLibrarySection,
     bookCategoryFilter, setBookCategoryFilter, startLearningSkill,
     buyAsset, takeSkillExam, retakeSkillExam
@@ -94,6 +94,37 @@ const EducationTab: React.FC = () => {
       {/* RENDER ACTIVE SUBTAB CONTENT */}
       {activeSubTab === 'official' && (
         <div className="space-y-4">
+          {/* Tuition Debt Alert / Payment Block */}
+          {life.tuitionDebt > 0 && (
+            <div className="bg-zinc-950 p-4 rounded-2xl border border-red-500/20 space-y-3 shadow-lg shadow-red-500/5">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center text-red-400 flex-shrink-0">
+                  <AlertTriangle className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-xs font-black text-white leading-tight uppercase tracking-wider">
+                    Nợ học phí tích lũy
+                  </h3>
+                  <div className="text-lg font-black text-red-400 font-display mt-0.5 font-mono">
+                    {life.tuitionDebt.toLocaleString()}đ
+                  </div>
+                </div>
+              </div>
+              <p className="text-[10px] text-slate-400 font-bold leading-normal">
+                {life.activeEducation?.isPartTime 
+                  ? "Bạn đang học ở chế độ Vừa học vừa làm (Tốc độ học giảm 70%). Cần thanh toán nợ học phí về 0 để quay lại tốc độ học bình thường."
+                  : "Cần thanh toán nợ học phí về 0 trước khi đăng ký thi tốt nghiệp."
+                }
+              </p>
+              <button
+                onClick={payTuitionDebt}
+                className="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-black uppercase tracking-wider rounded-lg shadow-md transition-all touch-target active:scale-[0.98]"
+              >
+                Thanh toán nợ học phí
+              </button>
+            </div>
+          )}
+
           {/* Current Education Section */}
           {life.activeEducation ? (
             <div className="bg-zinc-900/30 border border-white/10 p-4 rounded-2xl space-y-4">
@@ -199,19 +230,33 @@ const EducationTab: React.FC = () => {
                       {life.activeEducation.status === 'failed_exam' ? 'Không qua kỳ thi' : 'Dự thi Tốt nghiệp'}
                     </h4>
                     <p className="text-[10px] text-slate-400 mt-0.5">
-                      {life.activeEducation.status === 'failed_exam' ? 'Bạn cần nộp lệ phí để thi lại.' : 'Bạn đã đủ điều kiện tốt nghiệp. Làm bài thi ngay!'}
+                      {life.activeEducation.status === 'failed_exam' 
+                        ? 'Bạn cần nộp lệ phí để thi lại.' 
+                        : life.tuitionDebt > 0
+                          ? 'Bạn cần thanh toán nợ học phí về 0 để dự thi tốt nghiệp.'
+                          : 'Bạn đã đủ điều kiện tốt nghiệp. Làm bài thi ngay!'}
                     </p>
                   </div>
                   <div className="flex gap-2">
                     <button
                       onClick={life.activeEducation.status === 'ready_for_exam' ? takeEducationExam : retakeEducationExam}
-                      className="flex-1 py-2 bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-black uppercase tracking-wider rounded-lg shadow-md touch-target"
+                      disabled={life.activeEducation.status === 'ready_for_exam' && life.tuitionDebt > 0}
+                      className={`flex-1 py-2 text-white text-[10px] font-black uppercase tracking-wider rounded-lg shadow-md touch-target transition-all active:scale-[0.98] ${
+                        life.activeEducation.status === 'ready_for_exam' && life.tuitionDebt > 0
+                          ? 'bg-zinc-800 text-zinc-600 border border-zinc-700/50 cursor-not-allowed shadow-none active:scale-100'
+                          : 'bg-blue-600 hover:bg-blue-500'
+                      }`}
                     >
                       {life.activeEducation.status === 'ready_for_exam' ? 'Làm bài thi' : `Thi lại (${RETAKE_FEE.toLocaleString()}đ)`}
                     </button>
                     <button
                       onClick={bribeEducationExam}
-                      className="px-3 py-2 bg-amber-500/20 text-amber-500 text-[10px] font-black uppercase tracking-wider rounded-lg border border-amber-500/20 touch-target"
+                      disabled={life.activeEducation.status === 'ready_for_exam' && life.tuitionDebt > 0}
+                      className={`px-3 py-2 text-[10px] font-black uppercase tracking-wider rounded-lg border touch-target transition-all active:scale-[0.98] ${
+                        life.activeEducation.status === 'ready_for_exam' && life.tuitionDebt > 0
+                          ? 'bg-zinc-900/50 border-zinc-800 text-zinc-700 cursor-not-allowed active:scale-100'
+                          : 'bg-amber-500/20 text-amber-500 border-amber-500/20 hover:bg-amber-500/30'
+                      }`}
                     >
                       Hối lộ (200k)
                     </button>

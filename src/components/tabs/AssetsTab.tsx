@@ -7,7 +7,8 @@ import {
 } from 'lucide-react';
 import { useGame } from '../../contexts/GameContext';
 import { 
-  TRANSPORT_LEVELS, FOOD_LEVELS, RENT_LEVELS, ASSETS_MARKET, READ_BOOK_ENERGY_COST
+  TRANSPORT_LEVELS, FOOD_LEVELS, RENT_LEVELS, ASSETS_MARKET, READ_BOOK_ENERGY_COST,
+  MORTGAGE_OPTIONS, REAL_ESTATE_DOWN_PAYMENT_RATE
 } from '../../constants';
 import { FoodLevel, RentLevel, TransportLevel } from '../../types';
 
@@ -15,12 +16,20 @@ const AssetsTab: React.FC = () => {
   const {
     life, netWorth, expandedAssetsSection, setExpandedAssetsSection,
     marketTab, setMarketTab, buyAsset, sellAsset, readBook,
-    setLifestyleLevel, showNotification
+    setLifestyleLevel, showNotification, buyRealEstate, listPropertyForRent,
+    cancelPropertyListing, acceptRentalOffer, rejectRentalOffer, repairProperty
   } = useGame();
 
   const [inventoryTab, setInventoryTab] = useState<'Book' | 'Apparel' | 'Vehicle' | 'House'>('Book');
 
-  const assetsEstimatedValue = life.assets.reduce((acc, a) => acc + a.price, 0);
+  const assetsEstimatedValue = life.assets.reduce((acc, a) => acc + (a.type === 'House' ? (a.marketValue || a.price) : a.price), 0);
+  const formatMoneyShort = (amount: number) => amount >= 1000000000
+    ? `${(amount / 1000000000).toLocaleString(undefined, { maximumFractionDigits: 1 })} tỷ`
+    : amount >= 1000000
+      ? `${(amount / 1000000).toLocaleString(undefined, { maximumFractionDigits: 1 })}M`
+      : `${amount.toLocaleString()}đ`;
+  const getMonthlyRentEstimate = (asset: any) => Math.round(((asset.marketValue || asset.price) * (asset.monthlyYield || 0.004) * (0.65 + ((asset.condition ?? 100) / 100) * 0.35)) / 100000) * 100000;
+  const marketTagLabel = { good: 'Giá tốt', fair: 'Đúng giá', overpriced: 'Bị thổi giá' } as const;
 
   const renderLifestylePanel = () => {
     return (
@@ -282,11 +291,11 @@ const AssetsTab: React.FC = () => {
   };
 
   const renderMarketPanel = () => {
-    const filteredAssets = ASSETS_MARKET.filter(asset => {
+    const filteredAssets = (marketTab === 'House' ? life.availableRealEstateListings : ASSETS_MARKET.filter(asset => {
       if (marketTab === 'Apparel') return asset.type.startsWith('Apparel_');
       if (marketTab === 'Vehicle') return asset.type.startsWith('Vehicle_');
       return asset.type === 'House';
-    }).sort((a, b) => {
+    })).sort((a, b) => {
       const isOwnedA = life.assets.some(asset => asset.id === a.id);
       const isOwnedB = life.assets.some(asset => asset.id === b.id);
       if (isOwnedA && !isOwnedB) return 1;
@@ -327,6 +336,57 @@ const AssetsTab: React.FC = () => {
           {filteredAssets.map((asset) => {
             const isOwned = life.assets.some(a => a.id === asset.id);
             const canAfford = life.money >= asset.price;
+            const downPayment = Math.floor(asset.price * REAL_ESTATE_DOWN_PAYMENT_RATE);
+
+            if (marketTab === 'House' && asset.propertyKind) {
+              return (
+                <div key={asset.id} className="relative flex flex-col p-3 rounded-xl border bg-white/[0.03] border-white/5 hover:border-blue-500/25 transition-all">
+                  <div className="flex items-start justify-between gap-2 mb-2">
+                    <div className="min-w-0">
+                      <h4 className="text-xs font-bold text-white leading-tight">{asset.name}</h4>
+                      <div className="text-[9px] text-slate-500 font-black uppercase tracking-wider mt-0.5">{asset.propertyKind}</div>
+                    </div>
+                    <span className={`px-1.5 py-0.5 rounded text-[7px] font-black uppercase shrink-0 ${
+                      asset.marketTag === 'good' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
+                      asset.marketTag === 'overpriced' ? 'bg-red-500/10 text-red-400 border border-red-500/20' :
+                      'bg-blue-500/10 text-blue-400 border border-blue-500/20'
+                    }`}>
+                      {marketTagLabel[asset.marketTag || 'fair']}
+                    </span>
+                  </div>
+
+                  <div className="space-y-1.5 p-2 bg-black/20 rounded-lg border border-white/5 mb-2.5 text-[10px]">
+                    <div className="flex justify-between gap-2"><span className="text-slate-500">Giá bán</span><span className="text-emerald-400 font-mono font-bold">{formatMoneyShort(asset.price)}</span></div>
+                    <div className="flex justify-between gap-2"><span className="text-slate-500">Thuê thị trường</span><span className="text-blue-400 font-mono font-bold">{formatMoneyShort(getMonthlyRentEstimate(asset))}/tháng</span></div>
+                    <div className="flex justify-between gap-2"><span className="text-slate-500">Chất lượng</span><span className="text-white font-bold">{Math.round(asset.condition || 100)}%</span></div>
+                  </div>
+
+                  <button
+                    disabled={!canAfford}
+                    onClick={() => buyRealEstate(asset.id)}
+                    className={`w-full py-2 rounded-lg font-black text-[9px] uppercase tracking-wider transition-all mb-1.5 ${canAfford ? 'bg-white text-black hover:bg-blue-500 hover:text-white active:scale-95' : 'bg-white/5 text-slate-500 cursor-not-allowed border border-white/5'}`}
+                  >
+                    {canAfford ? 'Mua đứt' : `Thiếu ${(asset.price - life.money).toLocaleString()}đ`}
+                  </button>
+                  <div className="grid grid-cols-3 gap-1">
+                    {([60, 120, 240] as const).map(months => {
+                      const canPayDown = life.money >= downPayment;
+                      return (
+                        <button
+                          key={months}
+                          disabled={!canPayDown}
+                          onClick={() => buyRealEstate(asset.id, months)}
+                          className={`py-1.5 rounded-md text-[8px] font-black uppercase tracking-wider ${canPayDown ? 'bg-blue-500/15 text-blue-300 border border-blue-500/20 hover:bg-blue-500 hover:text-white' : 'bg-white/5 text-slate-600 cursor-not-allowed'}`}
+                          title={`Trả trước ${downPayment.toLocaleString()}đ, lãi ${(MORTGAGE_OPTIONS[months].interestRate * 100).toFixed(0)}%/năm`}
+                        >
+                          TG {months}t
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            }
 
             // Benefits helper
             let benefitsText = '';
@@ -495,6 +555,77 @@ const AssetsTab: React.FC = () => {
                 const isReading = !!asset.isReading;
                 const isBookBlocked = inventoryTab === 'Book' && hasActiveReading && !isReading;
                 const readingProgress = Math.min(100, Math.max(0, Math.round(asset.readingProgress || 0)));
+                if (inventoryTab === 'House' && asset.propertyKind) {
+                  const condition = Math.round(asset.condition || 100);
+                  const marketValue = asset.marketValue || asset.price;
+                  const marketRent = getMonthlyRentEstimate(asset);
+                  const dailyRent = asset.rentalContract ? Math.floor(asset.rentalContract.rentPerMonth / 30) : 0;
+                  const dailyMortgage = asset.mortgage?.remainingDays ? asset.mortgage.dailyPayment : 0;
+                  const dailyNet = dailyRent - dailyMortgage - asset.dailyMaintenanceCost;
+                  return (
+                    <div key={idx} className="p-3 bg-white/[0.03] border border-white/5 rounded-xl shadow-md space-y-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <h4 className="text-xs font-bold text-white leading-tight">{asset.name}</h4>
+                          <p className="text-[9px] text-slate-500 font-bold uppercase tracking-wider mt-0.5">{asset.propertyKind}</p>
+                        </div>
+                        <span className={`px-2 py-1 rounded-md text-[8px] font-black uppercase ${dailyNet >= 0 ? 'bg-emerald-500/10 text-emerald-400' : 'bg-red-500/10 text-red-400'}`}>
+                          {dailyNet >= 0 ? '+' : ''}{dailyNet.toLocaleString()}/ngày
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 text-[10px]">
+                        <div className="p-2 bg-black/20 border border-white/5 rounded-lg">
+                          <div className="text-slate-500 font-bold uppercase">Giá trị</div>
+                          <div className="text-emerald-400 font-mono font-black">{formatMoneyShort(marketValue)}</div>
+                        </div>
+                        <div className="p-2 bg-black/20 border border-white/5 rounded-lg">
+                          <div className="text-slate-500 font-bold uppercase">Thuê thị trường</div>
+                          <div className="text-blue-400 font-mono font-black">{formatMoneyShort(marketRent)}/tháng</div>
+                        </div>
+                        <div className="p-2 bg-black/20 border border-white/5 rounded-lg">
+                          <div className="text-slate-500 font-bold uppercase">Chất lượng</div>
+                          <div className={condition < 60 ? 'text-red-400 font-black' : 'text-white font-black'}>{condition}%</div>
+                        </div>
+                        <div className="p-2 bg-black/20 border border-white/5 rounded-lg">
+                          <div className="text-slate-500 font-bold uppercase">Trả góp</div>
+                          <div className="text-orange-400 font-mono font-black">{dailyMortgage > 0 ? `${dailyMortgage.toLocaleString()}/ngày` : 'Đã xong'}</div>
+                        </div>
+                      </div>
+
+                      {asset.rentalOffer && (
+                        <div className="p-2 rounded-lg bg-blue-500/10 border border-blue-500/20 text-[10px]">
+                          <div className="font-black text-blue-300 uppercase mb-1">Đề xuất thuê mới</div>
+                          <div className="text-slate-300">Giá: <b>{asset.rentalOffer.rentPerMonth.toLocaleString()}đ/tháng</b> • {asset.rentalOffer.months} tháng</div>
+                          <div className="grid grid-cols-2 gap-1.5 mt-2">
+                            <button onClick={() => acceptRentalOffer(idx.toString())} className="py-1.5 rounded-md bg-emerald-500 text-white text-[8px] font-black uppercase">Chấp nhận</button>
+                            <button onClick={() => rejectRentalOffer(idx.toString())} className="py-1.5 rounded-md bg-white/5 text-slate-400 text-[8px] font-black uppercase">Từ chối</button>
+                          </div>
+                        </div>
+                      )}
+
+                      {asset.rentalContract && (
+                        <div className="text-[10px] text-emerald-400 font-bold">
+                          Đang cho thuê: {asset.rentalContract.rentPerMonth.toLocaleString()}đ/tháng • còn {asset.rentalContract.remainingDays} ngày
+                        </div>
+                      )}
+
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {asset.rentalContract ? (
+                          <button disabled className="py-2 rounded-lg bg-emerald-500/10 text-emerald-400 text-[8px] font-black uppercase cursor-not-allowed">Đang thuê</button>
+                        ) : asset.isListedForRent ? (
+                          <button onClick={() => cancelPropertyListing(idx.toString())} className="py-2 rounded-lg bg-white/5 text-slate-300 text-[8px] font-black uppercase">Hủy đăng</button>
+                        ) : (
+                          <button onClick={() => listPropertyForRent(idx.toString())} className="py-2 rounded-lg bg-blue-500 text-white text-[8px] font-black uppercase">Đăng tin</button>
+                        )}
+                        <button onClick={() => repairProperty(idx.toString())} className="py-2 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/20 text-[8px] font-black uppercase">Sửa chữa</button>
+                        <button onClick={() => sellAsset(idx.toString())} className="col-span-2 py-2 rounded-lg bg-zinc-850 hover:bg-red-500/20 hover:text-red-400 border border-white/5 text-orange-400 text-[8px] font-black uppercase">
+                          Bán ({Math.floor(marketValue * 0.7).toLocaleString()}đ)
+                        </button>
+                      </div>
+                    </div>
+                  );
+                }
                 return (
                   <div
                     key={idx}
