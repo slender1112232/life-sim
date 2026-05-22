@@ -19,6 +19,7 @@ const CareerTab: React.FC = () => {
     showNotification, setConfirmDialog, RETAKE_FEE, retakeJobInterview, dismissJobApplication, dailyStats,
     requestPromotion, resignJob
   } = useGame();
+  const isHospitalized = !!life.hospitalizedUntil && life.time < life.hospitalizedUntil;
 
   return (
     <motion.div
@@ -106,7 +107,8 @@ const CareerTab: React.FC = () => {
                       whileHover={{ scale: 1.02 }}
                       whileActive={{ scale: 0.98 }}
                       onClick={requestPromotion}
-                      className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-black text-[9px] font-black uppercase tracking-widest rounded-lg shadow-lg shadow-amber-500/20 transition-all flex items-center gap-2"
+                      disabled={isHospitalized}
+                      className={`px-4 py-2 text-[9px] font-black uppercase tracking-widest rounded-lg transition-all flex items-center gap-2 ${isHospitalized ? 'bg-white/5 text-slate-600 cursor-not-allowed' : 'bg-amber-500 hover:bg-amber-400 text-black shadow-lg shadow-amber-500/20'}`}
                     >
                       <Award className="w-3.5 h-3.5" />
                       Thăng chức ngay
@@ -188,7 +190,7 @@ const CareerTab: React.FC = () => {
             <div className="flex-1 min-w-0 relative z-10">
               <h3 className="text-base sm:text-lg font-black text-white truncate leading-tight">{life.currentPartTime.name}</h3>
               <p className="text-[9px] text-emerald-500/80 font-bold uppercase tracking-wider mt-0.5">
-                Freelance • Còn {Math.max(0, life.currentPartTime.duration - (life.time - (life.currentPartTime.startTime || 0)))} ngày
+                Freelance • Còn {Math.max(0, life.currentPartTime.duration - (life.time - (life.currentPartTime.startTime || 0) - (life.currentPartTime.pausedDays || 0)))} ngày
               </p>
             </div>
             <div className="text-right flex flex-col items-end flex-shrink-0 relative z-10 px-1 sm:px-2">
@@ -197,7 +199,8 @@ const CareerTab: React.FC = () => {
             </div>
             <button
               onClick={quitFreelance}
-              className="p-3 bg-white/5 hover:bg-white/10 text-slate-400 rounded-xl transition-all relative z-10"
+              disabled={isHospitalized}
+              className={`p-3 rounded-xl transition-all relative z-10 ${isHospitalized ? 'bg-white/5 text-slate-600 cursor-not-allowed' : 'bg-white/5 hover:bg-white/10 text-slate-400'}`}
             >
               <RotateCcw className="w-4 h-4" />
             </button>
@@ -250,10 +253,10 @@ const CareerTab: React.FC = () => {
 
             <div className="flex gap-3">
               {life.pendingJobApplication.status === 'interview_ready' && (
-                <button onClick={startInterview} className="flex-1 py-4 bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-blue-500/20 transition-all active:scale-95">Tham gia phỏng vấn</button>
+                <button disabled={isHospitalized} onClick={startInterview} className={`flex-1 py-4 text-white text-[10px] font-black uppercase tracking-widest rounded-2xl transition-all ${isHospitalized ? 'bg-white/5 text-slate-600 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-500 shadow-xl shadow-blue-500/20 active:scale-95'}`}>Tham gia phỏng vấn</button>
               )}
               {life.pendingJobApplication.status === 'rejected' && (
-                <button onClick={retakeJobInterview} className="flex-1 py-4 bg-zinc-800 hover:bg-zinc-700 text-white text-[10px] font-black uppercase tracking-widest rounded-2xl transition-all active:scale-95">Thi lại phỏng vấn ({RETAKE_FEE.toLocaleString()}đ)</button>
+                <button disabled={isHospitalized} onClick={retakeJobInterview} className={`flex-1 py-4 text-white text-[10px] font-black uppercase tracking-widest rounded-2xl transition-all ${isHospitalized ? 'bg-white/5 text-slate-600 cursor-not-allowed' : 'bg-zinc-800 hover:bg-zinc-700 active:scale-95'}`}>Thi lại phỏng vấn ({RETAKE_FEE.toLocaleString()}đ)</button>
               )}
               <button onClick={dismissJobApplication} className="px-6 py-4 bg-white/5 hover:bg-white/10 text-slate-500 text-[10px] font-black uppercase tracking-widest rounded-2xl transition-all">Hủy đơn</button>
             </div>
@@ -316,7 +319,8 @@ const CareerTab: React.FC = () => {
                   <div className="flex flex-col items-end gap-1.5">
                     <button
                       onClick={refreshFreelanceMarket}
-                      className="flex items-center gap-2 text-[10px] font-black text-slate-500 hover:text-white transition-colors group"
+                      disabled={isHospitalized}
+                      className={`flex items-center gap-2 text-[10px] font-black transition-colors group ${isHospitalized ? 'text-slate-700 cursor-not-allowed' : 'text-slate-500 hover:text-white'}`}
                     >
                       <RotateCcw className="w-3.5 h-3.5 group-hover:rotate-180 transition-transform duration-500" />
                       MÔI GIỚI ({BROKER_FEE.toLocaleString()}đ)
@@ -406,9 +410,9 @@ const CareerTab: React.FC = () => {
                         </div>
 
                         <button
-                          disabled={!isQualified || life.currentPartTime !== null}
+                          disabled={isHospitalized || !isQualified || life.currentPartTime !== null}
                           onClick={() => applyFreelance(job)}
-                          className={`w-full py-2.5 rounded-xl text-[9px] sm:text-[10px] font-black uppercase tracking-widest transition-all ${isQualified && hasEnergy && life.currentPartTime === null
+                          className={`w-full py-2.5 rounded-xl text-[9px] sm:text-[10px] font-black uppercase tracking-widest transition-all ${!isHospitalized && isQualified && hasEnergy && life.currentPartTime === null
                             ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/10 hover:scale-[1.02] active:scale-95'
                             : 'bg-white/5 text-slate-600 cursor-not-allowed'
                             }`}
@@ -571,9 +575,9 @@ const CareerTab: React.FC = () => {
                         </div>
 
                         <button
-                          disabled={!isFullyQualified || life.pendingJobApplication !== null || life.currentJob?.id === job.id}
+                          disabled={isHospitalized || !isFullyQualified || life.pendingJobApplication !== null || life.currentJob?.id === job.id}
                           onClick={() => applyJob(job)}
-                          className={`w-full py-2.5 rounded-xl text-[9px] sm:text-[10px] font-black uppercase tracking-widest transition-all ${isFullyQualified
+                          className={`w-full py-2.5 rounded-xl text-[9px] sm:text-[10px] font-black uppercase tracking-widest transition-all ${!isHospitalized && isFullyQualified
                             ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/10 hover:scale-[1.02] active:scale-95'
                             : 'bg-white/5 text-slate-600 cursor-not-allowed'
                             }`}

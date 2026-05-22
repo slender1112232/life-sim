@@ -118,6 +118,10 @@ const GameContext = createContext<GameContextType | undefined>(undefined);
 const LOW_ENERGY_MESSAGE = "Bạn đã quá mệt mỏi, hãy đợi tích lũy thêm năng lượng";
 const roundMoney = (amount: number, step = 1000000) => Math.round(amount / step) * step;
 
+const clampStat = (value: number) => Math.min(100, Math.max(0, value));
+const HOSPITAL_DAYS = 15;
+const isHospitalizedState = (life: LifeState) => !!life.hospitalizedUntil && life.time < life.hospitalizedUntil;
+
 const getRealEstateMarketIndex = (time: number) => {
   const monthsElapsed = Math.max(0, Math.floor((time - 1) / 30));
   return Math.pow(1 + REAL_ESTATE_MONTHLY_GROWTH, monthsElapsed);
@@ -220,6 +224,15 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const showNotification = (msg: string) => {
     setNotification(msg);
     setTimeout(() => setNotification(null), 3000);
+  };
+
+  const isHospitalized = isHospitalizedState(life);
+
+  const blockIfHospitalized = () => {
+    if (!isHospitalized) return false;
+    const daysLeft = Math.max(1, (life.hospitalizedUntil || life.time) - life.time);
+    showNotification(`Bạn đang nhập viện điều trị. Còn ${daysLeft} ngày nữa mới có thể hoạt động lại.`);
+    return true;
   };
 
   const triggerMoneyChange = (amount: number, type: 'income' | 'expense') => {
@@ -371,12 +384,25 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           ...prev,
           time: newTime,
           energy: Math.min(MAX_ENERGY, (prev.energy ?? MAX_ENERGY) + DAILY_ENERGY_RECOVERY),
+          health: clampStat(prev.health ?? 100),
+          stress: clampStat(prev.stress ?? 10),
+          hospitalizedUntil: prev.hospitalizedUntil ?? null,
           availableRealEstateListings: prev.availableRealEstateListings?.length ? prev.availableRealEstateListings : generateRealEstateListings(prev.time),
           lastRealEstateRefreshTime: prev.lastRealEstateRefreshTime || prev.time,
         };
+
+        let hospitalizedNow = !!newState.hospitalizedUntil && newTime < newState.hospitalizedUntil;
+        if (newState.hospitalizedUntil && newTime >= newState.hospitalizedUntil) {
+          newState.hospitalizedUntil = null;
+          newState.health = 80;
+          newState.stress = 20;
+          hospitalizedNow = false;
+          newState.history = [...newState.history, `[Ngày ${newTime}] Bạn đã hoàn tất 15 ngày điều trị. Sức khỏe hồi phục về 80 và căng thẳng giảm về 20.`].slice(-50);
+          showNotification("Bạn đã xuất viện và có thể hoạt động lại bình thường.");
+        }
         
         // --- Skill Exam Results Resolution ---
-        if (prev.activeLearning?.status === 'awaiting_results') {
+        if (!hospitalizedNow && prev.activeLearning?.status === 'awaiting_results') {
           const elapsed = newTime - (prev.activeLearning.examFinishTime || 0);
           if (elapsed >= (prev.activeLearning.resultWaitDays || 3)) {
             const success = Math.random() < calculateExamSuccessChance(undefined, true);
@@ -396,7 +422,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
 
         // --- Education Exam Results Resolution ---
-        if (prev.activeEducation?.status === 'awaiting_results') {
+        if (!hospitalizedNow && prev.activeEducation?.status === 'awaiting_results') {
           const elapsed = newTime - (prev.activeEducation.examFinishTime || 0);
           if (elapsed >= (prev.activeEducation.resultWaitDays || 3)) {
             const success = Math.random() < calculateExamSuccessChance(prev.activeEducation.level);
@@ -478,7 +504,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         let eqGain = 0;
 
         // Voluntary Pause Limit Check (Max 120 days)
-        if (updatedActiveEducation) {
+        if (!hospitalizedNow && updatedActiveEducation) {
           if (updatedActiveEducation.isPaused) {
             const currentPausedDays = (updatedActiveEducation.pausedDays || 0) + 1;
             if (currentPausedDays > 120) {
@@ -502,7 +528,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
 
         // Daily Study / Tuition Check
-        if (updatedActiveEducation && !updatedActiveEducation.isPaused && (!updatedActiveEducation.status || updatedActiveEducation.status === 'studying') && !newState.examState) {
+        if (!hospitalizedNow && updatedActiveEducation && !updatedActiveEducation.isPaused && (!updatedActiveEducation.status || updatedActiveEducation.status === 'studying') && !newState.examState) {
           const baseSpeed = updatedActiveEducation.isIntensive ? 2 : 1;
           const normalStudySpeed = baseSpeed * getStudySpeed(newState);
           const isPartTime = !!updatedActiveEducation.isPartTime;
@@ -570,11 +596,11 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           };
         }
 
-        const baseJobGrossLoop = newState.currentJob ? newState.currentJob.salary : 0;
+        const baseJobGrossLoop = !hospitalizedNow && newState.currentJob ? newState.currentJob.salary : 0;
         const iqMultiplierLoop = 1 + Math.max(0, (newState.iq - 100) * 0.001);
         const eqMultiplierLoop = 1 + Math.max(0, (newState.eq - 100) * 0.001);
         const jobGrossLoop = Math.floor(baseJobGrossLoop * iqMultiplierLoop * eqMultiplierLoop);
-        const ptIncome = newState.currentPartTime ? newState.currentPartTime.salary : 0;
+        const ptIncome = !hospitalizedNow && newState.currentPartTime ? newState.currentPartTime.salary : 0;
         const allowance = (newState.time < 360 && !newState.lifestyle.hasBeenKickedOut) ? 20000 : 0;
 
         let jobTax = 0;
@@ -600,6 +626,44 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           if (rentLevel === 0 && !hasHouse) rentLevel = 1;
         }
 
+        if (!hospitalizedNow) {
+          const effectiveRentLevel = hasHouse ? Math.max(rentLevel, 6) : rentLevel;
+          let stressDelta = 0;
+          if (updatedActiveEducation?.isIntensive && !updatedActiveEducation.isPaused) stressDelta += 1.5;
+          if (newState.currentJob) stressDelta += 0.5;
+          if ((newState.tuitionDebt || 0) > 0) stressDelta += 1;
+          if (foodLevel >= 3) stressDelta -= 0.5;
+          if (effectiveRentLevel >= 4) stressDelta -= 1;
+
+          const nextStress = clampStat((newState.stress ?? 10) + stressDelta);
+          let healthDelta = 0;
+          if (foodLevel === 1) healthDelta -= 0.5;
+          if (effectiveRentLevel === 1) healthDelta -= 1;
+          if (nextStress > 80) healthDelta -= 1.5;
+          if (foodLevel >= 3 && effectiveRentLevel >= 3) healthDelta += 1;
+
+          newState.stress = nextStress;
+          newState.health = clampStat((newState.health ?? 100) + healthDelta);
+
+          if (newState.health <= 15 || newState.stress >= 95) {
+            const hospitalFee = Math.max(5000000, Math.floor(Math.max(0, newState.money) * 0.15));
+            newState.money -= hospitalFee;
+            newState.hospitalizedUntil = newTime + HOSPITAL_DAYS;
+            hospitalizedNow = true;
+            if (updatedActiveEducation) {
+              updatedActiveEducation = {
+                ...updatedActiveEducation,
+                isPaused: true,
+                isIntensive: false
+              };
+            }
+            newState.transactions = [...newState.transactions, { time: newTime, amount: -hospitalFee, description: 'Nhập viện điều trị khẩn cấp', type: 'expense' }].slice(-30);
+            newState.lastTransaction = { amount: hospitalFee, time: newTime, type: 'expense' };
+            newState.history = [...newState.history, `[Ngày ${newTime}] Bạn phải nhập viện điều trị khẩn cấp trong ${HOSPITAL_DAYS} ngày. Viện phí: ${hospitalFee.toLocaleString()}đ.`].slice(-50);
+            showNotification(`Nhập viện khẩn cấp! Viện phí ${hospitalFee.toLocaleString()}đ.`);
+          }
+        }
+
         const foodCost = FOOD_LEVELS[foodLevel].cost;
         const rentCost = hasHouse ? 0 : RENT_LEVELS[rentLevel].cost;
         const transportCost = TRANSPORT_LEVELS[transportLevel].cost;
@@ -609,8 +673,9 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         const hasFinanceBuff = newState.skills.includes('finance_mindset');
         const finalConsumption = hasFinanceBuff ? (consumption + livingAloneCost) * 0.9 : (consumption + livingAloneCost);
-        const dailyExpenses = assetMaintenance + finalConsumption + intensiveStudyCost + (newTime > 5400 ? 166666 : 0);
-        newState.money += dailyIncome - dailyExpenses;
+        const effectiveDailyIncome = hospitalizedNow ? 0 : dailyIncome;
+        const dailyExpenses = assetMaintenance + finalConsumption + (hospitalizedNow ? 0 : intensiveStudyCost) + (newTime > 5400 ? 166666 : 0);
+        newState.money += effectiveDailyIncome - dailyExpenses;
 
         if (newTime - (newState.lastRealEstateRefreshTime || 0) >= REAL_ESTATE_MARKET_REFRESH_DAYS) {
           newState.availableRealEstateListings = generateRealEstateListings(newTime);
@@ -696,7 +761,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           rentLevel,
           transportLevel
         };
-        newState.lastIncomeSurplus = dailyIncome > 0 ? (dailyIncome - dailyExpenses) : 0;
+        newState.lastIncomeSurplus = effectiveDailyIncome > 0 ? (effectiveDailyIncome - dailyExpenses) : 0;
         newState.lastTransaction = (newState.lastTransaction && newTime > newState.lastTransaction.time + 1) ? null : newState.lastTransaction;
 
         const freelancerInterval = 90 + (newState.lifestyle.foodLevel * 15);
@@ -728,8 +793,13 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         }
 
-        if (newState.currentPartTime) {
-          const ptElapsed = newTime - (newState.currentPartTime.startTime || 0);
+        if (hospitalizedNow && newState.currentPartTime) {
+          newState.currentPartTime = {
+            ...newState.currentPartTime,
+            pausedDays: (newState.currentPartTime.pausedDays || 0) + 1
+          };
+        } else if (newState.currentPartTime) {
+          const ptElapsed = newTime - (newState.currentPartTime.startTime || 0) - (newState.currentPartTime.pausedDays || 0);
           if (ptElapsed >= newState.currentPartTime.duration) {
             const finishedJobName = newState.currentPartTime.name;
             newState.currentPartTime = null;
@@ -737,7 +807,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         }
 
-        if (newState.autoFreelance && newState.skills.includes('time_management') && !newState.currentPartTime && newState.availablePartTimeJobs.length > 0) {
+        if (!hospitalizedNow && newState.autoFreelance && newState.skills.includes('time_management') && !newState.currentPartTime && newState.availablePartTimeJobs.length > 0) {
           const hasTransport = newState.lifestyle.transportLevel > 0 || newState.assets.some(a => a.type.startsWith('Vehicle_'));
           if (hasTransport) {
             const eduRanks: Record<EducationLevel, number> = { 'JuniorHigh': 0, 'Highschool': 1, 'Vocational': 2, 'University': 3, 'PHD': 4 };
@@ -756,7 +826,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         }
 
-        if (newState.activeEducation && (!newState.activeEducation.status || newState.activeEducation.status === 'studying')) {
+        if (!hospitalizedNow && newState.activeEducation && (!newState.activeEducation.status || newState.activeEducation.status === 'studying')) {
           const elapsed = newState.activeEducation.totalDaysStudied || 0;
           if (elapsed >= newState.activeEducation.duration) {
             newState.activeEducation = { ...newState.activeEducation, status: 'ready_for_exam' };
@@ -764,7 +834,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         }
 
-        if (prev.activeLearning && (!prev.activeLearning.status || prev.activeLearning.status === 'studying')) {
+        if (!hospitalizedNow && prev.activeLearning && (!prev.activeLearning.status || prev.activeLearning.status === 'studying')) {
           const currentProgress = prev.activeLearning.progress || 0;
           const newProgress = currentProgress + getStudySpeed(prev);
           newState.activeLearning = { ...prev.activeLearning, progress: newProgress };
@@ -774,7 +844,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         }
 
-        if (newState.pendingJobApplication) {
+        if (!hospitalizedNow && newState.pendingJobApplication) {
           const app = newState.pendingJobApplication;
           const job = JOBS.find(j => j.id === app.jobId);
           if (job) {
@@ -797,7 +867,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
 
         // Update experience and progress for full-time job
-        if (newState.currentJob) {
+        if (!hospitalizedNow && newState.currentJob) {
           const currentExp = (newState.jobExperience[newState.currentJob.id] || 0) + 1;
           newState.jobExperience = { ...newState.jobExperience, [newState.currentJob.id]: currentExp };
           
@@ -822,7 +892,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
 
         // Update experience for part-time job
-        if (newState.currentPartTime) {
+        if (!hospitalizedNow && newState.currentPartTime) {
           const currentExp = (newState.jobExperience[newState.currentPartTime.name] || 0) + 1;
           newState.jobExperience = { ...newState.jobExperience, [newState.currentPartTime.name]: currentExp };
           
@@ -848,6 +918,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [life.examState?.grade]);
 
   const validateApplyJob = (job: Career) => {
+    if (blockIfHospitalized()) return false;
     if (life.currentJob?.id === job.id) { showNotification("Bạn đã đang làm công việc này rồi!"); return false; }
     if (life.pendingJobApplication) { showNotification("Bạn đang có một đơn ứng tuyển chưa hoàn tất!"); return false; }
     const lastRejection = life.jobRejections[job.id];
@@ -909,6 +980,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const confirmApplyJob = (job: Career) => {
+    if (blockIfHospitalized()) return;
     const fee = job.applicationFee || 0;
     const transportWaitReduction = life.lifestyle.transportLevel >= 4 ? 2 : life.lifestyle.transportLevel >= 3 ? 1 : 0;
     setLife(prev => ({
@@ -926,6 +998,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const startInterview = () => {
+    if (blockIfHospitalized()) return;
     if (!life.pendingJobApplication || life.pendingJobApplication.status !== 'interview_ready') return;
     setLife(prev => ({
       ...prev,
@@ -939,6 +1012,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const submitInterviewAnswer = (answerIdx: number) => {
+    if (blockIfHospitalized()) return;
     if (!life.interviewState) return;
     const questions = INTERVIEW_QUESTIONS[life.interviewState.jobId] || INTERVIEW_QUESTIONS.default;
     const question = questions[life.interviewState.currentQuestionIndex];
@@ -1012,6 +1086,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const retakeJobInterview = () => {
+    if (blockIfHospitalized()) return;
     if (life.money < RETAKE_FEE) {
       showNotification("Không đủ tiền để thi lại!");
       return;
@@ -1027,6 +1102,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const applyFreelance = (job: PartTimeJob) => {
+    if (blockIfHospitalized()) return;
     if (life.currentPartTime) { showNotification("Bạn đang có một công việc Freelance chưa hoàn thành!"); return; }
     const hasTransport = life.lifestyle.transportLevel > 0 || life.assets.some(a => a.type.startsWith('Vehicle_'));
     if (!hasTransport) { showNotification("Bạn cần phương tiện đi làm! Hãy mua xe trong tab 'Tài sản' hoặc chọn 'Xe buýt' trong mục 'Lối sống'."); return; }
@@ -1045,6 +1121,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const refreshFreelanceMarket = () => {
+    if (blockIfHospitalized()) return;
     if (life.money < BROKER_FEE) { showNotification("Không đủ tiền thuê môi giới!"); return; }
     setLife(prev => ({
       ...prev,
@@ -1058,6 +1135,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const quitFreelance = () => {
+    if (blockIfHospitalized()) return;
     if (!life.currentPartTime) return;
     setLife(prev => ({
       ...prev,
@@ -1223,6 +1301,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const startEducation = (level: EducationLevel, type: EducationType, majorId?: string) => {
+    if (blockIfHospitalized()) return;
     if (life.activeEducation) { showNotification("Bạn đang theo học một chương trình khác!"); return; }
     if (life.currentJob) { showNotification("Bạn đang có công việc toàn thời gian. Vui lòng nghỉ việc trước khi bắt đầu chương trình học mới!"); return; }
     const edu = EDUCATION_TYPES[level][type];
@@ -1252,6 +1331,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
 
   const toggleIntensiveStudy = () => {
+    if (blockIfHospitalized()) return;
     if (!life.activeEducation) return;
     setLife(prev => {
       const newValue = !prev.activeEducation!.isIntensive;
@@ -1264,6 +1344,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const toggleEducationPause = () => {
+    if (blockIfHospitalized()) return;
     if (!life.activeEducation) return;
     if (life.currentJob && life.activeEducation.isPaused) { showNotification("Bạn đang đi làm toàn thời gian. Vui lòng nghỉ việc trước khi đi học lại!"); return; }
     setLife(prev => {
@@ -1277,6 +1358,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const startLearningSkill = (skill: Skill) => {
+    if (blockIfHospitalized()) return;
     if (life.activeLearning || life.skills.includes(skill.id)) return;
     if (skill.prerequisiteSkillId && !life.skills.includes(skill.prerequisiteSkillId)) {
       const prereq = SKILLS.find(s => s.id === skill.prerequisiteSkillId);
@@ -1381,6 +1463,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const readBook = (id: string) => {
+    if (blockIfHospitalized()) return;
     const assetIdx = parseInt(id);
     const asset = life.assets[assetIdx];
     if (!asset) return;
@@ -1493,6 +1576,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const takeEducationExam = () => {
+    if (blockIfHospitalized()) return;
     if (!life.activeEducation || life.activeEducation.status !== 'ready_for_exam') return;
     if (life.tuitionDebt > 0) {
       showNotification("Bạn không được phép đăng ký thi tốt nghiệp khi còn nợ học phí!");
@@ -1514,6 +1598,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const bribeEducationExam = () => {
+    if (blockIfHospitalized()) return;
     if (!life.activeEducation || (life.activeEducation.status !== 'ready_for_exam' && life.activeEducation.status !== 'failed_exam')) return;
     if (life.tuitionDebt > 0) {
       showNotification("Bạn cần thanh toán nợ học phí trước khi tốt nghiệp!");
@@ -1569,6 +1654,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const retakeEducationExam = () => {
+    if (blockIfHospitalized()) return;
     if (!life.activeEducation || life.activeEducation.status !== 'failed_exam') return;
     if (life.money < RETAKE_FEE) { showNotification(`Không đủ tiền để nộp lệ phí thi lại (${RETAKE_FEE.toLocaleString()}đ)!`); return; }
     setLife(prev => ({
@@ -1581,6 +1667,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const takeSkillExam = async (onStepChange?: (step: string | null) => void) => {
+    if (blockIfHospitalized()) return;
     if (!life.activeLearning || life.activeLearning.status !== 'ready_for_exam') return;
     
     const waitDays = Math.floor(Math.random() * 3) + 3; // 3-5 days
@@ -1599,6 +1686,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const retakeSkillExam = () => {
+    if (blockIfHospitalized()) return;
     if (!life.activeLearning || life.activeLearning.status !== 'failed_exam') return;
     if (life.money < RETAKE_FEE) { showNotification(`Không đủ tiền để nộp lệ phí thi lại (${RETAKE_FEE.toLocaleString()}đ)!`); return; }
     setLife(prev => ({
@@ -1611,6 +1699,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const bribeSkillExam = () => {
+    if (blockIfHospitalized()) return;
     if (life.money < 150000) { showNotification("Không đủ tiền để hối lộ!"); return; }
     const questions = EXAM_QUESTIONS;
     const question = questions[0]; 
@@ -1625,6 +1714,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const bribeHSExam = () => {
+    if (blockIfHospitalized()) return;
     if (life.money < 150000) { showNotification("Không đủ tiền để hối lộ!"); return; }
     const questions = life.examState?.grade === 10 ? EXAM_QUESTIONS_G10 : life.examState?.grade === 11 ? EXAM_QUESTIONS_G11 : EXAM_QUESTIONS_G12;
     const question = questions[life.examState!.currentExamQuestionIndex];
@@ -1639,6 +1729,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const submitHSExamAnswer = (answerIdx: number) => {
+    if (blockIfHospitalized()) return;
     const questions = life.examState?.grade === 10 ? EXAM_QUESTIONS_G10 : life.examState?.grade === 11 ? EXAM_QUESTIONS_G11 : EXAM_QUESTIONS_G12;
     const question = questions[life.examState!.currentExamQuestionIndex];
     const isCorrect = answerIdx === question.correct;
@@ -1698,6 +1789,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const requestPromotion = () => {
+    if (blockIfHospitalized()) return;
     if (!life.currentJob || !life.currentJob.nextJobId) return;
     if (life.jobProgress < 100) {
       showNotification(`Cần đạt 100% thâm niên để thăng chức! (Hiện tại: ${Math.floor(life.jobProgress)}%)`);
@@ -1766,6 +1858,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const withdrawEducation = () => {
+    if (blockIfHospitalized()) return;
     if (!life.activeEducation) return;
     setConfirmDialog({
       title: "Thôi học",

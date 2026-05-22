@@ -11,6 +11,11 @@ const Header: React.FC<HeaderProps> = ({ onOpenWiki }) => {
   const { life, togglePause, dailyStats } = useGame();
 
   const age = 15 + Math.floor(life.time / 360);
+  const compactStats = [
+    { label: 'EN', value: life.energy ?? 100, color: 'bg-primary-500', text: 'text-primary-400' },
+    { label: 'HP', value: life.health ?? 100, color: 'bg-red-500', text: 'text-red-400' },
+    { label: 'ST', value: life.stress ?? 10, color: 'bg-violet-500', text: 'text-violet-400' },
+  ];
 
   return (
     <div className="flex-shrink-0 bg-[#050505]/80 border-b border-white/5 pb-2 z-20 sticky top-0 pt-safe">
@@ -76,6 +81,22 @@ const Header: React.FC<HeaderProps> = ({ onOpenWiki }) => {
             {dailyStats.balance >= 0 ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
             <span>{dailyStats.balance >= 0 ? '+' : ''}{dailyStats.balance.toLocaleString()}/ngày</span>
           </div>
+        </div>
+        <div className="grid grid-cols-3 gap-1.5 mt-2">
+          {compactStats.map((stat) => (
+            <div key={stat.label} className="min-w-0">
+              <div className="flex items-center justify-between text-[8px] font-black uppercase tracking-wider mb-0.5">
+                <span className="text-slate-500">{stat.label}</span>
+                <span className={stat.text}>{Math.round(stat.value)}</span>
+              </div>
+              <div className="h-1.5 rounded-full bg-white/5 overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all ${stat.color}`}
+                  style={{ width: `${Math.min(100, Math.max(0, stat.value))}%` }}
+                />
+              </div>
+            </div>
+          ))}
         </div>
       </header>
     </div>

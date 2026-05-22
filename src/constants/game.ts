@@ -6,6 +6,9 @@ export const INITIAL_LIFE_STATE: LifeState = {
   money: 50000,
   parentSatisfaction: 100,
   energy: 100,
+  health: 100,
+  stress: 10,
+  hospitalizedUntil: null,
   education: 'JuniorHigh',
   activeEducation: {
     level: 'Highschool',

@@ -15,6 +15,7 @@ const OverviewTab: React.FC = () => {
 
   const [subTab, setSubTab] = useState<'dashboard' | 'education'>('dashboard');
   const [isCashflowExpanded, setIsCashflowExpanded] = useState(false);
+  const isHospitalized = !!life.hospitalizedUntil && life.time < life.hospitalizedUntil;
 
   const getMajorName = (majorId?: string) => {
     if (!majorId) return '';
@@ -139,13 +140,15 @@ const OverviewTab: React.FC = () => {
                 <div className="flex flex-col gap-1 mt-2.5 pt-2 border-t border-white/5 w-full">
                   <button
                     onClick={life.activeEducation.status === 'ready_for_exam' ? takeEducationExam : retakeEducationExam}
-                    className="w-full py-1.5 bg-blue-500 hover:bg-blue-400 text-white text-[9px] font-black uppercase tracking-wider rounded-lg shadow-md transition-all active:scale-95 touch-target"
+                    disabled={isHospitalized}
+                    className={`w-full py-1.5 text-white text-[9px] font-black uppercase tracking-wider rounded-lg shadow-md transition-all touch-target ${isHospitalized ? 'bg-white/5 text-slate-600 cursor-not-allowed' : 'bg-blue-500 hover:bg-blue-400 active:scale-95'}`}
                   >
                     {life.activeEducation.status === 'ready_for_exam' ? 'Dự thi' : 'Thi lại'}
                   </button>
                   <button
                     onClick={bribeEducationExam}
-                    className="w-full py-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-500 text-[9px] font-black uppercase tracking-wider rounded-lg border border-amber-500/20 transition-all active:scale-95 touch-target"
+                    disabled={isHospitalized}
+                    className={`w-full py-1.5 text-[9px] font-black uppercase tracking-wider rounded-lg border transition-all touch-target ${isHospitalized ? 'bg-white/5 border-white/5 text-slate-600 cursor-not-allowed' : 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-500 border-amber-500/20 active:scale-95'}`}
                   >
                     Hối lộ
                   </button>
@@ -175,7 +178,7 @@ const OverviewTab: React.FC = () => {
                     <div className="bg-white/5 p-1.5 rounded-lg border border-white/5 text-[9px]">
                       <div className="font-bold text-indigo-400 truncate">{life.currentPartTime.name}</div>
                       <div className="text-slate-400 mt-0.5">
-                        Còn {Math.max(0, life.currentPartTime.duration - (life.time - (life.currentPartTime.startTime || 0)))} ngày
+                        Còn {Math.max(0, life.currentPartTime.duration - (life.time - (life.currentPartTime.startTime || 0) - (life.currentPartTime.pausedDays || 0)))} ngày
                       </div>
                     </div>
                   )}

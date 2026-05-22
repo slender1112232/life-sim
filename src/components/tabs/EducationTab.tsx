@@ -34,6 +34,7 @@ const EducationTab: React.FC = () => {
 
   const studySpeed = getStudySpeed(life);
   const currentSpeed = studySpeed * (life.activeEducation?.isIntensive ? 2 : 1);
+  const isHospitalized = !!life.hospitalizedUntil && life.time < life.hospitalizedUntil;
   const canToggleIntensiveOn = !life.activeEducation || life.activeEducation.isIntensive || life.energy >= INTENSIVE_STUDY_DAILY_ENERGY_COST;
   const daysRemaining = life.activeEducation ? Math.ceil((life.activeEducation.duration - (life.activeEducation.totalDaysStudied || 0)) / currentSpeed) : 0;
 
@@ -186,6 +187,7 @@ const EducationTab: React.FC = () => {
               <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/5">
                 <button
                   onClick={toggleIntensiveStudy}
+                  disabled={isHospitalized || !canToggleIntensiveOn}
                   className={`flex flex-col items-center justify-center p-2 rounded-xl border transition-all text-center ${
                     life.activeEducation.isIntensive 
                       ? 'bg-blue-600 border-blue-500 text-white shadow-md' 
@@ -201,6 +203,7 @@ const EducationTab: React.FC = () => {
 
                 <button
                   onClick={toggleEducationPause}
+                  disabled={isHospitalized}
                   className={`flex flex-col items-center justify-center p-2 rounded-xl border transition-all text-center ${
                     life.activeEducation.isPaused 
                       ? 'bg-orange-600 border-orange-500 text-white shadow-md' 
@@ -214,7 +217,8 @@ const EducationTab: React.FC = () => {
 
                 <button
                   onClick={withdrawEducation}
-                  className="flex flex-col items-center justify-center p-2 rounded-xl border border-red-500/20 bg-red-500/5 text-red-400 hover:bg-red-500/10 transition-all text-center"
+                  disabled={isHospitalized}
+                  className={`flex flex-col items-center justify-center p-2 rounded-xl border transition-all text-center ${isHospitalized ? 'border-white/5 bg-white/5 text-slate-600 cursor-not-allowed' : 'border-red-500/20 bg-red-500/5 text-red-400 hover:bg-red-500/10'}`}
                   style={{ minHeight: '44px' }}
                 >
                   <XCircle className="w-4 h-4 mb-0.5" />
@@ -240,9 +244,9 @@ const EducationTab: React.FC = () => {
                   <div className="flex gap-2">
                     <button
                       onClick={life.activeEducation.status === 'ready_for_exam' ? takeEducationExam : retakeEducationExam}
-                      disabled={life.activeEducation.status === 'ready_for_exam' && life.tuitionDebt > 0}
+                      disabled={isHospitalized || (life.activeEducation.status === 'ready_for_exam' && life.tuitionDebt > 0)}
                       className={`flex-1 py-2 text-white text-[10px] font-black uppercase tracking-wider rounded-lg shadow-md touch-target transition-all active:scale-[0.98] ${
-                        life.activeEducation.status === 'ready_for_exam' && life.tuitionDebt > 0
+                        isHospitalized || (life.activeEducation.status === 'ready_for_exam' && life.tuitionDebt > 0)
                           ? 'bg-zinc-800 text-zinc-600 border border-zinc-700/50 cursor-not-allowed shadow-none active:scale-100'
                           : 'bg-blue-600 hover:bg-blue-500'
                       }`}
@@ -251,9 +255,9 @@ const EducationTab: React.FC = () => {
                     </button>
                     <button
                       onClick={bribeEducationExam}
-                      disabled={life.activeEducation.status === 'ready_for_exam' && life.tuitionDebt > 0}
+                      disabled={isHospitalized || (life.activeEducation.status === 'ready_for_exam' && life.tuitionDebt > 0)}
                       className={`px-3 py-2 text-[10px] font-black uppercase tracking-wider rounded-lg border touch-target transition-all active:scale-[0.98] ${
-                        life.activeEducation.status === 'ready_for_exam' && life.tuitionDebt > 0
+                        isHospitalized || (life.activeEducation.status === 'ready_for_exam' && life.tuitionDebt > 0)
                           ? 'bg-zinc-900/50 border-zinc-800 text-zinc-700 cursor-not-allowed active:scale-100'
                           : 'bg-amber-500/20 text-amber-500 border-amber-500/20 hover:bg-amber-500/30'
                       }`}
@@ -272,7 +276,8 @@ const EducationTab: React.FC = () => {
                   </div>
                   <button
                     onClick={() => setLife(prev => ({ ...prev, examState: prev.examState ? { ...prev.examState, isExamining: true } : null }))}
-                    className="w-full py-2 bg-red-600 text-white text-[10px] font-black uppercase tracking-wider rounded-lg shadow-md animate-pulse touch-target"
+                    disabled={isHospitalized}
+                    className={`w-full py-2 text-white text-[10px] font-black uppercase tracking-wider rounded-lg shadow-md touch-target ${isHospitalized ? 'bg-white/5 text-slate-600 cursor-not-allowed' : 'bg-red-600 animate-pulse'}`}
                   >
                     Bắt đầu làm bài
                   </button>
@@ -569,9 +574,9 @@ const EducationTab: React.FC = () => {
                         ) : (
                           <button
                             onClick={() => startLearningSkill(skill)}
-                            disabled={!prereqMet || !canAfford || !!life.activeLearning}
+                            disabled={isHospitalized || !prereqMet || !canAfford || !!life.activeLearning}
                             className={`px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all touch-target ${
-                              prereqMet && canAfford && !life.activeLearning
+                              !isHospitalized && prereqMet && canAfford && !life.activeLearning
                                 ? 'bg-white text-black hover:scale-102 active:scale-95 shadow-md'
                                 : 'bg-white/5 text-slate-600 cursor-not-allowed'
                             }`}
