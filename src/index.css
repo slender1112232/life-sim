@@ -132,6 +132,14 @@
 /* Fixed bottom nav for mobile */
 .game-bottom-nav {
   flex-shrink: 0;
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+}
+
+/* Safe area utility classes */
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
@@ -141,6 +149,30 @@
   .card-compact {
     padding: 12px !important;
     border-radius: 16px !important;
+  }
+  
+  /* Touch target assurance */
+  .touch-target {
+    min-height: 48px !important;
+    min-width: 48px !important;
+  }
+
+  /* Font sizing for legibility on small screens */
+  .mobile-text-xxs {
+    font-size: 10px !important;
+    line-height: 12px !important;
+  }
+  .mobile-text-xs {
+    font-size: 11px !important;
+    line-height: 14px !important;
+  }
+  .mobile-text-sm {
+    font-size: 13px !important;
+    line-height: 16px !important;
+  }
+  .mobile-text-base {
+    font-size: 15px !important;
+    line-height: 20px !important;
   }
   
   /* Tighter section spacing */
@@ -187,6 +219,7 @@
   .game-content {
     transform: translateZ(0);
     -webkit-transform: translateZ(0);
+    overscroll-behavior: contain;
   }
 
   /* 8. Reduce framer-motion transition overhead */

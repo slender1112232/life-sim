@@ -124,36 +124,36 @@ const StartMenu: React.FC = () => {
               initial={{ opacity: 0, x: 50 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -50 }}
-              className="bg-zinc-900/50 border border-white/5 p-8 sm:p-12 rounded-[48px] backdrop-blur-3xl shadow-2xl"
+              className="bg-zinc-900/50 border border-white/5 p-5 sm:p-10 rounded-3xl sm:rounded-[48px] backdrop-blur-3xl shadow-2xl"
             >
-              <div className="flex justify-between items-center mb-10">
-                <div className="flex gap-1.5">
+              <div className="flex justify-between items-center mb-6 sm:mb-8">
+                <div className="flex gap-1">
                   {quizQuestions.map((_, i) => (
                     <div
                       key={i}
-                      className={`h-1.5 rounded-full transition-all duration-500 ${i <= currentQuizIndex ? 'w-8 bg-primary-500' : 'w-4 bg-white/10'}`}
+                      className={`h-1.5 rounded-full transition-all duration-500 ${i <= currentQuizIndex ? 'w-6 sm:w-8 bg-primary-500' : 'w-3 sm:w-4 bg-white/10'}`}
                     />
                   ))}
                 </div>
-                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Bước {currentQuizIndex + 1}/{quizQuestions.length}</span>
+                <span className="text-[9px] sm:text-[10px] font-black text-slate-500 uppercase tracking-widest">Bước {currentQuizIndex + 1}/{quizQuestions.length}</span>
               </div>
 
-              <div className="mb-10">
-                <div className="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center mb-6 text-primary-400 border border-white/5">
-                  {currentQ.icon && <currentQ.icon className="w-6 h-6" />}
+              <div className="mb-6 sm:mb-8">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-white/5 rounded-xl sm:rounded-2xl flex items-center justify-center mb-4 sm:mb-6 text-primary-400 border border-white/5">
+                  {currentQ.icon && <currentQ.icon className="w-5 h-5 sm:w-6 sm:h-6" />}
                 </div>
-                <h2 className="text-3xl font-black text-white mb-2 tracking-tight leading-tight">{currentQ.question}</h2>
-                <p className="text-slate-500 font-medium text-sm">{currentQ.subtitle}</p>
+                <h2 className="text-xl sm:text-3xl font-black text-white mb-1.5 sm:mb-2 tracking-tight leading-tight">{currentQ.question}</h2>
+                <p className="text-slate-500 font-medium text-xs sm:text-sm">{currentQ.subtitle}</p>
               </div>
 
-              <div className="relative mb-10 group">
+              <div className="relative mb-6 sm:mb-8 group">
                 <textarea
                   ref={quizInputRef}
                   autoFocus
                   value={currentQuizText}
                   onChange={handleNameChange}
                   placeholder={currentQ.placeholder}
-                  className="w-full bg-white/5 border-2 border-white/5 rounded-3xl p-6 text-white text-lg font-bold placeholder:text-slate-700 focus:border-primary-500/50 focus:bg-white/[0.08] transition-all outline-none min-h-[120px] resize-none"
+                  className="w-full bg-white/5 border-2 border-white/5 rounded-2xl sm:rounded-3xl p-4 sm:p-6 text-sm sm:text-lg font-bold placeholder:text-slate-700 focus:border-primary-500/50 focus:bg-white/[0.08] transition-all outline-none min-h-[90px] sm:min-h-[120px] resize-none"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.shiftKey) {
                       e.preventDefault();
@@ -161,7 +161,7 @@ const StartMenu: React.FC = () => {
                     }
                   }}
                 />
-                <div className="absolute bottom-4 right-6 text-[10px] font-bold text-slate-600 uppercase tracking-widest pointer-events-none group-focus-within:text-primary-500/50 transition-colors">
+                <div className="hidden sm:block absolute bottom-4 right-6 text-[10px] font-bold text-slate-600 uppercase tracking-widest pointer-events-none group-focus-within:text-primary-500/50 transition-colors">
                   Nhấn Enter để tiếp tục
                 </div>
               </div>
@@ -169,13 +169,13 @@ const StartMenu: React.FC = () => {
               <button
                 onClick={handleNext}
                 disabled={!currentQuizText.trim()}
-                className={`w-full py-5 rounded-2xl font-black uppercase tracking-widest transition-all flex items-center justify-center gap-3 ${currentQuizText.trim()
+                className={`w-full py-3 sm:py-4 rounded-xl sm:rounded-2xl font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2 sm:gap-3 ${currentQuizText.trim()
                     ? 'bg-white text-black shadow-xl shadow-white/5 hover:scale-[1.02] active:scale-95'
                     : 'bg-white/5 text-slate-700 cursor-not-allowed'
                   }`}
               >
                 Tiếp tục
-                <ArrowRight className="w-5 h-5" />
+                <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
             </motion.div>
           )}

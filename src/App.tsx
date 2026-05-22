@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useGame } from './contexts/GameContext';
 
@@ -10,7 +10,6 @@ import BottomNav from './components/layout/BottomNav';
 import OverviewTab from './components/tabs/OverviewTab';
 import CareerTab from './components/tabs/CareerTab';
 import EducationTab from './components/tabs/EducationTab';
-import LibraryTab from './components/tabs/LibraryTab';
 import AssetsTab from './components/tabs/AssetsTab';
 import WikiTab from './components/tabs/WikiTab';
 
@@ -31,10 +30,12 @@ export default function App() {
     scrollContainerRef 
   } = useGame();
 
+  const [isWikiOpen, setIsWikiOpen] = useState(false);
+
   return (
     <div className="min-h-screen bg-[#050505] text-slate-200 font-sans selection:bg-primary-500 selection:text-white relative overflow-hidden">
-      {/* Global Ambient Background */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+      {/* Global Ambient Background - Hidden on Mobile to prevent sharp circles without blur */}
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden hidden sm:block">
         <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary-500/10 blur-[120px] rounded-full animate-pulse" />
         <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-emerald-500/10 blur-[120px] rounded-full animate-pulse" style={{ animationDelay: '2s' }} />
       </div>
@@ -47,6 +48,11 @@ export default function App() {
       <ExamModal />
       <Notification />
       <ConfirmDialog />
+      
+      {/* Wiki Modal */}
+      <AnimatePresence>
+        {isWikiOpen && <WikiTab onClose={() => setIsWikiOpen(false)} />}
+      </AnimatePresence>
 
       <AnimatePresence mode="wait">
         {gamePhase === 'menu' ? (
@@ -60,7 +66,7 @@ export default function App() {
             className="game-shell max-w-4xl mx-auto flex flex-col h-dvh overflow-hidden"
             style={{ height: '100dvh' }}
           >
-            <Header />
+            <Header onOpenWiki={() => setIsWikiOpen(true)} />
 
             {/* Desktop Navigation (Top) */}
             <div className="hidden sm:block">
@@ -76,9 +82,7 @@ export default function App() {
                 {activeTab === 'overview' && <OverviewTab key="overview" />}
                 {activeTab === 'activities' && <EducationTab key="activities" />}
                 {activeTab === 'career' && <CareerTab key="career" />}
-                {activeTab === 'library' && <LibraryTab key="library" />}
                 {activeTab === 'assets' && <AssetsTab key="assets" />}
-                {activeTab === 'wiki' && <WikiTab key="wiki" />}
               </AnimatePresence>
             </div>
 

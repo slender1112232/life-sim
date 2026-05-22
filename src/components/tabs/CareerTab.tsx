@@ -354,7 +354,7 @@ const CareerTab: React.FC = () => {
                   </button>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {sortedFreelanceJobs.map((job) => {
                     const hasSkill = !job.requiredSkill || life.skills.includes(job.requiredSkill);
                     const hasAssets = !job.requiredAssetTypes || job.requiredAssetTypes.every(type => life.assets.some(a => a.type === type));
@@ -363,28 +363,26 @@ const CareerTab: React.FC = () => {
                     return (
                       <div
                         key={job.id}
-                        className={`group p-4 sm:p-6 rounded-2xl sm:rounded-[28px] border transition-all ${isQualified ? 'bg-white/[0.03] backdrop-blur-md border-white/5 hover:border-emerald-500/40 hover:bg-white/[0.05] shadow-lg hover:shadow-emerald-500/10' : 'bg-black/20 border-white/[0.01] opacity-60'}`}
+                        className={`group card-compact p-3 sm:p-5 rounded-2xl border transition-all ${isQualified ? 'bg-white/[0.03] backdrop-blur-md border-white/5 hover:border-emerald-500/40 hover:bg-white/[0.05] shadow-lg hover:shadow-emerald-500/10' : 'bg-black/20 border-white/[0.01] opacity-60'}`}
                       >
-                        <div className="flex justify-between items-start mb-3 sm:mb-6">
-                          <h4 className="text-base sm:text-lg font-black text-white group-hover:text-emerald-400 transition-colors">{job.name}</h4>
-                          <div className="text-right">
-                            <div className="text-sm font-black text-emerald-400 font-mono">{job.salary.toLocaleString()}đ</div>
-                            <div className="text-[8px] text-slate-600 font-bold uppercase tracking-tighter">Tổng thù lao</div>
+                        <div className="flex justify-between items-start mb-2.5 sm:mb-4">
+                          <h4 className="text-sm sm:text-base font-black text-white group-hover:text-emerald-400 transition-colors truncate pr-2">{job.name}</h4>
+                          <div className="text-right shrink-0">
+                            <div className="text-xs sm:text-sm font-black text-emerald-400 font-mono">{job.salary.toLocaleString()}đ</div>
+                            <div className="text-[7px] sm:text-[8px] text-slate-600 font-bold uppercase tracking-tighter">Tổng thù lao</div>
                           </div>
                         </div>
 
-                        <div className="space-y-2.5 mb-4 sm:mb-6">
-                          <div className="flex items-center gap-2">
-                            <Clock className="w-3.5 h-3.5 text-slate-500" />
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">Thời hạn: {job.duration} ngày</span>
-                          </div>
+                        <div className="flex flex-wrap gap-1.5 mb-3 sm:mb-4">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/5 border border-white/5 text-[9px] font-medium text-slate-300">
+                            <Clock className="w-3 h-3 text-slate-500" />
+                            {job.duration} ngày
+                          </span>
                           {job.requiredSkill && (
-                            <div className="flex items-center gap-2">
-                              <Award className={`w-3.5 h-3.5 ${hasSkill ? 'text-emerald-400' : 'text-red-400'}`} />
-                              <span className={`text-[10px] font-bold ${hasSkill ? 'text-slate-400' : 'text-red-400'}`}>
-                                Kỹ năng: {SKILLS.find(s => s.id === job.requiredSkill)?.name}
-                              </span>
-                            </div>
+                            <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded border text-[9px] font-medium ${hasSkill ? 'bg-emerald-500/5 border-emerald-500/10 text-emerald-400' : 'bg-red-500/5 border-red-500/10 text-red-400'}`}>
+                              <Award className="w-3 h-3" />
+                              {SKILLS.find(s => s.id === job.requiredSkill)?.name}
+                            </span>
                           )}
                           {job.requiredAssetTypes && job.requiredAssetTypes.map(type => {
                             const hasAsset = life.assets.some(a => a.type === type);
@@ -396,15 +394,12 @@ const CareerTab: React.FC = () => {
                                           type.startsWith('Vehicle_Car') ? 'Xe ô tô' :
                                           type.startsWith('Vehicle_Truck') ? 'Xe tải' :
                                           type === 'House' ? 'Sở hữu nhà' : type;
+                            const IconComponent = type.startsWith('Apparel') ? Shirt : type.startsWith('Vehicle') ? CarIcon : Home;
                             return (
-                              <div key={type} className="flex items-center gap-2">
-                                {type.startsWith('Apparel') ? <Shirt className={`w-3.5 h-3.5 ${hasAsset ? 'text-emerald-400' : 'text-red-400'}`} /> : 
-                                 type.startsWith('Vehicle') ? <CarIcon className={`w-3.5 h-3.5 ${hasAsset ? 'text-emerald-400' : 'text-red-400'}`} /> :
-                                 <Home className={`w-3.5 h-3.5 ${hasAsset ? 'text-emerald-400' : 'text-red-400'}`} />}
-                                <span className={`text-[10px] font-bold ${hasAsset ? 'text-slate-400' : 'text-red-400'}`}>
-                                  Yêu cầu: {label}
-                                </span>
-                              </div>
+                              <span key={type} className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded border text-[9px] font-medium ${hasAsset ? 'bg-emerald-500/5 border-emerald-500/10 text-emerald-400' : 'bg-red-500/5 border-red-500/10 text-red-400'}`}>
+                                <IconComponent className="w-3 h-3" />
+                                {label}
+                              </span>
                             );
                           })}
                         </div>
@@ -412,7 +407,7 @@ const CareerTab: React.FC = () => {
                         <button
                           disabled={!isQualified || life.currentPartTime !== null}
                           onClick={() => applyFreelance(job)}
-                          className={`w-full py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all ${isQualified && life.currentPartTime === null
+                          className={`w-full py-2.5 rounded-xl text-[9px] sm:text-[10px] font-black uppercase tracking-widest transition-all ${isQualified && life.currentPartTime === null
                             ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/10 hover:scale-[1.02] active:scale-95'
                             : 'bg-white/5 text-slate-600 cursor-not-allowed'
                             }`}
@@ -461,13 +456,13 @@ const CareerTab: React.FC = () => {
               className="overflow-hidden"
             >
               <div className="space-y-6 pt-2 pb-6">
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex flex-wrap gap-2">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-2">
+                  <div className="flex overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 gap-2 no-scrollbar flex-nowrap">
                     {(['All', 'JuniorHigh', 'Highschool', 'Vocational', 'University', 'PHD'] as const).map(edu => (
                       <button
                         key={edu}
                         onClick={() => setJobEduFilter(edu)}
-                        className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all ${jobEduFilter === edu ? 'bg-blue-500 text-white' : 'bg-white/5 text-slate-500 hover:bg-white/10'}`}
+                        className={`px-3.5 py-2.5 sm:px-4 sm:py-2 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all shrink-0 ${jobEduFilter === edu ? 'bg-blue-500 text-white' : 'bg-white/5 text-slate-500 hover:bg-white/10'}`}
                       >
                         {edu === 'All' ? 'Tất cả' :
                           edu === 'JuniorHigh' ? 'Cấp 2' :
@@ -478,7 +473,7 @@ const CareerTab: React.FC = () => {
                     ))}
                   </div>
 
-                  <div className="flex items-center gap-2 bg-white/5 p-1 rounded-xl border border-white/5">
+                  <div className="flex items-center gap-1 bg-white/5 p-1 rounded-xl border border-white/5 self-start sm:self-auto shrink-0">
                     {(['salary', 'education', 'fee'] as const).map(sort => (
                       <button
                         key={sort}
@@ -491,7 +486,7 @@ const CareerTab: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {sortedJobs.map((job) => {
                     const isEduQualified = EDU_RANKS[life.education] >= EDU_RANKS[job.requiredEducation];
                     const hasSkill = !job.requiredSkill || life.skills.includes(job.requiredSkill);
@@ -504,33 +499,29 @@ const CareerTab: React.FC = () => {
                     return (
                       <div
                         key={job.id}
-                        className={`group p-4 sm:p-6 rounded-2xl sm:rounded-[28px] border transition-all ${isFullyQualified ? 'bg-white/[0.03] backdrop-blur-md border-white/5 hover:border-blue-500/40 hover:bg-white/[0.05] shadow-lg hover:shadow-blue-500/10' : 'bg-black/20 border-white/[0.02] opacity-60'}`}
+                        className={`group card-compact p-3 sm:p-5 rounded-2xl border transition-all ${isFullyQualified ? 'bg-white/[0.03] backdrop-blur-md border-white/5 hover:border-blue-500/40 hover:bg-white/[0.05] shadow-lg hover:shadow-blue-500/10' : 'bg-black/20 border-white/[0.02] opacity-60'}`}
                       >
-                        <div className="flex justify-between items-start mb-3 sm:mb-6">
+                        <div className="flex justify-between items-start mb-2.5 sm:mb-4">
                           <div>
-                            <h4 className="text-base sm:text-lg font-black text-white group-hover:text-blue-400 transition-colors">{job.name}</h4>
-                            <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-0.5">{job.company}</p>
+                            <h4 className="text-sm sm:text-base font-black text-white group-hover:text-blue-400 transition-colors truncate max-w-[160px] sm:max-w-none">{job.name}</h4>
+                            <p className="text-[8px] sm:text-[9px] text-slate-500 font-bold uppercase tracking-widest mt-0.5">{job.company}</p>
                           </div>
-                          <div className="text-right">
-                            <div className="text-sm font-black text-emerald-400 font-mono">{job.salary.toLocaleString()}đ</div>
-                            <div className="text-[8px] text-slate-600 font-bold uppercase tracking-tighter">Lương/ngày</div>
+                          <div className="text-right shrink-0">
+                            <div className="text-xs sm:text-sm font-black text-emerald-400 font-mono">{job.salary.toLocaleString()}đ</div>
+                            <div className="text-[7px] sm:text-[8px] text-slate-600 font-bold uppercase tracking-tighter">Lương/ngày</div>
                           </div>
                         </div>
 
-                        <div className="space-y-2.5 mb-4 sm:mb-6">
-                          <div className="flex items-center gap-2">
-                            <GraduationCap className={`w-3.5 h-3.5 ${isEduQualified ? 'text-emerald-400' : 'text-red-400'}`} />
-                            <span className={`text-[10px] font-bold ${isEduQualified ? 'text-slate-400' : 'text-red-400'}`}>
-                              Yêu cầu: {job.requiredEducation === 'JuniorHigh' ? 'Cấp 2' : job.requiredEducation === 'Highschool' ? 'Cấp 3' : job.requiredEducation === 'Vocational' ? 'Trung cấp' : job.requiredEducation === 'University' ? 'Đại học' : 'Tiến sĩ'}
-                            </span>
-                          </div>
+                        <div className="flex flex-wrap gap-1.5 mb-3 sm:mb-4">
+                          <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded border text-[9px] font-medium ${isEduQualified ? 'bg-emerald-500/5 border-emerald-500/10 text-emerald-400' : 'bg-red-500/5 border-red-500/10 text-red-400'}`}>
+                            <GraduationCap className="w-3 h-3" />
+                            Yêu cầu: {job.requiredEducation === 'JuniorHigh' ? 'Cấp 2' : job.requiredEducation === 'Highschool' ? 'Cấp 3' : job.requiredEducation === 'Vocational' ? 'Trung cấp' : job.requiredEducation === 'University' ? 'Đại học' : 'Tiến sĩ'}
+                          </span>
                           {job.requiredSkill && (
-                            <div className="flex items-center gap-2">
-                              <Award className={`w-3.5 h-3.5 ${hasSkill ? 'text-emerald-400' : 'text-red-400'}`} />
-                              <span className={`text-[10px] font-bold ${hasSkill ? 'text-slate-400' : 'text-red-400'}`}>
-                                Kỹ năng: {SKILLS.find(s => s.id === job.requiredSkill)?.name}
-                              </span>
-                            </div>
+                            <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded border text-[9px] font-medium ${hasSkill ? 'bg-emerald-500/5 border-emerald-500/10 text-emerald-400' : 'bg-red-500/5 border-red-500/10 text-red-400'}`}>
+                              <Award className="w-3 h-3" />
+                              {SKILLS.find(s => s.id === job.requiredSkill)?.name}
+                            </span>
                           )}
                           {job.requiredAssetTypes && job.requiredAssetTypes.map(type => {
                             const hasAsset = life.assets.some(a => a.type === type);
@@ -542,57 +533,46 @@ const CareerTab: React.FC = () => {
                                           type.startsWith('Vehicle_Car') ? 'Xe ô tô' :
                                           type.startsWith('Vehicle_Truck') ? 'Xe tải' :
                                           type === 'House' ? 'Sở hữu nhà' : type;
+                            const IconComponent = type.startsWith('Apparel') ? Shirt : type.startsWith('Vehicle') ? CarIcon : Home;
                             return (
-                              <div key={type} className="flex items-center gap-2">
-                                {type.startsWith('Apparel') ? <Shirt className={`w-3.5 h-3.5 ${hasAsset ? 'text-emerald-400' : 'text-red-400'}`} /> : 
-                                 type.startsWith('Vehicle') ? <CarIcon className={`w-3.5 h-3.5 ${hasAsset ? 'text-emerald-400' : 'text-red-400'}`} /> :
-                                 <Home className={`w-3.5 h-3.5 ${hasAsset ? 'text-emerald-400' : 'text-red-400'}`} />}
-                                <span className={`text-[10px] font-bold ${hasAsset ? 'text-slate-400' : 'text-red-400'}`}>
-                                  Yêu cầu: {label}
-                                </span>
-                              </div>
+                              <span key={type} className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded border text-[9px] font-medium ${hasAsset ? 'bg-emerald-500/5 border-emerald-500/10 text-emerald-400' : 'bg-red-500/5 border-red-500/10 text-red-400'}`}>
+                                <IconComponent className="w-3 h-3" />
+                                {label}
+                              </span>
                             );
                           })}
                           {job.applicationFee && (
-                            <div className="flex items-center gap-2">
-                              <Wallet className="w-3.5 h-3.5 text-slate-500" />
-                              <span className="text-[10px] font-bold text-slate-400">
-                                Lệ phí: {job.applicationFee.toLocaleString()}đ
-                              </span>
-                            </div>
+                            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-white/5 border border-white/5 text-[9px] font-medium text-slate-300">
+                              <Wallet className="w-3 h-3 text-slate-500" />
+                              Lệ phí: {job.applicationFee.toLocaleString()}đ
+                            </span>
                           )}
 
                           {/* Lifestyle Requirements */}
                           {job.requiredLifestyle?.food && (
-                            <div className="flex items-center gap-2">
-                              <Sparkles className={`w-3.5 h-3.5 ${life.lifestyle.foodLevel >= job.requiredLifestyle.food ? 'text-emerald-400' : 'text-red-400'}`} />
-                              <span className={`text-[10px] font-bold ${life.lifestyle.foodLevel >= job.requiredLifestyle.food ? 'text-slate-400' : 'text-red-400'}`}>
-                                Ăn uống: {FOOD_LEVELS[job.requiredLifestyle.food].name}
-                              </span>
-                            </div>
+                            <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded border text-[9px] font-medium ${life.lifestyle.foodLevel >= job.requiredLifestyle.food ? 'bg-emerald-500/5 border-emerald-500/10 text-emerald-400' : 'bg-red-500/5 border-red-500/10 text-red-400'}`}>
+                              <Sparkles className="w-3 h-3" />
+                              Ăn uống: {FOOD_LEVELS[job.requiredLifestyle.food].name}
+                            </span>
                           )}
                           {job.requiredLifestyle?.rent && (
-                            <div className="flex items-center gap-2">
-                              <Home className={`w-3.5 h-3.5 ${life.lifestyle.rentLevel >= job.requiredLifestyle.rent ? 'text-emerald-400' : 'text-red-400'}`} />
-                              <span className={`text-[10px] font-bold ${life.lifestyle.rentLevel >= job.requiredLifestyle.rent ? 'text-slate-400' : 'text-red-400'}`}>
-                                Chỗ ở: {RENT_LEVELS[job.requiredLifestyle.rent].name}
-                              </span>
-                            </div>
+                            <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded border text-[9px] font-medium ${life.lifestyle.rentLevel >= job.requiredLifestyle.rent ? 'bg-emerald-500/5 border-emerald-500/10 text-emerald-400' : 'bg-red-500/5 border-red-500/10 text-red-400'}`}>
+                              <Home className="w-3 h-3" />
+                              Chỗ ở: {RENT_LEVELS[job.requiredLifestyle.rent].name}
+                            </span>
                           )}
                           {job.requiredLifestyle?.transport && (
-                            <div className="flex items-center gap-2">
-                              <CarIcon className={`w-3.5 h-3.5 ${life.lifestyle.transportLevel >= job.requiredLifestyle.transport ? 'text-emerald-400' : 'text-red-400'}`} />
-                              <span className={`text-[10px] font-bold ${life.lifestyle.transportLevel >= job.requiredLifestyle.transport ? 'text-slate-400' : 'text-red-400'}`}>
-                                Di chuyển: {TRANSPORT_LEVELS[job.requiredLifestyle.transport].name}
-                              </span>
-                            </div>
+                            <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded border text-[9px] font-medium ${life.lifestyle.transportLevel >= job.requiredLifestyle.transport ? 'bg-emerald-500/5 border-emerald-500/10 text-emerald-400' : 'bg-red-500/5 border-red-500/10 text-red-400'}`}>
+                              <CarIcon className="w-3 h-3" />
+                              Di chuyển: {TRANSPORT_LEVELS[job.requiredLifestyle.transport].name}
+                            </span>
                           )}
                         </div>
 
                         <button
                           disabled={!isFullyQualified || life.pendingJobApplication !== null || life.currentJob?.id === job.id}
                           onClick={() => applyJob(job)}
-                          className={`w-full py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all ${isFullyQualified
+                          className={`w-full py-2.5 rounded-xl text-[9px] sm:text-[10px] font-black uppercase tracking-widest transition-all ${isFullyQualified
                             ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/10 hover:scale-[1.02] active:scale-95'
                             : 'bg-white/5 text-slate-600 cursor-not-allowed'
                             }`}
