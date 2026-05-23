@@ -15,19 +15,16 @@ const ConfirmDialog: React.FC = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-6"
+          className="fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
         >
           <motion.div
-            initial={{ y: "100%", scale: 1 }}
-            animate={{ y: 0, scale: 1 }}
-            exit={{ y: "100%", scale: 1 }}
-            transition={{ type: "spring", damping: 30, stiffness: 350 }}
-            className="max-w-sm w-full bg-zinc-900/90 border-t sm:border border-white/20 rounded-t-3xl sm:rounded-[32px] overflow-hidden shadow-2xl pb-safe"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ type: "spring", damping: 25, stiffness: 350 }}
+            className="max-w-sm w-full bg-zinc-900/90 border border-white/20 rounded-[32px] overflow-hidden shadow-2xl"
           >
-            {/* MD3 Bottom Sheet Drag Indicator */}
-            <div className="w-12 h-1 bg-white/20 rounded-full mx-auto my-3 sm:hidden" />
-
-            <div className="px-6 pb-6 pt-2 sm:p-8 space-y-6">
+            <div className="p-6 sm:p-8 space-y-6">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-2xl bg-primary-500/10 flex items-center justify-center flex-shrink-0">
                   <Briefcase className="w-5 h-5 text-primary-400" />

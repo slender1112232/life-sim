@@ -1,8 +1,8 @@
 import React from 'react';
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Building2, Home, Wallet, Coins, Wrench, FileText, BadgeCheck,
-  TrendingUp, CalendarDays, HandCoins
+  TrendingUp, CalendarDays, HandCoins, ArrowLeft
 } from 'lucide-react';
 import { useGame } from '../../contexts/GameContext';
 import { MORTGAGE_OPTIONS, REAL_ESTATE_DOWN_PAYMENT_RATE } from '../../constants';
@@ -29,7 +29,8 @@ const getMonthlyRentEstimate = (asset: LifeAsset) => (
 const RealEstateTab: React.FC = () => {
   const {
     life, dailyStats, buyRealEstate, listPropertyForRent, cancelPropertyListing,
-    acceptRentalOffer, rejectRentalOffer, repairProperty, sellAsset
+    acceptRentalOffer, rejectRentalOffer, repairProperty, sellAsset,
+    expandedRealEstateSection, setExpandedRealEstateSection
   } = useGame();
 
   const ownedProperties = life.assets
@@ -273,61 +274,151 @@ const RealEstateTab: React.FC = () => {
         </div>
       </div>
 
-      <section className="space-y-3">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-blue-400" />
-              Thị trường BĐS
-            </h2>
-            <p className="text-[10px] text-slate-500 font-bold mt-1">
-              Danh sách reset mỗi 30 ngày, giá tăng theo thời gian game.
+      {/* Two Grid Actions (Side-by-side) when no section is expanded */}
+      <div className="grid grid-cols-2 gap-3">
+        {/* Real Estate Market Card */}
+        <button
+          onClick={() => setExpandedRealEstateSection('market')}
+          className="p-3.5 rounded-xl border border-blue-500/15 hover:border-blue-500/35 transition-all text-left flex flex-col justify-between h-[90px] group active:scale-[0.98] relative overflow-hidden bg-zinc-950/40"
+        >
+          {/* Background image */}
+          <div className="absolute inset-0 z-0 pointer-events-none">
+            <img
+              src="https://images.unsplash.com/photo-1605276374104-dee2a0ed3cd6?auto=format&fit=crop&w=600&q=92"
+              alt=""
+              className="w-full h-full object-cover opacity-40 group-hover:scale-105 transition-transform duration-700 ease-out"
+              loading="lazy"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/50 to-transparent" />
+          </div>
+
+          <div className="relative z-10 w-7 h-7 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center shadow shadow-blue-500/10 group-hover:scale-105 transition-transform shrink-0">
+            <Building2 className="w-4 h-4" />
+          </div>
+          <div className="relative z-10">
+            <h4 className="text-[10px] font-black text-white uppercase tracking-wider leading-none text-shadow-premium">Thị trường BĐS</h4>
+            <p className="text-[8px] text-slate-200 mt-1 truncate text-shadow-subtle">
+              Có <span className="text-blue-300 font-black">{life.availableRealEstateListings.length}</span> tin bán
             </p>
           </div>
-          <div className="px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl select-none">
-            <span className="text-xs font-mono font-black text-emerald-400">{life.money.toLocaleString()}đ</span>
+        </button>
+
+        {/* Owned Real Estate Card */}
+        <button
+          onClick={() => setExpandedRealEstateSection('owned')}
+          className="p-3.5 rounded-xl border border-emerald-500/15 hover:border-emerald-500/35 transition-all text-left flex flex-col justify-between h-[90px] group active:scale-[0.98] relative overflow-hidden bg-zinc-950/40"
+        >
+          {/* Background image */}
+          <div className="absolute inset-0 z-0 pointer-events-none">
+            <img
+              src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=92"
+              alt=""
+              className="w-full h-full object-cover opacity-40 group-hover:scale-105 transition-transform duration-700 ease-out"
+              loading="lazy"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/50 to-transparent" />
           </div>
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {life.availableRealEstateListings.map(renderListingCard)}
-        </div>
-      </section>
+          <div className="relative z-10 w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shadow shadow-emerald-500/10 group-hover:scale-105 transition-transform shrink-0">
+            <Home className="w-4 h-4" />
+          </div>
+          <div className="relative z-10">
+            <h4 className="text-[10px] font-black text-white uppercase tracking-wider leading-none text-shadow-premium">BĐS sở hữu</h4>
+            <p className="text-[8px] text-slate-200 mt-1 truncate text-shadow-subtle">
+              Đang có <span className="text-emerald-300 font-black">{ownedProperties.length}</span> nhà đất
+            </p>
+          </div>
+        </button>
+      </div>
 
-      <section className="space-y-3">
-        <div>
-          <h2 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
-            <CalendarDays className="w-4 h-4 text-emerald-400" />
-            BĐS sở hữu
-          </h2>
-          <p className="text-[10px] text-slate-500 font-bold mt-1">
-            Đăng tin cho thuê, xử lý offer, sửa chữa và bán tài sản.
-          </p>
-        </div>
-
-        {ownedProperties.length === 0 ? (
-          <div className="text-center py-10 border border-white/5 rounded-xl shadow-md relative overflow-hidden group bg-zinc-950/20">
-            {/* Background image */}
-            <div className="absolute inset-0 z-0 pointer-events-none">
-              <img
-                src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=600&q=92"
-                alt=""
-                className="w-full h-full object-cover opacity-25 group-hover:scale-102 transition-transform duration-700 ease-out"
-                loading="lazy"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/60 to-transparent" />
+      {/* Slide-Up bottom sheet overlay */}
+      <AnimatePresence>
+        {expandedRealEstateSection !== 'none' && (
+          <motion.div
+            initial={{ y: '100%', opacity: 0.95 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: '100%', opacity: 0.95 }}
+            transition={{ type: 'tween', ease: 'easeInOut', duration: 0.22 }}
+            className="fixed inset-0 z-50 bg-[#050505] flex flex-col overflow-hidden animate-safe"
+          >
+            {/* Header Overlay */}
+            <div className="flex items-center justify-between px-3 pb-2.5 pt-[calc(10px+env(safe-area-inset-top,0px))] border-b border-white/5 bg-zinc-950/90 sticky top-0 z-10 pt-safe">
+              <button
+                onClick={() => setExpandedRealEstateSection('none')}
+                className="flex items-center justify-center w-10 h-10 rounded-full hover:bg-white/5 text-slate-300 active:scale-90 transition-all shrink-0"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </button>
+              <h2 className="text-xs font-black text-white uppercase tracking-wider truncate px-2">
+                {expandedRealEstateSection === 'market' ? 'Thị trường BĐS' : 'Quản lý BĐS sở hữu'}
+              </h2>
+              <div className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl select-none shrink-0">
+                <span className="text-xs font-mono font-black text-emerald-400">{life.money.toLocaleString()}đ</span>
+              </div>
             </div>
 
-            <Home className="w-8 h-8 text-slate-400 mx-auto mb-2 relative z-10 text-shadow-premium" />
-            <h4 className="text-slate-350 font-black text-xs relative z-10 text-shadow-premium">Chưa sở hữu BĐS</h4>
-            <p className="text-[10px] text-slate-400 mt-1 relative z-10 text-shadow-subtle">Mua từ thị trường để bắt đầu cho thuê.</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-3">
-            {ownedProperties.map(renderOwnedProperty)}
-          </div>
+            {/* Scrollable sheet body */}
+            <div className="flex-1 overflow-y-auto px-4 py-4 pb-[calc(env(safe-area-inset-bottom,0px)+40px)] no-scrollbar">
+              {expandedRealEstateSection === 'market' && (
+                <section className="space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <h2 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
+                        <TrendingUp className="w-4 h-4 text-blue-400" />
+                        Thị trường BĐS
+                      </h2>
+                      <p className="text-[10px] text-slate-500 font-bold mt-1">
+                        Danh sách reset mỗi 30 ngày, giá tăng theo thời gian game.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {life.availableRealEstateListings.map(renderListingCard)}
+                  </div>
+                </section>
+              )}
+
+              {expandedRealEstateSection === 'owned' && (
+                <section className="space-y-3">
+                  <div>
+                    <h2 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
+                      <CalendarDays className="w-4 h-4 text-emerald-400" />
+                      BĐS sở hữu
+                    </h2>
+                    <p className="text-[10px] text-slate-500 font-bold mt-1">
+                      Đăng tin cho thuê, xử lý offer, sửa chữa và bán tài sản.
+                    </p>
+                  </div>
+
+                  {ownedProperties.length === 0 ? (
+                    <div className="text-center py-10 border border-white/5 rounded-xl shadow-md relative overflow-hidden group bg-zinc-950/20">
+                      {/* Background image */}
+                      <div className="absolute inset-0 z-0 pointer-events-none">
+                        <img
+                          src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=600&q=92"
+                          alt=""
+                          className="w-full h-full object-cover opacity-25 group-hover:scale-102 transition-transform duration-700 ease-out"
+                          loading="lazy"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/60 to-transparent" />
+                      </div>
+
+                      <Home className="w-8 h-8 text-slate-400 mx-auto mb-2 relative z-10 text-shadow-premium" />
+                      <h4 className="text-slate-350 font-black text-xs relative z-10 text-shadow-premium">Chưa sở hữu BĐS</h4>
+                      <p className="text-[10px] text-slate-400 mt-1 relative z-10 text-shadow-subtle">Mua từ thị trường để bắt đầu cho thuê.</p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 gap-3">
+                      {ownedProperties.map(renderOwnedProperty)}
+                    </div>
+                  )}
+                </section>
+              )}
+            </div>
+          </motion.div>
         )}
-      </section>
+      </AnimatePresence>
     </motion.div>
   );
 };

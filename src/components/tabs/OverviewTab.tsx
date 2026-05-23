@@ -7,8 +7,14 @@ import {
 import { useGame } from '../../contexts/GameContext';
 import { EDUCATION_LABELS, MAJORS } from '../../constants';
 import { formatSemester } from '../../utils/formatters';
+import Header from '../layout/Header';
 
-const OverviewTab: React.FC = () => {
+interface OverviewTabProps {
+  onOpenWiki?: () => void;
+  isWikiOpen?: boolean;
+}
+
+const OverviewTab: React.FC<OverviewTabProps> = ({ onOpenWiki, isWikiOpen }) => {
   const { 
     life, dailyStats, takeEducationExam, retakeEducationExam, bribeEducationExam, RETAKE_FEE 
   } = useGame();
@@ -33,6 +39,7 @@ const OverviewTab: React.FC = () => {
       exit={{ opacity: 0, scale: 0.98 }}
       className="space-y-3 sm:space-y-6"
     >
+      {!isWikiOpen && <Header onOpenWiki={onOpenWiki} />}
       {/* Motivations Section */}
       {life.motivations && life.motivations.length > 0 && (
         <div className="border border-white/5 p-3 sm:p-6 rounded-2xl relative overflow-hidden group shadow-md bg-zinc-950/40">

@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useGame } from './contexts/GameContext';
 
 // Layout components
-import Header from './components/layout/Header';
 import BottomNav from './components/layout/BottomNav';
 
 // Tab components
@@ -28,10 +27,19 @@ export default function App() {
   const { 
     gamePhase, 
     activeTab, 
-    scrollContainerRef 
+    scrollContainerRef,
+    expandedCareerSection,
+    expandedAssetsSection,
+    expandedRealEstateSection
   } = useGame();
 
   const [isWikiOpen, setIsWikiOpen] = useState(false);
+
+  const isSubviewOpen = 
+    isWikiOpen ||
+    (activeTab === 'career' && expandedCareerSection !== 'none') ||
+    (activeTab === 'assets' && expandedAssetsSection !== 'none') ||
+    (activeTab === 'realEstate' && expandedRealEstateSection !== 'none');
 
   return (
     <div className="min-h-screen bg-[#050505] text-slate-200 font-sans selection:bg-primary-500 selection:text-white relative overflow-hidden">
@@ -67,12 +75,12 @@ export default function App() {
             className="game-shell max-w-4xl mx-auto flex flex-col h-dvh overflow-hidden"
             style={{ height: '100dvh' }}
           >
-            <Header onOpenWiki={() => setIsWikiOpen(true)} />
-
             {/* Desktop Navigation (Top) */}
-            <div className="hidden sm:block">
-               <BottomNav />
-            </div>
+            {!isSubviewOpen && (
+              <div className="hidden sm:block">
+                 <BottomNav />
+              </div>
+            )}
 
             {/* Main Content Area */}
             <div
@@ -80,7 +88,13 @@ export default function App() {
               className="game-content flex-1 overflow-y-auto px-3 py-3 md:px-6 md:py-4 pb-20 sm:pb-4"
             >
               <AnimatePresence mode="wait">
-                {activeTab === 'overview' && <OverviewTab key="overview" />}
+                {activeTab === 'overview' && (
+                  <OverviewTab 
+                    key="overview" 
+                    onOpenWiki={() => setIsWikiOpen(true)}
+                    isWikiOpen={isWikiOpen}
+                  />
+                )}
                 {activeTab === 'activities' && <EducationTab key="activities" />}
                 {activeTab === 'career' && <CareerTab key="career" />}
                 {activeTab === 'assets' && <AssetsTab key="assets" />}
@@ -89,9 +103,11 @@ export default function App() {
             </div>
 
             {/* Mobile Navigation (Bottom) */}
-            <div className="sm:hidden">
-              <BottomNav />
-            </div>
+            {!isSubviewOpen && (
+              <div className="sm:hidden">
+                <BottomNav />
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

@@ -60,6 +60,8 @@ interface GameContextType {
   setExpandedStudySection: (section: 'current' | 'enroll' | 'none') => void;
   expandedAssetsSection: 'lifestyle' | 'market' | 'inventory' | 'investment' | 'none';
   setExpandedAssetsSection: (section: 'lifestyle' | 'market' | 'inventory' | 'investment' | 'none') => void;
+  expandedRealEstateSection: 'market' | 'owned' | 'none';
+  setExpandedRealEstateSection: (section: 'market' | 'owned' | 'none') => void;
   depositSavings: (amount: number) => void;
   withdrawSavings: (amount: number) => void;
   buyStock: (ticker: string, quantity: number) => void;
@@ -219,7 +221,8 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [expandedCareerSection, setExpandedCareerSection] = useState<'main' | 'freelance' | 'none'>('none');
   const [expandedLibrarySection, setExpandedLibrarySection] = useState<'skills' | 'books' | 'none'>('skills');
   const [expandedStudySection, setExpandedStudySection] = useState<'current' | 'enroll' | 'none'>('current');
-  const [expandedAssetsSection, setExpandedAssetsSection] = useState<'lifestyle' | 'market' | 'inventory' | 'investment' | 'none'>('lifestyle');
+  const [expandedAssetsSection, setExpandedAssetsSection] = useState<'lifestyle' | 'market' | 'inventory' | 'investment' | 'none'>('none');
+  const [expandedRealEstateSection, setExpandedRealEstateSection] = useState<'market' | 'owned' | 'none'>('none');
 
   const [confirmDialog, setConfirmDialog] = useState<{ title: string; message: string; onConfirm: () => void } | null>(null);
 
@@ -2192,6 +2195,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         `Mục tiêu: Tốt nghiệp THPT và tìm kiếm cơ hội đổi đời.`
       ].slice(-50)
     }));
+    setActiveTab('overview');
     setGamePhase('playing');
   };
 
@@ -2204,6 +2208,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       quizAnswers, setQuizAnswers, currentQuizText, setCurrentQuizText,
       expandedCareerSection, setExpandedCareerSection, expandedLibrarySection, setExpandedLibrarySection,
       expandedStudySection, setExpandedStudySection, expandedAssetsSection, setExpandedAssetsSection,
+      expandedRealEstateSection, setExpandedRealEstateSection,
       scrollContainerRef, quizInputRef,
       showNotification, triggerMoneyChange, togglePause, setSpeedAndPause, dailyStats, netWorth, sortedJobs,
       validateApplyJob, applyJob, confirmApplyJob, startInterview, submitInterviewAnswer, resignJob, applyFreelance,

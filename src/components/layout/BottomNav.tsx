@@ -6,7 +6,6 @@ const BottomNav: React.FC = () => {
   const { life, activeTab, setActiveTab } = useGame();
 
   const tabs = [
-    { id: 'overview', label: 'Tổng quan', icon: User },
     { 
       id: 'activities', 
       label: 'Học tập', 
@@ -26,6 +25,7 @@ const BottomNav: React.FC = () => {
       notify: (life.pendingJobApplication?.status === 'interview_ready') || (!life.currentPartTime),
       notifyType: life.pendingJobApplication?.status === 'interview_ready' ? 'critical' : (!life.currentJob && !life.currentPartTime) ? 'warning' : 'info'
     },
+    { id: 'overview', label: 'Tổng quan', icon: User },
     { id: 'assets', label: 'Tài sản', icon: ShoppingBag },
     {
       id: 'realEstate',

@@ -21,17 +21,15 @@ const EventModal: React.FC = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80"
         >
           <motion.div
-            initial={{ y: "100%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "100%" }}
-            transition={{ type: "spring", damping: 30, stiffness: 350 }}
-            className="bg-[#0a0a0a] border-t sm:border border-white/10 w-full max-w-lg rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl relative max-h-[85dvh] overflow-y-auto no-scrollbar pb-safe"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ type: "spring", damping: 25, stiffness: 350 }}
+            className="bg-[#0a0a0a] border border-white/10 w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl relative max-h-[85dvh] overflow-y-auto no-scrollbar"
           >
-            {/* MD3 Bottom Sheet Drag Indicator */}
-            <div className="w-12 h-1 bg-white/20 rounded-full mx-auto my-3 sm:hidden z-20 relative" />
             <div className={`absolute top-0 left-1/2 -translate-x-1/2 w-full h-1/2 blur-[100px] opacity-20 pointer-events-none ${
               life.activeEvent.category === 'heartwarming' ? 'bg-rose-500' :
               life.activeEvent.category === 'humor' ? 'bg-indigo-500' :
@@ -113,14 +111,14 @@ const EventModal: React.FC = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[101] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60"
+          className="fixed inset-0 z-[101] flex items-center justify-center p-4 bg-black/60"
         >
           <motion.div
-            initial={{ y: "100%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "100%" }}
-            transition={{ type: "spring", damping: 30, stiffness: 350 }}
-            className="bg-[#0a0a0a] border-t sm:border border-white/10 w-full max-w-sm rounded-t-3xl sm:rounded-3xl p-6 sm:p-8 text-center shadow-2xl max-h-[85dvh] overflow-y-auto no-scrollbar relative pb-safe overflow-hidden group"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ type: "spring", damping: 25, stiffness: 350 }}
+            className="bg-[#0a0a0a] border border-white/10 w-full max-w-sm rounded-3xl p-6 sm:p-8 text-center shadow-2xl max-h-[85dvh] overflow-y-auto no-scrollbar relative overflow-hidden group"
           >
             {/* Background Photo */}
             <div className="absolute inset-0 z-0 pointer-events-none">
@@ -133,8 +131,6 @@ const EventModal: React.FC = () => {
               <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/60 to-zinc-950/20" />
             </div>
 
-            {/* MD3 Bottom Sheet Drag Indicator */}
-            <div className="w-12 h-1 bg-white/20 rounded-full mx-auto mb-2 sm:hidden relative z-20" />
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-1/2 bg-emerald-500/5 blur-[50px] pointer-events-none z-0" />
             
             <div className={`w-10 h-10 sm:w-14 sm:h-14 rounded-full flex items-center justify-center mx-auto mb-3.5 sm:mb-5 relative z-10 shadow ${

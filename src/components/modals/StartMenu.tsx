@@ -173,8 +173,8 @@ const StartMenu: React.FC = () => {
                 <span className="text-[9px] sm:text-[10px] font-black text-slate-355 uppercase tracking-widest text-shadow-subtle">Bước {currentQuizIndex + 1}/{quizQuestions.length}</span>
               </div>
 
-              <div className="mb-6 sm:mb-8 text-left">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-white/5 rounded-xl sm:rounded-2xl flex items-center justify-center mb-4 sm:mb-6 text-primary-400 border border-white/5">
+              <div className="mb-6 sm:mb-8 text-center flex flex-col items-center">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-white/5 rounded-xl sm:rounded-2xl flex items-center justify-center mb-4 sm:mb-6 text-primary-400 border border-white/5 mx-auto">
                   {currentQ.icon && <currentQ.icon className="w-5 h-5 sm:w-6 sm:h-6" />}
                 </div>
                 <h2 className="text-xl sm:text-3xl font-black text-white mb-1.5 sm:mb-2 tracking-tight leading-tight text-shadow-premium">{currentQ.question}</h2>
@@ -188,7 +188,7 @@ const StartMenu: React.FC = () => {
                   value={currentQuizText}
                   onChange={handleNameChange}
                   placeholder={currentQ.placeholder}
-                  className="w-full bg-black/45 border-2 border-white/10 rounded-2xl sm:rounded-3xl p-4 sm:p-6 text-sm sm:text-lg font-bold placeholder:text-slate-500 focus:border-primary-500/50 focus:bg-black/60 focus:placeholder:text-slate-600 text-white transition-all outline-none min-h-[90px] sm:min-h-[120px] resize-none"
+                  className="w-full bg-black/45 border-2 border-white/10 rounded-2xl sm:rounded-3xl p-4 sm:p-6 text-sm sm:text-lg font-bold placeholder:text-slate-500 focus:border-primary-500/50 focus:bg-black/60 focus:placeholder:text-slate-600 text-white transition-all outline-none min-h-[90px] sm:min-h-[120px] resize-none text-center"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.shiftKey) {
                       e.preventDefault();
