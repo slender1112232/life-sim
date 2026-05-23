@@ -752,6 +752,9 @@ const EducationTab: React.FC = () => {
                             Kỹ năng: {SKILLS.find(s => s.id === book.rewardSkillId)?.name}
                           </div>
                         )}
+                        <div className="text-slate-500">
+                          ⏱ {(book as any).duration || 7} ngày đọc
+                        </div>
                         {!hasPrereq && prereqName && (
                           <div className="text-red-400 flex items-center gap-1 uppercase tracking-tighter">
                             <AlertTriangle className="w-2.5 h-2.5 flex-shrink-0" /> Cần: {prereqName}

@@ -870,6 +870,51 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         }
 
+        // --- Book Reading Progress ---
+        if (!hospitalizedNow) {
+          const readingBookIdx = prev.assets.findIndex(a => a.isReading);
+          if (readingBookIdx !== -1) {
+            const readingBook = prev.assets[readingBookIdx];
+            const currentProgress = readingBook.readingProgress || 0;
+            const studySpeed = getStudySpeed(prev);
+            const newProgress = currentProgress + studySpeed;
+            const duration = readingBook.duration || 7;
+
+            if (newProgress >= duration) {
+              // Book finished!
+              let iqGain = readingBook.type === 'Book_IQ' ? (readingBook.impact || 2) : 0;
+              let eqGain = readingBook.type === 'Book_EQ' ? (readingBook.impact || 2) : 0;
+              let skillRewardId = readingBook.rewardSkillId;
+
+              newState.iq += iqGain;
+              newState.eq += eqGain;
+              let historyMsg = `[Ngày ${newTime}] Đã đọc xong cuốn "${readingBook.name}".`;
+              if (iqGain > 0) historyMsg += ` IQ +${iqGain}`;
+              if (eqGain > 0) historyMsg += ` EQ +${eqGain}`;
+              if (skillRewardId && !prev.skills.includes(skillRewardId)) {
+                newState.skills = [...prev.skills, skillRewardId];
+                const skillName = SKILLS.find(s => s.id === skillRewardId)?.name || skillRewardId;
+                historyMsg += ` Nhận kỹ năng mới: ${skillName}!`;
+              }
+              if (readingBook.triggerEventId && BOOK_EVENTS[readingBook.triggerEventId]) {
+                newState.activeEvent = BOOK_EVENTS[readingBook.triggerEventId];
+              }
+              newState.assets = prev.assets.filter((_, idx) => idx !== readingBookIdx);
+              newState.readBookNames = [...prev.readBookNames, readingBook.name];
+              newState.history = [...prev.history, historyMsg].slice(-50);
+              showNotification(`Đã đọc xong: ${readingBook.name}`);
+            } else {
+              // Update progress
+              const updatedAssets = [...prev.assets];
+              updatedAssets[readingBookIdx] = {
+                ...readingBook,
+                readingProgress: newProgress
+              };
+              newState.assets = updatedAssets;
+            }
+          }
+        }
+
         if (!hospitalizedNow && newState.pendingJobApplication) {
           const app = newState.pendingJobApplication;
           const job = JOBS.find(j => j.id === app.jobId);
@@ -1516,6 +1561,10 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const assetIdx = parseInt(id);
     const asset = life.assets[assetIdx];
     if (!asset) return;
+    if (asset.isReading) {
+      showNotification("Không thể bán cuốn sách đang đọc dở!");
+      return;
+    }
     if (asset.type === 'House' && asset.mortgage?.remainingDays) {
       showNotification("Không thể bán bất động sản khi còn khoản trả góp.");
       return;
@@ -1611,29 +1660,34 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const assetIdx = parseInt(id);
     const asset = life.assets[assetIdx];
     if (!asset) return;
-    let iqGain = asset.type === 'Book_IQ' ? (asset.impact || 2) : 0;
-    let eqGain = asset.type === 'Book_EQ' ? (asset.impact || 2) : 0;
-    let skillRewardId = asset.rewardSkillId;
+
+    // Check if already reading another book
+    const hasActiveReading = life.assets.some(a => a.isReading);
+    if (hasActiveReading) {
+      showNotification("Bạn đang đọc một cuốn sách khác. Hãy hoàn thành nó trước!");
+      return;
+    }
+
+    // Check energy
+    if ((life.energy ?? 0) < READ_BOOK_ENERGY_COST) {
+      showNotification("Bạn quá mệt để bắt đầu đọc sách!");
+      return;
+    }
+
+    const bookDuration = (asset as any).duration || 7;
 
     setLife(prev => {
       const newState = { ...prev };
-      newState.iq += iqGain;
-      newState.eq += eqGain;
-      let historyMsg = `[Ngày ${prev.time}] Đã đọc xong cuốn "${asset.name}".`;
-      if (iqGain > 0) historyMsg += ` IQ +${iqGain}`;
-      if (eqGain > 0) historyMsg += ` EQ +${eqGain}`;
-      if (skillRewardId && !prev.skills.includes(skillRewardId)) {
-        newState.skills = [...prev.skills, skillRewardId];
-        const skillName = SKILLS.find(s => s.id === skillRewardId)?.name || skillRewardId;
-        historyMsg += ` Nhận kỹ năng mới: ${skillName}!`;
-      }
-      if (asset.triggerEventId && BOOK_EVENTS[asset.triggerEventId]) newState.activeEvent = BOOK_EVENTS[asset.triggerEventId];
-      newState.assets = prev.assets.filter((_, idx) => idx !== assetIdx);
-      newState.readBookNames = [...prev.readBookNames, asset.name];
-      newState.history = [...prev.history, historyMsg].slice(-50);
+      newState.energy = Math.max(0, prev.energy - READ_BOOK_ENERGY_COST);
+      newState.assets = prev.assets.map((a, idx) =>
+        idx === assetIdx
+          ? { ...a, isReading: true, readingProgress: 0, duration: bookDuration }
+          : a
+      );
+      newState.history = [...prev.history, `[Ngày ${prev.time}] Bắt đầu đọc cuốn "${asset.name}" (${bookDuration} ngày).`].slice(-50);
       return newState;
     });
-    showNotification(`Đã đọc xong: ${asset.name}`);
+    showNotification(`Bắt đầu đọc: ${asset.name} (${bookDuration} ngày)`);
   };
 
   const setLifestyleLevel = (type: 'food' | 'transport' | 'rent', level: number) => {

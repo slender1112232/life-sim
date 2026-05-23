@@ -484,10 +484,12 @@ const AssetsTab: React.FC = () => {
           ) : (
             <div className="grid grid-cols-2 gap-2">
               {currentTabItems.map(({ asset, idx }) => {
-                const hasReadEnergy = life.energy >= READ_BOOK_ENERGY_COST;
                 const isReading = !!asset.isReading;
+                const hasReadEnergy = life.energy >= READ_BOOK_ENERGY_COST;
                 const isBookBlocked = inventoryTab === 'Book' && hasActiveReading && !isReading;
-                const readingProgress = Math.min(100, Math.max(0, Math.round(asset.readingProgress || 0)));
+                const readingProgress = isReading
+                  ? Math.min(100, Math.max(0, Math.round(((asset.readingProgress || 0) / (asset.duration || 7)) * 100)))
+                  : 0;
 
                 return (
                   <div
@@ -525,6 +527,9 @@ const AssetsTab: React.FC = () => {
                       <div className="space-y-0.5">
                         <div className="h-1 bg-white/5 rounded-full overflow-hidden">
                           <div className="h-full bg-indigo-500 rounded-full transition-all" style={{ width: `${readingProgress}%` }} />
+                        </div>
+                        <div className="text-[7px] text-indigo-400/70 font-medium text-right">
+                          {Math.floor(asset.readingProgress || 0)}/{asset.duration || 7} ngày
                         </div>
                       </div>
                     )}

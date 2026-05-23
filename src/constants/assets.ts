@@ -29,45 +29,45 @@ export const ASSETS_MARKET: LifeAsset[] = [
 
 export const BOOK_POOL: any[] = [
   // --- Science & Logic (IQ) ---
-  { name: 'Vũ trụ trong vỏ hạt dẻ', category: 'Science', price: 500000, type: 'Book_IQ', impact: 1 },
-  { name: 'Lược sử thời gian', category: 'Science', price: 850000, type: 'Book_IQ', impact: 2 },
-  { name: 'Tư duy nhanh và chậm', category: 'Science', price: 1200000, type: 'Book_IQ', impact: 3 },
-  { name: 'Cấu trúc các cuộc cách mạng khoa học', category: 'Science', price: 2000000, type: 'Book_IQ', impact: 4 },
-  { name: 'Bản thiết kế vĩ đại', category: 'Science', price: 3500000, type: 'Book_IQ', impact: 5 },
-  { name: 'Lý thuyết trò chơi ứng dụng', category: 'Science', price: 5000000, type: 'Book_IQ', impact: 8 },
-  { name: 'Thuật toán tối ưu hóa cuộc đời', category: 'Science', price: 8000000, type: 'Book_IQ', impact: 12 },
-  { name: 'Trí tuệ nhân tạo & Tương lai nhân loại', category: 'Science', price: 15000000, type: 'Book_IQ', impact: 20 },
+  { name: 'Vũ trụ trong vỏ hạt dẻ', category: 'Science', price: 500000, type: 'Book_IQ', impact: 1, duration: 5 },
+  { name: 'Lược sử thời gian', category: 'Science', price: 850000, type: 'Book_IQ', impact: 2, duration: 6 },
+  { name: 'Tư duy nhanh và chậm', category: 'Science', price: 1200000, type: 'Book_IQ', impact: 3, duration: 7 },
+  { name: 'Cấu trúc các cuộc cách mạng khoa học', category: 'Science', price: 2000000, type: 'Book_IQ', impact: 4, duration: 8 },
+  { name: 'Bản thiết kế vĩ đại', category: 'Science', price: 3500000, type: 'Book_IQ', impact: 5, duration: 9 },
+  { name: 'Lý thuyết trò chơi ứng dụng', category: 'Science', price: 5000000, type: 'Book_IQ', impact: 8, duration: 10 },
+  { name: 'Thuật toán tối ưu hóa cuộc đời', category: 'Science', price: 8000000, type: 'Book_IQ', impact: 12, duration: 12 },
+  { name: 'Trí tuệ nhân tạo & Tương lai nhân loại', category: 'Science', price: 15000000, type: 'Book_IQ', impact: 20, duration: 15 },
 
   // --- Arts & Psychology (EQ) ---
-  { name: 'Đắc nhân tâm', category: 'Arts', price: 350000, type: 'Book_EQ', impact: 1 },
-  { name: 'Hiểu về trái tim', category: 'Arts', price: 600000, type: 'Book_EQ', impact: 2 },
-  { name: 'Tâm lý học đám đông', category: 'Arts', price: 1500000, type: 'Book_EQ', impact: 4 },
-  { name: 'Điểm bùng phát', category: 'Arts', price: 2500000, type: 'Book_EQ', impact: 6 },
-  { name: 'Nghệ thuật tinh tế của việc đếch quan tâm', category: 'Arts', price: 4000000, type: 'Book_EQ', impact: 10 },
-  { name: 'Trí tuệ cảm ứng', category: 'Arts', price: 7500000, type: 'Book_EQ', impact: 15 },
-  { name: 'Kỹ năng thương thuyết đỉnh cao', category: 'Arts', price: 12000000, type: 'Book_EQ', impact: 25 },
+  { name: 'Đắc nhân tâm', category: 'Arts', price: 350000, type: 'Book_EQ', impact: 1, duration: 5 },
+  { name: 'Hiểu về trái tim', category: 'Arts', price: 600000, type: 'Book_EQ', impact: 2, duration: 6 },
+  { name: 'Tâm lý học đám đông', category: 'Arts', price: 1500000, type: 'Book_EQ', impact: 4, duration: 8 },
+  { name: 'Điểm bùng phát', category: 'Arts', price: 2500000, type: 'Book_EQ', impact: 6, duration: 10 },
+  { name: 'Nghệ thuật tinh tế của việc đếch quan tâm', category: 'Arts', price: 4000000, type: 'Book_EQ', impact: 10, duration: 12 },
+  { name: 'Trí tuệ cảm ứng', category: 'Arts', price: 7500000, type: 'Book_EQ', impact: 15, duration: 14 },
+  { name: 'Kỹ năng thương thuyết đỉnh cao', category: 'Arts', price: 12000000, type: 'Book_EQ', impact: 25, duration: 18 },
 
   // --- Business & Finance (Skill / Buff) ---
-  { name: 'Cha giàu cha nghèo', category: 'Finance', price: 800000, type: 'Book_Skill', rewardSkillId: 'finance_mindset' },
-  { name: 'Nhà đầu tư thông minh', category: 'Finance', price: 4500000, type: 'Book_Skill', rewardSkillId: 'stock_investment' },
-  { name: 'Định giá doanh nghiệp kỳ lân', category: 'Finance', price: 25000000, type: 'Book_Skill', rewardSkillId: 'advanced_finance' },
-  { name: 'Chiến lược đại dương xanh', category: 'Finance', price: 1500000, type: 'Book_IQ', impact: 3 },
-  { name: 'Khởi nghiệp tinh gọn', category: 'Finance', price: 2000000, type: 'Book_Skill', rewardSkillId: 'office_pro' },
+  { name: 'Cha giàu cha nghèo', category: 'Finance', price: 800000, type: 'Book_Skill', rewardSkillId: 'finance_mindset', duration: 15 },
+  { name: 'Nhà đầu tư thông minh', category: 'Finance', price: 4500000, type: 'Book_Skill', rewardSkillId: 'stock_investment', duration: 20 },
+  { name: 'Định giá doanh nghiệp kỳ lân', category: 'Finance', price: 25000000, type: 'Book_Skill', rewardSkillId: 'advanced_finance', duration: 30 },
+  { name: 'Chiến lược đại dương xanh', category: 'Finance', price: 1500000, type: 'Book_IQ', impact: 3, duration: 8 },
+  { name: 'Khởi nghiệp tinh gọn', category: 'Finance', price: 2000000, type: 'Book_Skill', rewardSkillId: 'office_pro', duration: 15 },
 
   // --- Fiction & Culture (Mixed small buffs) ---
-  { name: 'Suối nguồn', category: 'Fiction', price: 1200000, type: 'Book_IQ', impact: 2 },
-  { name: 'Nhà giả kim', category: 'Fiction', price: 400000, type: 'Book_EQ', impact: 1 },
-  { name: 'Rừng Na Uy', category: 'Fiction', price: 550000, type: 'Book_EQ', impact: 1 },
-  { name: '1Q84', category: 'Fiction', price: 1800000, type: 'Book_EQ', impact: 3 },
-  { name: 'Sự im lặng của bầy cừu', category: 'Fiction', price: 900000, type: 'Book_IQ', impact: 2 },
-  { name: 'Bố già (The Godfather)', category: 'Fiction', price: 1500000, type: 'Book_EQ', impact: 4 },
+  { name: 'Suối nguồn', category: 'Fiction', price: 1200000, type: 'Book_IQ', impact: 2, duration: 7 },
+  { name: 'Nhà giả kim', category: 'Fiction', price: 400000, type: 'Book_EQ', impact: 1, duration: 5 },
+  { name: 'Rừng Na Uy', category: 'Fiction', price: 550000, type: 'Book_EQ', impact: 1, duration: 5 },
+  { name: '1Q84', category: 'Fiction', price: 1800000, type: 'Book_EQ', impact: 3, duration: 8 },
+  { name: 'Sự im lặng của bầy cừu', category: 'Fiction', price: 900000, type: 'Book_IQ', impact: 2, duration: 6 },
+  { name: 'Bố già (The Godfather)', category: 'Fiction', price: 1500000, type: 'Book_EQ', impact: 4, duration: 9 },
 
   // --- Special "Surprise" Books ---
-  { name: 'Nghệ thuật ảo thuật đường phố', category: 'Arts', price: 200000, type: 'Book_EQ', impact: 2, triggerEventId: 'event_book_magic' },
-  { name: 'Cơ bản về tấn công mạng', category: 'Science', price: 1500000, type: 'Book_IQ', impact: 5, triggerEventId: 'event_book_hack' },
-  { name: 'Bí kíp trúng số độc đắc', category: 'Finance', price: 50000, type: 'Book_EQ', impact: 1, triggerEventId: 'event_book_lottery' },
-  { name: 'Cách trở nên vô hình trước đám đông', category: 'Arts', price: 300000, type: 'Book_IQ', impact: 1, triggerEventId: 'event_book_invisible' },
-  { name: 'Làm giàu không khó (Phiên bản giới hạn)', category: 'Finance', price: 1000000, type: 'Book_EQ', impact: 1, triggerEventId: 'event_book_rich' },
+  { name: 'Nghệ thuật ảo thuật đường phố', category: 'Arts', price: 200000, type: 'Book_EQ', impact: 2, triggerEventId: 'event_book_magic', duration: 5 },
+  { name: 'Cơ bản về tấn công mạng', category: 'Science', price: 1500000, type: 'Book_IQ', impact: 5, triggerEventId: 'event_book_hack', duration: 10 },
+  { name: 'Bí kíp trúng số độc đắc', category: 'Finance', price: 50000, type: 'Book_EQ', impact: 1, triggerEventId: 'event_book_lottery', duration: 3 },
+  { name: 'Cách trở nên vô hình trước đám đông', category: 'Arts', price: 300000, type: 'Book_IQ', impact: 1, triggerEventId: 'event_book_invisible', duration: 4 },
+  { name: 'Làm giàu không khó (Phiên bản giới hạn)', category: 'Finance', price: 1000000, type: 'Book_EQ', impact: 1, triggerEventId: 'event_book_rich', duration: 6 },
 ];
 
 const extraTitles = [
@@ -109,6 +109,7 @@ extraTitles.forEach((title) => {
     category: cat,
     price: Math.floor(Math.random() * 8000000) + 150000,
     type: type,
-    impact: Math.floor(Math.random() * 5) + 1
+    impact: Math.floor(Math.random() * 5) + 1,
+    duration: Math.floor(Math.random() * 10) + 5
   });
 });
