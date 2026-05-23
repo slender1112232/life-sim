@@ -31,187 +31,219 @@ const AssetsTab: React.FC = () => {
   const assetsEstimatedValue = nonRealEstateAssets.reduce((acc, asset) => acc + asset.price, 0);
   const hasHouse = life.assets.some(asset => asset.type === 'House');
 
+  const [lifestyleSubTab, setLifestyleSubTab] = useState<'transport' | 'food' | 'rent'>('transport');
+
   const renderLifestylePanel = () => (
-    <div className="space-y-6">
-      <div className="space-y-3">
-        <div className="flex items-center gap-2 mb-1">
-          <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400">
-            <CarIcon className="w-4 h-4" />
-          </div>
-          <h3 className="text-sm font-black text-white uppercase tracking-wider">Phương tiện di chuyển</h3>
-        </div>
-        <div className="space-y-2">
-          {(TRANSPORT_LEVELS as TransportLevel[]).map((lvl, idx) => {
-            const isActive = life.lifestyle.transportLevel === idx;
-            let reqMessage = '';
-
-            if (idx === 3 && !life.assets.some(asset => asset.type === 'Vehicle_Bicycle')) {
-              reqMessage = 'Yêu cầu: Sở hữu Xe đạp';
-            } else if (idx === 4) {
-              const hasBike = life.assets.some(asset => asset.type === 'Vehicle_Motorbike');
-              const hasLicense = life.skills.includes('driving_a1');
-              if (!hasBike && !hasLicense) reqMessage = 'Yêu cầu: Có Xe máy & Bằng A1';
-              else if (!hasBike) reqMessage = 'Yêu cầu: Có Xe máy';
-              else if (!hasLicense) reqMessage = 'Yêu cầu: Có Bằng lái A1';
-            } else if (idx === 5) {
-              const hasCar = life.assets.some(asset => asset.type === 'Vehicle_Car');
-              const hasLicense = life.skills.includes('driving_b2');
-              if (!hasCar && !hasLicense) reqMessage = 'Yêu cầu: Có Ô tô & Bằng B2';
-              else if (!hasCar) reqMessage = 'Yêu cầu: Có Ô tô';
-              else if (!hasLicense) reqMessage = 'Yêu cầu: Có Bằng lái B2';
-            }
-
-            return (
-              <button
-                key={lvl.name}
-                onClick={() => {
-                  if (reqMessage) {
-                    showNotification(reqMessage);
-                    return;
-                  }
-                  setLifestyleLevel('transport', idx);
-                }}
-                className={`w-full p-4 rounded-xl border text-left transition-all flex items-center justify-between active:scale-[0.99] ${
-                  isActive
-                    ? 'bg-emerald-500/10 border-emerald-500 text-white shadow-lg shadow-emerald-500/5'
-                    : reqMessage
-                      ? 'bg-zinc-950/20 border-white/5 text-slate-500 opacity-60 cursor-not-allowed'
-                      : 'bg-white/[0.03] border-white/5 text-slate-300 hover:bg-white/[0.06] hover:border-white/10'
-                }`}
-              >
-                <div className="flex-1 min-w-0 pr-4">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold">{lvl.name}</span>
-                    {isActive && (
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[8px] font-black uppercase tracking-wider">
-                        Đang chọn
-                      </span>
-                    )}
-                  </div>
-                  {lvl.buffDesc && <div className={`text-xs mt-1 font-medium ${isActive ? 'text-emerald-400' : 'text-slate-500'}`}>{lvl.buffDesc}</div>}
-                  {reqMessage && <div className="text-[10px] text-red-400/80 font-bold mt-1">{reqMessage}</div>}
-                </div>
-                <div className="text-right shrink-0">
-                  <div className="text-xs font-mono font-bold">{lvl.cost.toLocaleString()}đ</div>
-                  <div className="text-[9px] text-slate-500 uppercase font-black tracking-widest mt-0.5">Mỗi ngày</div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
+    <div className="space-y-4">
+      {/* Sub-Category segment tabs */}
+      <div className="flex gap-1.5 p-1 bg-white/[0.02] border border-white/5 rounded-2xl w-full">
+        {([
+          { id: 'transport', label: 'Di chuyển', icon: CarIcon },
+          { id: 'food', label: 'Ăn uống', icon: Pizza },
+          { id: 'rent', label: 'Chỗ ở', icon: Home }
+        ] as const).map(tab => {
+          const TabIcon = tab.icon;
+          const isSelected = lifestyleSubTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => setLifestyleSubTab(tab.id)}
+              className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all ${
+                isSelected ? 'bg-white text-black shadow-md' : 'text-slate-500 hover:text-white hover:bg-white/5'
+              }`}
+            >
+              <TabIcon className={`w-3.5 h-3.5 ${isSelected ? 'text-black' : 'text-slate-500'}`} />
+              {tab.label}
+            </button>
+          );
+        })}
       </div>
 
-      <div className="space-y-3">
-        <div className="flex items-center gap-2 mb-1">
-          <div className="w-8 h-8 rounded-lg bg-orange-500/10 flex items-center justify-center text-orange-400">
-            <Pizza className="w-4 h-4" />
+      {lifestyleSubTab === 'transport' && (
+        <div className="space-y-3">
+          <div className="flex items-center gap-2 mb-1 px-1">
+            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+              <CarIcon className="w-4 h-4" />
+            </div>
+            <h3 className="text-xs font-black text-white uppercase tracking-wider">Phương tiện di chuyển</h3>
           </div>
-          <h3 className="text-sm font-black text-white uppercase tracking-wider">Chế độ ăn uống</h3>
-        </div>
-        <div className="space-y-2">
-          {(FOOD_LEVELS as FoodLevel[]).map((lvl, idx) => {
-            const isActive = life.lifestyle.foodLevel === idx;
-            const canChoose = lvl.availability === 'always' ||
-              (lvl.availability === 'family_only' && !life.lifestyle.hasBeenKickedOut) ||
-              (lvl.availability === 'independent_only' && life.lifestyle.hasBeenKickedOut);
-            const reqMessage = !canChoose
-              ? lvl.availability === 'family_only'
-                ? 'Chỉ dùng khi ở cùng gia đình'
-                : 'Chỉ dùng khi tự lập/ra ở riêng'
-              : '';
+          <div className="space-y-2">
+            {(TRANSPORT_LEVELS as TransportLevel[]).map((lvl, idx) => {
+              const isActive = life.lifestyle.transportLevel === idx;
+              let reqMessage = '';
 
-            return (
-              <button
-                key={lvl.name}
-                disabled={!canChoose}
-                onClick={() => setLifestyleLevel('food', idx)}
-                className={`w-full p-4 rounded-xl border text-left transition-all flex items-center justify-between active:scale-[0.99] ${
-                  isActive
-                    ? 'bg-orange-500/10 border-orange-500 text-white shadow-lg shadow-orange-500/5'
-                    : !canChoose
-                      ? 'bg-zinc-950/20 border-white/5 text-slate-500 opacity-40 cursor-not-allowed'
-                      : 'bg-white/[0.03] border-white/5 text-slate-300 hover:bg-white/[0.06] hover:border-white/10'
-                }`}
-              >
-                <div className="flex-1 min-w-0 pr-4">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold">{lvl.name}</span>
-                    {isActive && (
-                      <span className="px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-400 text-[8px] font-black uppercase tracking-wider">
-                        Đang ăn
-                      </span>
-                    )}
+              if (idx === 3 && !life.assets.some(asset => asset.type === 'Vehicle_Bicycle')) {
+                reqMessage = 'Yêu cầu: Sở hữu Xe đạp';
+              } else if (idx === 4) {
+                const hasBike = life.assets.some(asset => asset.type === 'Vehicle_Motorbike');
+                const hasLicense = life.skills.includes('driving_a1');
+                if (!hasBike && !hasLicense) reqMessage = 'Yêu cầu: Có Xe máy & Bằng A1';
+                else if (!hasBike) reqMessage = 'Yêu cầu: Có Xe máy';
+                else if (!hasLicense) reqMessage = 'Yêu cầu: Có Bằng lái A1';
+              } else if (idx === 5) {
+                const hasCar = life.assets.some(asset => asset.type === 'Vehicle_Car');
+                const hasLicense = life.skills.includes('driving_b2');
+                if (!hasCar && !hasLicense) reqMessage = 'Yêu cầu: Có Ô tô & Bằng B2';
+                else if (!hasCar) reqMessage = 'Yêu cầu: Có Ô tô';
+                else if (!hasLicense) reqMessage = 'Yêu cầu: Có Bằng lái B2';
+              }
+
+              return (
+                <button
+                  key={lvl.name}
+                  onClick={() => {
+                    if (reqMessage) {
+                      showNotification(reqMessage);
+                      return;
+                    }
+                    setLifestyleLevel('transport', idx);
+                  }}
+                  className={`w-full p-4 rounded-xl border text-left transition-all flex items-center justify-between active:scale-[0.99] ${
+                    isActive
+                      ? 'bg-emerald-500/10 border-emerald-500 text-white shadow-lg shadow-emerald-500/5'
+                      : reqMessage
+                        ? 'bg-zinc-950/20 border-white/5 text-slate-500 opacity-60 cursor-not-allowed'
+                        : 'bg-white/[0.03] border-white/5 text-slate-300 hover:bg-white/[0.06] hover:border-white/10'
+                  }`}
+                >
+                  <div className="flex-1 min-w-0 pr-4">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-bold">{lvl.name}</span>
+                      {isActive && (
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[8px] font-black uppercase tracking-wider">
+                          Đang chọn
+                        </span>
+                      )}
+                    </div>
+                    {lvl.buffDesc && <div className={`text-xs mt-1 font-medium ${isActive ? 'text-emerald-400' : 'text-slate-500'}`}>{lvl.buffDesc}</div>}
+                    {reqMessage && <div className="text-[10px] text-red-400/80 font-bold mt-1">{reqMessage}</div>}
                   </div>
-                  {lvl.buffDesc && <div className={`text-xs mt-1 font-medium ${isActive ? 'text-orange-400' : 'text-slate-500'}`}>{lvl.buffDesc}</div>}
-                  {reqMessage && <div className="text-[10px] text-red-400/80 font-bold mt-1">{reqMessage}</div>}
-                </div>
-                <div className="text-right shrink-0">
-                  <div className="text-xs font-mono font-bold">{lvl.cost.toLocaleString()}đ</div>
-                  <div className="text-[9px] text-slate-500 uppercase font-black tracking-widest mt-0.5">Mỗi ngày</div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="space-y-3">
-        <div className="flex items-center gap-2 mb-1">
-          <div className="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-400">
-            <Home className="w-4 h-4" />
+                  <div className="text-right shrink-0">
+                    <div className="text-xs font-mono font-bold">{lvl.cost.toLocaleString()}đ</div>
+                    <div className="text-[9px] text-slate-500 uppercase font-black tracking-widest mt-0.5">Mỗi ngày</div>
+                  </div>
+                </button>
+              );
+            })}
           </div>
-          <h3 className="text-sm font-black text-white uppercase tracking-wider">Chỗ ở cư trú</h3>
         </div>
-        <div className="space-y-2">
-          {(RENT_LEVELS as RentLevel[]).map((lvl, idx) => {
-            const isActive = hasHouse ? idx === 0 : life.lifestyle.rentLevel === idx;
-            const canChoose = lvl.availability === 'always' ||
-              (lvl.availability === 'family_only' && !life.lifestyle.hasBeenKickedOut) ||
-              (lvl.availability === 'independent_only' && life.lifestyle.hasBeenKickedOut);
-            const displayName = hasHouse && idx === 0 ? 'Nhà riêng sở hữu' : lvl.name;
-            const displayCost = hasHouse && idx === 0 ? 'Miễn phí' : `${lvl.cost.toLocaleString()}đ`;
-            const displayBuff = hasHouse && idx === 0 ? 'Bạn đã sở hữu BĐS, không mất tiền thuê sinh hoạt.' : lvl.buffDesc;
-            let reqMessage = '';
-            if (hasHouse && idx > 0) reqMessage = 'Bạn đã có nhà riêng, không cần thuê nhà';
-            else if (!canChoose) reqMessage = lvl.availability === 'family_only' ? 'Chỉ dùng khi ở cùng gia đình' : 'Chỉ dùng khi tự lập/ra ở riêng';
-            const isDisabled = hasHouse || !canChoose;
+      )}
 
-            return (
-              <button
-                key={lvl.name}
-                disabled={isDisabled}
-                onClick={() => setLifestyleLevel('rent', idx)}
-                className={`w-full p-4 rounded-xl border text-left transition-all flex items-center justify-between active:scale-[0.99] ${
-                  isActive
-                    ? 'bg-blue-500/10 border-blue-500 text-white shadow-lg shadow-blue-500/5'
-                    : isDisabled
-                      ? 'bg-zinc-950/20 border-white/5 text-slate-500 opacity-40 cursor-not-allowed'
-                      : 'bg-white/[0.03] border-white/5 text-slate-300 hover:bg-white/[0.06] hover:border-white/10'
-                }`}
-              >
-                <div className="flex-1 min-w-0 pr-4">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold">{displayName}</span>
-                    {isActive && (
-                      <span className="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 text-[8px] font-black uppercase tracking-wider">
-                        Đang cư trú
-                      </span>
-                    )}
+      {lifestyleSubTab === 'food' && (
+        <div className="space-y-3">
+          <div className="flex items-center gap-2 mb-1 px-1">
+            <div className="w-8 h-8 rounded-lg bg-orange-500/10 flex items-center justify-center text-orange-400">
+              <Pizza className="w-4 h-4" />
+            </div>
+            <h3 className="text-xs font-black text-white uppercase tracking-wider">Chế độ ăn uống</h3>
+          </div>
+          <div className="space-y-2">
+            {(FOOD_LEVELS as FoodLevel[]).map((lvl, idx) => {
+              const isActive = life.lifestyle.foodLevel === idx;
+              const canChoose = lvl.availability === 'always' ||
+                (lvl.availability === 'family_only' && !life.lifestyle.hasBeenKickedOut) ||
+                (lvl.availability === 'independent_only' && life.lifestyle.hasBeenKickedOut);
+              const reqMessage = !canChoose
+                ? lvl.availability === 'family_only'
+                  ? 'Chỉ dùng khi ở cùng gia đình'
+                  : 'Chỉ dùng khi tự lập/ra ở riêng'
+                : '';
+
+              return (
+                <button
+                  key={lvl.name}
+                  disabled={!canChoose}
+                  onClick={() => setLifestyleLevel('food', idx)}
+                  className={`w-full p-4 rounded-xl border text-left transition-all flex items-center justify-between active:scale-[0.99] ${
+                    isActive
+                      ? 'bg-orange-500/10 border-orange-500 text-white shadow-lg shadow-orange-500/5'
+                      : !canChoose
+                        ? 'bg-zinc-950/20 border-white/5 text-slate-500 opacity-40 cursor-not-allowed'
+                        : 'bg-white/[0.03] border-white/5 text-slate-300 hover:bg-white/[0.06] hover:border-white/10'
+                  }`}
+                >
+                  <div className="flex-1 min-w-0 pr-4">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-bold">{lvl.name}</span>
+                      {isActive && (
+                        <span className="px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-400 text-[8px] font-black uppercase tracking-wider">
+                          Đang ăn
+                        </span>
+                      )}
+                    </div>
+                    {lvl.buffDesc && <div className={`text-xs mt-1 font-medium ${isActive ? 'text-orange-400' : 'text-slate-500'}`}>{lvl.buffDesc}</div>}
+                    {reqMessage && <div className="text-[10px] text-red-400/80 font-bold mt-1">{reqMessage}</div>}
                   </div>
-                  {displayBuff && <div className={`text-xs mt-1 font-medium ${isActive ? 'text-blue-400' : 'text-slate-500'}`}>{displayBuff}</div>}
-                  {reqMessage && <div className="text-[10px] text-red-400/80 font-bold mt-1">{reqMessage}</div>}
-                </div>
-                <div className="text-right shrink-0">
-                  <div className="text-xs font-mono font-bold">{displayCost}</div>
-                  <div className="text-[9px] text-slate-500 uppercase font-black tracking-widest mt-0.5">
-                    {hasHouse && idx === 0 ? 'Phí bảo trì 0đ' : 'Mỗi ngày'}
+                  <div className="text-right shrink-0">
+                    <div className="text-xs font-mono font-bold">{lvl.cost.toLocaleString()}đ</div>
+                    <div className="text-[9px] text-slate-500 uppercase font-black tracking-widest mt-0.5">Mỗi ngày</div>
                   </div>
-                </div>
-              </button>
-            );
-          })}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
+
+      {lifestyleSubTab === 'rent' && (
+        <div className="space-y-3">
+          <div className="flex items-center gap-2 mb-1 px-1">
+            <div className="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-400">
+              <Home className="w-4 h-4" />
+            </div>
+            <h3 className="text-xs font-black text-white uppercase tracking-wider">Chỗ ở cư trú</h3>
+          </div>
+          <div className="space-y-2">
+            {(RENT_LEVELS as RentLevel[]).map((lvl, idx) => {
+              const isActive = hasHouse ? idx === 0 : life.lifestyle.rentLevel === idx;
+              const canChoose = lvl.availability === 'always' ||
+                (lvl.availability === 'family_only' && !life.lifestyle.hasBeenKickedOut) ||
+                (lvl.availability === 'independent_only' && life.lifestyle.hasBeenKickedOut);
+              const displayName = hasHouse && idx === 0 ? 'Nhà riêng sở hữu' : lvl.name;
+              const displayCost = hasHouse && idx === 0 ? 'Miễn phí' : `${lvl.cost.toLocaleString()}đ`;
+              const displayBuff = hasHouse && idx === 0 ? 'Bạn đã sở hữu BĐS, không mất tiền thuê sinh hoạt.' : lvl.buffDesc;
+              let reqMessage = '';
+              if (hasHouse && idx > 0) reqMessage = 'Bạn đã có nhà riêng, không cần thuê nhà';
+              else if (!canChoose) reqMessage = lvl.availability === 'family_only' ? 'Chỉ dùng khi ở cùng gia đình' : 'Chỉ dùng khi tự lập/ra ở riêng';
+              const isDisabled = hasHouse || !canChoose;
+
+              return (
+                <button
+                  key={lvl.name}
+                  disabled={isDisabled}
+                  onClick={() => setLifestyleLevel('rent', idx)}
+                  className={`w-full p-4 rounded-xl border text-left transition-all flex items-center justify-between active:scale-[0.99] ${
+                    isActive
+                      ? 'bg-blue-500/10 border-blue-500 text-white shadow-lg shadow-blue-500/5'
+                      : isDisabled
+                        ? 'bg-zinc-950/20 border-white/5 text-slate-500 opacity-40 cursor-not-allowed'
+                        : 'bg-white/[0.03] border-white/5 text-slate-300 hover:bg-white/[0.06] hover:border-white/10'
+                  }`}
+                >
+                  <div className="flex-1 min-w-0 pr-4">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-bold">{displayName}</span>
+                      {isActive && (
+                        <span className="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 text-[8px] font-black uppercase tracking-wider">
+                          Đang cư trú
+                        </span>
+                      )}
+                    </div>
+                    {displayBuff && <div className={`text-xs mt-1 font-medium ${isActive ? 'text-blue-400' : 'text-slate-500'}`}>{displayBuff}</div>}
+                    {reqMessage && <div className="text-[10px] text-red-400/80 font-bold mt-1">{reqMessage}</div>}
+                  </div>
+                  <div className="text-right shrink-0">
+                    <div className="text-xs font-mono font-bold">{displayCost}</div>
+                    <div className="text-[9px] text-slate-500 uppercase font-black tracking-widest mt-0.5">
+                      {hasHouse && idx === 0 ? 'Phí bảo trì 0đ' : 'Mỗi ngày'}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 

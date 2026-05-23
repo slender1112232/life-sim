@@ -14,9 +14,9 @@ const Header: React.FC<HeaderProps> = ({ onOpenWiki }) => {
 
   const age = 15 + Math.floor(life.time / 360);
   const compactStats = [
-    { label: 'EN', value: life.energy ?? 100, color: 'bg-primary-500', text: 'text-primary-400' },
-    { label: 'HP', value: life.health ?? 100, color: 'bg-red-500', text: 'text-red-400' },
-    { label: 'ST', value: life.stress ?? 10, color: 'bg-violet-500', text: 'text-violet-400' },
+    { label: 'Năng lượng', value: life.energy ?? 100, color: 'bg-primary-500', text: 'text-primary-400' },
+    { label: 'Sức khỏe', value: life.health ?? 100, color: 'bg-red-500', text: 'text-red-400' },
+    { label: 'Căng thẳng', value: life.stress ?? 10, color: 'bg-violet-500', text: 'text-violet-400' },
   ];
 
   // Compute net worth breakdown
