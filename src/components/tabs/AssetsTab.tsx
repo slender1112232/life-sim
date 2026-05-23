@@ -88,6 +88,15 @@ const AssetsTab: React.FC = () => {
                 else if (!hasLicense) reqMessage = 'Yêu cầu: Có Bằng lái B2';
               }
 
+              const transportPhotos = [
+                'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=600&q=92', // Đi bộ
+                'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=600&q=92', // Xe buýt
+                'https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&fit=crop&w=600&q=92', // Xe ôm / Grab
+                'https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=600&q=92', // Xe đạp
+                'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=600&q=92', // Xe máy
+                'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=600&q=92', // Ô tô
+              ];
+
               return (
                 <button
                   key={lvl.name}
@@ -98,7 +107,7 @@ const AssetsTab: React.FC = () => {
                     }
                     setLifestyleLevel('transport', idx);
                   }}
-                  className={`w-full p-4 rounded-xl border text-left transition-all flex items-center justify-between active:scale-[0.99] ${
+                  className={`w-full p-4 rounded-xl border text-left transition-all flex items-center justify-between active:scale-[0.99] relative overflow-hidden group ${
                     isActive
                       ? 'bg-emerald-500/10 border-emerald-500 text-white shadow-lg shadow-emerald-500/5'
                       : reqMessage
@@ -106,21 +115,32 @@ const AssetsTab: React.FC = () => {
                         : 'bg-white/[0.03] border-white/5 text-slate-300 hover:bg-white/[0.06] hover:border-white/10'
                   }`}
                 >
-                  <div className="flex-1 min-w-0 pr-4">
+                  {/* Background Photo */}
+                  <div className="absolute inset-0 z-0 pointer-events-none">
+                    <img
+                      src={transportPhotos[idx]}
+                      alt=""
+                      className={`w-full h-full object-cover ${isActive ? 'opacity-[0.45]' : 'opacity-[0.20]'} group-hover:scale-105 transition-transform duration-700 ease-out`}
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-r from-zinc-950/95 via-zinc-950/65 to-transparent" />
+                  </div>
+
+                  <div className="flex-1 min-w-0 pr-4 relative z-10">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold">{lvl.name}</span>
+                      <span className="text-sm font-bold text-shadow-premium">{lvl.name}</span>
                       {isActive && (
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[8px] font-black uppercase tracking-wider">
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/30 text-emerald-300 text-[8px] font-black uppercase tracking-wider text-shadow-subtle">
                           Đang chọn
                         </span>
                       )}
                     </div>
-                    {lvl.buffDesc && <div className={`text-xs mt-1 font-medium ${isActive ? 'text-emerald-400' : 'text-slate-500'}`}>{lvl.buffDesc}</div>}
-                    {reqMessage && <div className="text-[10px] text-red-400/80 font-bold mt-1">{reqMessage}</div>}
+                    {lvl.buffDesc && <div className={`text-xs mt-1 font-medium text-shadow-subtle ${isActive ? 'text-emerald-300 font-bold' : 'text-slate-400'}`}>{lvl.buffDesc}</div>}
+                    {reqMessage && <div className="text-[10px] text-red-400/90 font-bold mt-1 text-shadow-subtle">{reqMessage}</div>}
                   </div>
-                  <div className="text-right shrink-0">
-                    <div className="text-xs font-mono font-bold">{lvl.cost.toLocaleString()}đ</div>
-                    <div className="text-[9px] text-slate-500 uppercase font-black tracking-widest mt-0.5">Mỗi ngày</div>
+                  <div className="text-right shrink-0 relative z-10">
+                    <div className="text-xs font-mono font-bold text-white text-shadow-premium">{lvl.cost.toLocaleString()}đ</div>
+                    <div className="text-[9px] text-slate-300 uppercase font-black tracking-widest mt-0.5 text-shadow-subtle">Mỗi ngày</div>
                   </div>
                 </button>
               );
@@ -149,12 +169,21 @@ const AssetsTab: React.FC = () => {
                   : 'Chỉ dùng khi tự lập/ra ở riêng'
                 : '';
 
+              const foodPhotos = [
+                'https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?auto=format&fit=crop&w=600&q=92', // Ăn cùng gia đình
+                'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=600&q=92', // Mì gói cầm hơi
+                'https://images.unsplash.com/photo-1552611052-33e04de081de?auto=format&fit=crop&w=600&q=92', // Cơm bình dân
+                'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=600&q=92', // Cơm văn phòng
+                'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=92', // Nhà hàng sang trọng
+                'https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=600&q=92', // Đầu bếp riêng
+              ];
+
               return (
                 <button
                   key={lvl.name}
                   disabled={!canChoose}
                   onClick={() => setLifestyleLevel('food', idx)}
-                  className={`w-full p-4 rounded-xl border text-left transition-all flex items-center justify-between active:scale-[0.99] ${
+                  className={`w-full p-4 rounded-xl border text-left transition-all flex items-center justify-between active:scale-[0.99] relative overflow-hidden group ${
                     isActive
                       ? 'bg-orange-500/10 border-orange-500 text-white shadow-lg shadow-orange-500/5'
                       : !canChoose
@@ -162,21 +191,32 @@ const AssetsTab: React.FC = () => {
                         : 'bg-white/[0.03] border-white/5 text-slate-300 hover:bg-white/[0.06] hover:border-white/10'
                   }`}
                 >
-                  <div className="flex-1 min-w-0 pr-4">
+                  {/* Background Photo */}
+                  <div className="absolute inset-0 z-0 pointer-events-none">
+                    <img
+                      src={foodPhotos[idx]}
+                      alt=""
+                      className={`w-full h-full object-cover ${isActive ? 'opacity-[0.45]' : 'opacity-[0.20]'} group-hover:scale-105 transition-transform duration-700 ease-out`}
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-r from-zinc-950/95 via-zinc-950/65 to-transparent" />
+                  </div>
+
+                  <div className="flex-1 min-w-0 pr-4 relative z-10">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold">{lvl.name}</span>
+                      <span className="text-sm font-bold text-shadow-premium">{lvl.name}</span>
                       {isActive && (
-                        <span className="px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-400 text-[8px] font-black uppercase tracking-wider">
+                        <span className="px-2 py-0.5 rounded-full bg-orange-500/30 text-orange-300 text-[8px] font-black uppercase tracking-wider text-shadow-subtle">
                           Đang ăn
                         </span>
                       )}
                     </div>
-                    {lvl.buffDesc && <div className={`text-xs mt-1 font-medium ${isActive ? 'text-orange-400' : 'text-slate-500'}`}>{lvl.buffDesc}</div>}
-                    {reqMessage && <div className="text-[10px] text-red-400/80 font-bold mt-1">{reqMessage}</div>}
+                    {lvl.buffDesc && <div className={`text-xs mt-1 font-medium text-shadow-subtle ${isActive ? 'text-orange-300 font-bold' : 'text-slate-400'}`}>{lvl.buffDesc}</div>}
+                    {reqMessage && <div className="text-[10px] text-red-400/90 font-bold mt-1 text-shadow-subtle">{reqMessage}</div>}
                   </div>
-                  <div className="text-right shrink-0">
-                    <div className="text-xs font-mono font-bold">{lvl.cost.toLocaleString()}đ</div>
-                    <div className="text-[9px] text-slate-500 uppercase font-black tracking-widest mt-0.5">Mỗi ngày</div>
+                  <div className="text-right shrink-0 relative z-10">
+                    <div className="text-xs font-mono font-bold text-white text-shadow-premium">{lvl.cost.toLocaleString()}đ</div>
+                    <div className="text-[9px] text-slate-300 uppercase font-black tracking-widest mt-0.5 text-shadow-subtle">Mỗi ngày</div>
                   </div>
                 </button>
               );
@@ -207,12 +247,22 @@ const AssetsTab: React.FC = () => {
               else if (!canChoose) reqMessage = lvl.availability === 'family_only' ? 'Chỉ dùng khi ở cùng gia đình' : 'Chỉ dùng khi tự lập/ra ở riêng';
               const isDisabled = hasHouse || !canChoose;
 
+              const rentPhotos = [
+                'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=600&q=92', // Ở với phụ huynh
+                'https://images.unsplash.com/photo-1536768139911-e290a590027b?auto=format&fit=crop&w=600&q=92', // Gầm cầu
+                'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=600&q=92', // Ký túc xá
+                'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=600&q=92', // Phòng trọ
+                'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=600&q=92', // Căn hộ chung cư
+                'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=600&q=92', // Căn hộ cao cấp
+                'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=92', // Penthouse
+              ];
+
               return (
                 <button
                   key={lvl.name}
                   disabled={isDisabled}
                   onClick={() => setLifestyleLevel('rent', idx)}
-                  className={`w-full p-4 rounded-xl border text-left transition-all flex items-center justify-between active:scale-[0.99] ${
+                  className={`w-full p-4 rounded-xl border text-left transition-all flex items-center justify-between active:scale-[0.99] relative overflow-hidden group ${
                     isActive
                       ? 'bg-blue-500/10 border-blue-500 text-white shadow-lg shadow-blue-500/5'
                       : isDisabled
@@ -220,21 +270,32 @@ const AssetsTab: React.FC = () => {
                         : 'bg-white/[0.03] border-white/5 text-slate-300 hover:bg-white/[0.06] hover:border-white/10'
                   }`}
                 >
-                  <div className="flex-1 min-w-0 pr-4">
+                  {/* Background Photo */}
+                  <div className="absolute inset-0 z-0 pointer-events-none">
+                    <img
+                      src={rentPhotos[idx]}
+                      alt=""
+                      className={`w-full h-full object-cover ${isActive ? 'opacity-[0.45]' : 'opacity-[0.20]'} group-hover:scale-105 transition-transform duration-700 ease-out`}
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-r from-zinc-950/95 via-zinc-950/65 to-transparent" />
+                  </div>
+
+                  <div className="flex-1 min-w-0 pr-4 relative z-10">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold">{displayName}</span>
+                      <span className="text-sm font-bold text-shadow-premium">{displayName}</span>
                       {isActive && (
-                        <span className="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 text-[8px] font-black uppercase tracking-wider">
+                        <span className="px-2 py-0.5 rounded-full bg-blue-500/30 text-blue-300 text-[8px] font-black uppercase tracking-wider text-shadow-subtle">
                           Đang cư trú
                         </span>
                       )}
                     </div>
-                    {displayBuff && <div className={`text-xs mt-1 font-medium ${isActive ? 'text-blue-400' : 'text-slate-500'}`}>{displayBuff}</div>}
-                    {reqMessage && <div className="text-[10px] text-red-400/80 font-bold mt-1">{reqMessage}</div>}
+                    {displayBuff && <div className={`text-xs mt-1 font-medium text-shadow-subtle ${isActive ? 'text-blue-300 font-bold' : 'text-slate-400'}`}>{displayBuff}</div>}
+                    {reqMessage && <div className="text-[10px] text-red-400/90 font-bold mt-1 text-shadow-subtle">{reqMessage}</div>}
                   </div>
-                  <div className="text-right shrink-0">
-                    <div className="text-xs font-mono font-bold">{displayCost}</div>
-                    <div className="text-[9px] text-slate-500 uppercase font-black tracking-widest mt-0.5">
+                  <div className="text-right shrink-0 relative z-10">
+                    <div className="text-xs font-mono font-bold text-white text-shadow-premium">{displayCost}</div>
+                    <div className="text-[9px] text-slate-300 uppercase font-black tracking-widest mt-0.5 text-shadow-subtle">
                       {hasHouse && idx === 0 ? 'Phí bảo trì 0đ' : 'Mỗi ngày'}
                     </div>
                   </div>
@@ -505,14 +566,25 @@ const AssetsTab: React.FC = () => {
     return (
       <div className="space-y-6">
         {/* BANK SAVINGS SECTION */}
-        <div className="bg-zinc-900/40 border border-white/5 p-4 rounded-xl space-y-4">
-          <div className="flex items-center gap-3">
+        <div className="bg-zinc-900/40 border border-white/5 p-4 rounded-xl space-y-4 relative overflow-hidden group">
+          {/* Background image */}
+          <div className="absolute inset-0 z-0 pointer-events-none">
+            <img
+              src="https://images.unsplash.com/photo-1541354453283-b05828797914?auto=format&fit=crop&w=600&q=92"
+              alt=""
+              className="w-full h-full object-cover opacity-30 group-hover:scale-[1.02] transition-transform duration-700 ease-out"
+              loading="lazy"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/60 to-zinc-950/20" />
+          </div>
+
+          <div className="flex items-center gap-3 relative z-10">
             <div className="w-10 h-10 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center shadow shadow-indigo-500/10">
               <Landmark className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-xs font-black text-white uppercase tracking-wider">Tiết kiệm ngân hàng</h3>
-              <p className="text-[9px] text-slate-400 mt-0.5">Kỳ hạn 30 ngày • Lãi suất 0.5% / chu kỳ (6%/năm)</p>
+              <h3 className="text-xs font-black text-white uppercase tracking-wider text-shadow-premium">Tiết kiệm ngân hàng</h3>
+              <p className="text-[9px] text-slate-300 mt-0.5 text-shadow-subtle">Kỳ hạn 30 ngày • Lãi suất 0.5% / chu kỳ (6%/năm)</p>
             </div>
             {(life.savingsBalance || 0) > 0 && (
               <div className="ml-auto px-2 py-0.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-[9px] font-bold text-indigo-400">
@@ -613,14 +685,25 @@ const AssetsTab: React.FC = () => {
         </div>
 
         {/* STOCK MARKET SECTION */}
-        <div className="bg-zinc-900/40 border border-white/5 p-4 rounded-xl space-y-4">
-          <div className="flex items-center gap-3">
+        <div className="bg-zinc-900/40 border border-white/5 p-4 rounded-xl space-y-4 relative overflow-hidden group">
+          {/* Background image */}
+          <div className="absolute inset-0 z-0 pointer-events-none">
+            <img
+              src="https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=600&q=92"
+              alt=""
+              className="w-full h-full object-cover opacity-30 group-hover:scale-[1.02] transition-transform duration-700 ease-out"
+              loading="lazy"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/60 to-zinc-950/20" />
+          </div>
+
+          <div className="flex items-center gap-3 relative z-10">
             <div className="w-10 h-10 rounded-lg bg-violet-500/20 text-violet-400 flex items-center justify-center shadow shadow-violet-500/10">
               <TrendingUp className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-xs font-black text-white uppercase tracking-wider">Giao dịch Chứng khoán</h3>
-              <p className="text-[9px] text-slate-400 mt-0.5">Biến động giá mỗi 15 ngày game • Đọc tin tức để lướt sóng</p>
+              <h3 className="text-xs font-black text-white uppercase tracking-wider text-shadow-premium">Giao dịch Chứng khoán</h3>
+              <p className="text-[9px] text-slate-300 mt-0.5 text-shadow-subtle">Biến động giá mỗi 15 ngày game • Đọc tin tức để lướt sóng</p>
             </div>
           </div>
 
@@ -641,9 +724,26 @@ const AssetsTab: React.FC = () => {
               const owned = life.stocksOwned[ticker] || 0;
               const currentQty = stockTradeQty[ticker] || '';
 
+              const stockPhotos = {
+                TECH: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=92', // Chip/Data Center
+                AGRI: 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=600&q=92', // Cánh đồng lúa
+                PROP: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=600&q=92', // Tòa nhà địa ốc
+              };
+
               return (
-                <div key={ticker} className="bg-zinc-950/40 border border-white/5 p-3 rounded-lg space-y-3">
-                  <div className="flex items-start justify-between">
+                <div key={ticker} className="bg-zinc-950/40 border border-white/5 p-3 rounded-lg space-y-3 relative overflow-hidden group">
+                  {/* Background image */}
+                  <div className="absolute inset-0 z-0 pointer-events-none">
+                    <img
+                      src={stockPhotos[ticker]}
+                      alt=""
+                      className="w-full h-full object-cover opacity-[0.25] group-hover:scale-105 transition-transform duration-700 ease-out"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/60 to-zinc-950/20" />
+                  </div>
+
+                  <div className="flex items-start justify-between relative z-10">
                     <div>
                       <h4 className="text-xs font-black text-white">{tickerNames[ticker].name}</h4>
                       <p className="text-[8px] text-slate-500 mt-0.5">{tickerNames[ticker].desc}</p>
@@ -799,15 +899,26 @@ const AssetsTab: React.FC = () => {
         {/* Lifestyle Card */}
         <button
           onClick={() => setExpandedAssetsSection('lifestyle')}
-          className="p-3.5 rounded-xl bg-gradient-to-b from-emerald-500/10 to-transparent border border-emerald-500/15 hover:border-emerald-500/35 hover:from-emerald-500/15 transition-all text-left flex flex-col justify-between h-[90px] group active:scale-[0.98] relative overflow-hidden"
+          className="p-3.5 rounded-xl border border-emerald-500/15 hover:border-emerald-500/35 transition-all text-left flex flex-col justify-between h-[90px] group active:scale-[0.98] relative overflow-hidden bg-zinc-950/40"
         >
-          <div className="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shadow shadow-emerald-500/10 group-hover:scale-105 transition-transform shrink-0">
+          {/* Background image */}
+          <div className="absolute inset-0 z-0 pointer-events-none">
+            <img
+              src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=600&q=92"
+              alt=""
+              className="w-full h-full object-cover opacity-40 group-hover:scale-105 transition-transform duration-700 ease-out"
+              loading="lazy"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/50 to-transparent" />
+          </div>
+
+          <div className="relative z-10 w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shadow shadow-emerald-500/10 group-hover:scale-105 transition-transform shrink-0">
             <Zap className="w-4 h-4" />
           </div>
-          <div>
-            <h4 className="text-[10px] font-black text-white uppercase tracking-wider leading-none">Lối sống</h4>
-            <p className="text-[8px] text-slate-400 mt-1 truncate">
-              Ăn: <span className="text-orange-400 font-bold">{FOOD_LEVELS[life.lifestyle.foodLevel].name}</span>
+          <div className="relative z-10">
+            <h4 className="text-[10px] font-black text-white uppercase tracking-wider leading-none text-shadow-premium">Lối sống</h4>
+            <p className="text-[8px] text-slate-200 mt-1 truncate text-shadow-subtle">
+              Ăn: <span className="text-orange-300 font-black">{FOOD_LEVELS[life.lifestyle.foodLevel].name}</span>
             </p>
           </div>
         </button>
@@ -815,29 +926,51 @@ const AssetsTab: React.FC = () => {
         {/* Market Card */}
         <button
           onClick={() => setExpandedAssetsSection('market')}
-          className="p-3.5 rounded-xl bg-gradient-to-b from-blue-500/10 to-transparent border border-blue-500/15 hover:border-blue-500/35 hover:from-blue-500/15 transition-all text-left flex flex-col justify-between h-[90px] group active:scale-[0.98] relative overflow-hidden"
+          className="p-3.5 rounded-xl border border-blue-500/15 hover:border-blue-500/35 transition-all text-left flex flex-col justify-between h-[90px] group active:scale-[0.98] relative overflow-hidden bg-zinc-950/40"
         >
-          <div className="w-7 h-7 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center shadow shadow-blue-500/10 group-hover:scale-105 transition-transform shrink-0">
+          {/* Background image */}
+          <div className="absolute inset-0 z-0 pointer-events-none">
+            <img
+              src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=600&q=92"
+              alt=""
+              className="w-full h-full object-cover opacity-40 group-hover:scale-105 transition-transform duration-700 ease-out"
+              loading="lazy"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/50 to-transparent" />
+          </div>
+
+          <div className="relative z-10 w-7 h-7 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center shadow shadow-blue-500/10 group-hover:scale-105 transition-transform shrink-0">
             <ShoppingBag className="w-4 h-4" />
           </div>
-          <div>
-            <h4 className="text-[10px] font-black text-white uppercase tracking-wider leading-none">Cửa hàng</h4>
-            <p className="text-[8px] text-slate-400 mt-1 truncate">Mua sắm xe, quần áo</p>
+          <div className="relative z-10">
+            <h4 className="text-[10px] font-black text-white uppercase tracking-wider leading-none text-shadow-premium">Cửa hàng</h4>
+            <p className="text-[8px] text-slate-200 mt-1 truncate text-shadow-subtle">Mua sắm xe, quần áo</p>
           </div>
         </button>
 
         {/* Inventory Card */}
         <button
           onClick={() => setExpandedAssetsSection('inventory')}
-          className="p-3.5 rounded-xl bg-gradient-to-b from-orange-500/10 to-transparent border border-orange-500/15 hover:border-orange-500/35 hover:from-orange-500/15 transition-all text-left flex flex-col justify-between h-[90px] group active:scale-[0.98] relative overflow-hidden"
+          className="p-3.5 rounded-xl border border-orange-500/15 hover:border-orange-500/35 transition-all text-left flex flex-col justify-between h-[90px] group active:scale-[0.98] relative overflow-hidden bg-zinc-950/40"
         >
-          <div className="w-7 h-7 rounded-lg bg-orange-500/20 text-orange-400 flex items-center justify-center shadow shadow-orange-500/10 group-hover:scale-105 transition-transform shrink-0">
+          {/* Background image */}
+          <div className="absolute inset-0 z-0 pointer-events-none">
+            <img
+              src="https://images.unsplash.com/photo-1558882224-cca166733360?auto=format&fit=crop&w=600&q=92"
+              alt=""
+              className="w-full h-full object-cover opacity-40 group-hover:scale-105 transition-transform duration-700 ease-out"
+              loading="lazy"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/50 to-transparent" />
+          </div>
+
+          <div className="relative z-10 w-7 h-7 rounded-lg bg-orange-500/20 text-orange-400 flex items-center justify-center shadow shadow-orange-500/10 group-hover:scale-105 transition-transform shrink-0">
             <Package className="w-4 h-4" />
           </div>
-          <div>
-            <h4 className="text-[10px] font-black text-white uppercase tracking-wider leading-none">Kho đồ</h4>
-            <p className="text-[8px] text-slate-400 mt-1 truncate">
-              Có <span className="text-orange-400 font-bold">{nonRealEstateAssets.length}</span> vật phẩm
+          <div className="relative z-10">
+            <h4 className="text-[10px] font-black text-white uppercase tracking-wider leading-none text-shadow-premium">Kho đồ</h4>
+            <p className="text-[8px] text-slate-200 mt-1 truncate text-shadow-subtle">
+              Có <span className="text-orange-300 font-black">{nonRealEstateAssets.length}</span> vật phẩm
             </p>
           </div>
         </button>
@@ -845,15 +978,26 @@ const AssetsTab: React.FC = () => {
         {/* Investment Card */}
         <button
           onClick={() => setExpandedAssetsSection('investment')}
-          className="p-3.5 rounded-xl bg-gradient-to-b from-violet-500/10 to-transparent border border-violet-500/15 hover:border-violet-500/35 hover:from-violet-500/15 transition-all text-left flex flex-col justify-between h-[90px] group active:scale-[0.98] relative overflow-hidden"
+          className="p-3.5 rounded-xl border border-violet-500/15 hover:border-violet-500/35 transition-all text-left flex flex-col justify-between h-[90px] group active:scale-[0.98] relative overflow-hidden bg-zinc-950/40"
         >
-          <div className="w-7 h-7 rounded-lg bg-violet-500/20 text-violet-400 flex items-center justify-center shadow shadow-violet-500/10 group-hover:scale-105 transition-transform shrink-0">
+          {/* Background image */}
+          <div className="absolute inset-0 z-0 pointer-events-none">
+            <img
+              src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=600&q=92"
+              alt=""
+              className="w-full h-full object-cover opacity-40 group-hover:scale-105 transition-transform duration-700 ease-out"
+              loading="lazy"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/50 to-transparent" />
+          </div>
+
+          <div className="relative z-10 w-7 h-7 rounded-lg bg-violet-500/20 text-violet-400 flex items-center justify-center shadow shadow-violet-500/10 group-hover:scale-105 transition-transform shrink-0">
             <TrendingUp className="w-4 h-4" />
           </div>
-          <div>
-            <h4 className="text-[10px] font-black text-white uppercase tracking-wider leading-none">Đầu tư</h4>
-            <p className="text-[8px] text-slate-400 mt-1 truncate">
-              Gửi: <span className="text-violet-400 font-bold">{(life.savingsBalance || 0).toLocaleString()}đ</span>
+          <div className="relative z-10">
+            <h4 className="text-[10px] font-black text-white uppercase tracking-wider leading-none text-shadow-premium">Đầu tư</h4>
+            <p className="text-[8px] text-slate-200 mt-1 truncate text-shadow-subtle">
+              Gửi: <span className="text-violet-300 font-black">{(life.savingsBalance || 0).toLocaleString()}đ</span>
             </p>
           </div>
         </button>

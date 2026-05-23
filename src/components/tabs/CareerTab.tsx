@@ -276,8 +276,17 @@ const CareerTab: React.FC = () => {
       <div className="space-y-2">
         {/* Unified Main Job status + Promotion progress */}
         {life.currentJob ? (
-          <div className="bg-gradient-to-br from-blue-900/10 to-zinc-900/30 backdrop-blur-md border border-blue-500/20 p-3 rounded-xl shadow space-y-2.5 relative overflow-hidden group">
-            <div className="absolute top-0 right-0 w-24 h-24 bg-blue-500/5 blur-[40px] rounded-full -mr-10 -mt-10" />
+          <div className="border border-blue-500/20 p-3 rounded-xl shadow space-y-2.5 relative overflow-hidden group bg-zinc-950/40">
+            {/* Background image */}
+            <div className="absolute inset-0 z-0 pointer-events-none">
+              <img
+                src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=600&q=92"
+                alt=""
+                className="w-full h-full object-cover opacity-40 group-hover:scale-102 transition-transform duration-700 ease-out"
+                loading="lazy"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/60 to-zinc-950/20" />
+            </div>
             
             <div className="flex items-center justify-between gap-3 relative z-10">
               <div className="flex items-center gap-2.5 min-w-0">
@@ -285,8 +294,8 @@ const CareerTab: React.FC = () => {
                   <Briefcase className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-xs font-black text-white truncate leading-tight">{life.currentJob.name}</h3>
-                  <p className="text-[8px] text-blue-400/80 font-bold uppercase tracking-wider mt-0.5">
+                  <h3 className="text-xs font-black text-white truncate leading-tight text-shadow-premium">{life.currentJob.name}</h3>
+                  <p className="text-[8px] text-blue-300 font-bold uppercase tracking-wider mt-0.5 text-shadow-subtle">
                     {life.currentJob.company} • {life.jobExperience[life.currentJob.id] || 0} ngày
                   </p>
                 </div>
@@ -380,7 +389,7 @@ const CareerTab: React.FC = () => {
 
                   return (
                     <div className="flex flex-wrap gap-1 items-center pt-0.5">
-                      <span className="text-[7px] text-slate-500 font-bold uppercase tracking-tighter mr-0.5">Yêu cầu thiếu:</span>
+                       <span className="text-[7px] text-slate-500 font-bold uppercase tracking-tighter mr-0.5">Yêu cầu thiếu:</span>
                       {missing.map((m, i) => (
                         <span key={i} className="text-[7px] px-1 py-0.25 bg-red-500/10 text-red-400 rounded border border-red-500/10 font-bold">
                           {m}
@@ -393,36 +402,57 @@ const CareerTab: React.FC = () => {
             )}
           </div>
         ) : (
-          <div className="bg-zinc-900/20 border border-white/5 px-3 py-2.5 rounded-xl flex items-center gap-2.5 opacity-60">
-            <div className="w-8 h-8 bg-white/5 rounded-lg flex items-center justify-center text-slate-600 shrink-0">
+          <div className="border border-white/5 px-3 py-2.5 rounded-xl flex items-center gap-2.5 relative overflow-hidden group bg-zinc-950/20 opacity-80">
+            {/* Background image */}
+            <div className="absolute inset-0 z-0 pointer-events-none">
+              <img
+                src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=600&q=92"
+                alt=""
+                className="w-full h-full object-cover opacity-25 group-hover:scale-102 transition-transform duration-700 ease-out"
+                loading="lazy"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/60 to-transparent" />
+            </div>
+            
+            <div className="w-8 h-8 bg-white/5 rounded-lg flex items-center justify-center text-slate-400 shrink-0 relative z-10">
               <Briefcase className="w-3.5 h-3.5" />
             </div>
-            <div>
-              <h3 className="text-[10px] font-black text-slate-400">Không có việc chính thức</h3>
-              <p className="text-[7px] text-slate-500 font-bold uppercase tracking-wider mt-0.5">Hãy xem Thị trường Lao động</p>
+            <div className="relative z-10">
+              <h3 className="text-[10px] font-black text-slate-300 text-shadow-premium">Không có việc chính thức</h3>
+              <p className="text-[7px] text-slate-400 font-bold uppercase tracking-wider mt-0.5 text-shadow-subtle">Hãy xem Thị trường Lao động</p>
             </div>
           </div>
         )}
 
         {/* Freelance Active Job Status */}
         {life.currentPartTime ? (
-          <div className="bg-zinc-900/30 border border-emerald-500/15 p-3 rounded-xl shadow flex items-center justify-between gap-3 group relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-500/5 blur-[40px] rounded-full -mr-10 -mt-10" />
+          <div className="border border-emerald-500/15 p-3 rounded-xl shadow flex items-center justify-between gap-3 group relative overflow-hidden bg-zinc-950/40">
+            {/* Background image */}
+            <div className="absolute inset-0 z-0 pointer-events-none">
+              <img
+                src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=600&q=92"
+                alt=""
+                className="w-full h-full object-cover opacity-40 group-hover:scale-102 transition-transform duration-700 ease-out"
+                loading="lazy"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/60 to-zinc-950/20" />
+            </div>
+
             <div className="flex items-center gap-2.5 min-w-0 relative z-10">
               <div className="w-8 h-8 bg-emerald-500/10 rounded-lg flex items-center justify-center text-emerald-400 shrink-0">
                 <Zap className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <h3 className="text-xs font-black text-white truncate leading-tight">{life.currentPartTime.name}</h3>
-                <p className="text-[8px] text-emerald-500/80 font-bold uppercase tracking-wider mt-0.5">
+                <h3 className="text-xs font-black text-white truncate leading-tight text-shadow-premium">{life.currentPartTime.name}</h3>
+                <p className="text-[8px] text-emerald-300 font-bold uppercase tracking-wider mt-0.5 text-shadow-subtle">
                   Freelance • Còn {Math.max(0, life.currentPartTime.duration - (life.time - (life.currentPartTime.startTime || 0) - (life.currentPartTime.pausedDays || 0)))} ngày
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-2 shrink-0 relative z-10">
               <div className="text-right">
-                <span className="block text-[7px] text-slate-500 font-bold uppercase tracking-tighter">Thù lao</span>
-                <span className="text-xs font-black text-emerald-400 font-mono leading-none">{life.currentPartTime.salary.toLocaleString()}đ</span>
+                <span className="block text-[7px] text-slate-400 font-bold uppercase tracking-tighter text-shadow-subtle">Thù lao</span>
+                <span className="text-xs font-black text-emerald-300 font-mono leading-none text-shadow-premium">{life.currentPartTime.salary.toLocaleString()}đ</span>
               </div>
               <button
                 onClick={quitFreelance}
@@ -434,13 +464,24 @@ const CareerTab: React.FC = () => {
             </div>
           </div>
         ) : (
-          <div className="bg-zinc-900/20 border border-white/5 px-3 py-2.5 rounded-xl flex items-center gap-2.5 opacity-60">
-            <div className="w-8 h-8 bg-white/5 rounded-lg flex items-center justify-center text-slate-600 shrink-0">
+          <div className="border border-white/5 px-3 py-2.5 rounded-xl flex items-center gap-2.5 relative overflow-hidden group bg-zinc-950/20 opacity-80">
+            {/* Background image */}
+            <div className="absolute inset-0 z-0 pointer-events-none">
+              <img
+                src="https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=600&q=92"
+                alt=""
+                className="w-full h-full object-cover opacity-25 group-hover:scale-102 transition-transform duration-700 ease-out"
+                loading="lazy"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/60 to-transparent" />
+            </div>
+
+            <div className="w-8 h-8 bg-white/5 rounded-lg flex items-center justify-center text-slate-400 shrink-0 relative z-10">
               <Zap className="w-3.5 h-3.5" />
             </div>
-            <div>
-              <h3 className="text-[10px] font-black text-slate-400">Chưa nhận việc tự do</h3>
-              <p className="text-[7px] text-slate-500 font-bold uppercase tracking-wider mt-0.5">Vào mục Việc làm Freelance phía dưới</p>
+            <div className="relative z-10">
+              <h3 className="text-[10px] font-black text-slate-300 text-shadow-premium">Chưa nhận việc tự do</h3>
+              <p className="text-[7px] text-slate-400 font-bold uppercase tracking-wider mt-0.5 text-shadow-subtle">Vào mục Việc làm Freelance phía dưới</p>
             </div>
           </div>
         )}
@@ -515,15 +556,26 @@ const CareerTab: React.FC = () => {
         {/* Freelance Card */}
         <button
           onClick={() => setExpandedCareerSection('freelance')}
-          className="p-3.5 rounded-xl bg-gradient-to-b from-emerald-500/10 to-transparent border border-emerald-500/15 hover:border-emerald-500/35 hover:from-emerald-500/15 transition-all text-left flex flex-col justify-between h-[90px] group active:scale-[0.98] relative overflow-hidden"
+          className="p-3.5 rounded-xl border border-emerald-500/15 hover:border-emerald-500/35 transition-all text-left flex flex-col justify-between h-[90px] group active:scale-[0.98] relative overflow-hidden bg-zinc-950/40"
         >
-          <div className="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shadow shadow-emerald-500/10 group-hover:scale-105 transition-transform shrink-0">
+          {/* Background image */}
+          <div className="absolute inset-0 z-0 pointer-events-none">
+            <img
+              src="https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=600&q=92"
+              alt=""
+              className="w-full h-full object-cover opacity-40 group-hover:scale-105 transition-transform duration-700 ease-out"
+              loading="lazy"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/50 to-transparent" />
+          </div>
+
+          <div className="relative z-10 w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shadow shadow-emerald-500/10 group-hover:scale-105 transition-transform shrink-0">
             <Zap className="w-4 h-4" />
           </div>
-          <div>
-            <h4 className="text-[10px] font-black text-white uppercase tracking-wider leading-none">Freelance</h4>
-            <p className="text-[8px] text-slate-400 mt-1 truncate">
-              Có <span className="text-emerald-400 font-bold">{life.availablePartTimeJobs.length}</span> hợp đồng
+          <div className="relative z-10">
+            <h4 className="text-[10px] font-black text-white uppercase tracking-wider leading-none text-shadow-premium">Freelance</h4>
+            <p className="text-[8px] text-slate-200 mt-1 truncate text-shadow-subtle">
+              Có <span className="text-emerald-300 font-black">{life.availablePartTimeJobs.length}</span> hợp đồng
             </p>
           </div>
         </button>
@@ -531,15 +583,26 @@ const CareerTab: React.FC = () => {
         {/* Labor Market Card */}
         <button
           onClick={() => setExpandedCareerSection('main')}
-          className="p-3.5 rounded-xl bg-gradient-to-b from-blue-500/10 to-transparent border border-blue-500/15 hover:border-blue-500/35 hover:from-blue-500/15 transition-all text-left flex flex-col justify-between h-[90px] group active:scale-[0.98] relative overflow-hidden"
+          className="p-3.5 rounded-xl border border-blue-500/15 hover:border-blue-500/35 transition-all text-left flex flex-col justify-between h-[90px] group active:scale-[0.98] relative overflow-hidden bg-zinc-950/40"
         >
-          <div className="w-7 h-7 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center shadow shadow-blue-500/10 group-hover:scale-105 transition-transform shrink-0">
+          {/* Background image */}
+          <div className="absolute inset-0 z-0 pointer-events-none">
+            <img
+              src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=600&q=92"
+              alt=""
+              className="w-full h-full object-cover opacity-40 group-hover:scale-105 transition-transform duration-700 ease-out"
+              loading="lazy"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/50 to-transparent" />
+          </div>
+
+          <div className="relative z-10 w-7 h-7 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center shadow shadow-blue-500/10 group-hover:scale-105 transition-transform shrink-0">
             <Building2 className="w-4 h-4" />
           </div>
-          <div>
-            <h4 className="text-[10px] font-black text-white uppercase tracking-wider leading-none">Chính quy</h4>
-            <p className="text-[8px] text-slate-400 mt-1 truncate">
-              Tuyển <span className="text-blue-400 font-bold">{sortedJobs.length}</span> vị trí
+          <div className="relative z-10">
+            <h4 className="text-[10px] font-black text-white uppercase tracking-wider leading-none text-shadow-premium">Chính quy</h4>
+            <p className="text-[8px] text-slate-200 mt-1 truncate text-shadow-subtle">
+              Tuyển <span className="text-blue-300 font-black">{sortedJobs.length}</span> vị trí
             </p>
           </div>
         </button>

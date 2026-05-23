@@ -352,20 +352,42 @@ const EducationTab: React.FC = () => {
                 {/* JuniorHigh to Highschool */}
                 {life.education === 'JuniorHigh' && (
                   <div className="grid grid-cols-1 gap-2">
-                    <div className="bg-zinc-900/30 border border-white/10 p-3.5 rounded-xl flex flex-col justify-between">
-                      <div className="mb-2">
-                        <h4 className="text-xs font-black text-white">THPT Công lập</h4>
-                        <p className="text-[10px] text-slate-400 mt-1">360 ngày • Hoàn toàn miễn phí.</p>
+                    <div className="border border-white/10 p-3.5 rounded-xl flex flex-col justify-between relative overflow-hidden group bg-zinc-950/40 min-h-[110px]">
+                      {/* Background image */}
+                      <div className="absolute inset-0 z-0 pointer-events-none">
+                        <img
+                          src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=600&q=92"
+                          alt=""
+                          className="w-full h-full object-cover opacity-35 group-hover:scale-102 transition-transform duration-700 ease-out"
+                          loading="lazy"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/60 to-zinc-950/20" />
                       </div>
-                      <button onClick={() => startEducation('Highschool', 'Public')} className="w-full py-2 bg-white text-black text-[10px] font-black uppercase tracking-wider rounded-lg shadow-sm touch-target">Nhập học</button>
+
+                      <div className="mb-2 relative z-10">
+                        <h4 className="text-xs font-black text-white text-shadow-premium">THPT Công lập</h4>
+                        <p className="text-[10px] text-slate-200 mt-1 text-shadow-subtle">360 ngày • Hoàn toàn miễn phí.</p>
+                      </div>
+                      <button onClick={() => startEducation('Highschool', 'Public')} className="w-full py-2 bg-white text-black text-[10px] font-black uppercase tracking-wider rounded-lg shadow-sm touch-target relative z-10">Nhập học</button>
                     </div>
 
-                    <div className="bg-zinc-900/30 border border-white/10 p-3.5 rounded-xl flex flex-col justify-between">
-                      <div className="mb-2">
-                        <h4 className="text-xs font-black text-indigo-400">THPT Dân lập (Chất lượng cao)</h4>
-                        <p className="text-[10px] text-slate-400 mt-1">300 ngày • Học sớm, tăng IQ/EQ (+5 chỉ số khi tốt nghiệp).</p>
+                    <div className="border border-white/10 p-3.5 rounded-xl flex flex-col justify-between relative overflow-hidden group bg-zinc-950/40 min-h-[110px]">
+                      {/* Background image */}
+                      <div className="absolute inset-0 z-0 pointer-events-none">
+                        <img
+                          src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=600&q=92"
+                          alt=""
+                          className="w-full h-full object-cover opacity-40 group-hover:scale-102 transition-transform duration-700 ease-out"
+                          loading="lazy"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/60 to-zinc-950/20" />
                       </div>
-                      <button onClick={() => startEducation('Highschool', 'Private')} className="w-full py-2 bg-indigo-600 text-white text-[10px] font-black uppercase tracking-wider rounded-lg shadow-sm touch-target">Nhập học (10tr)</button>
+
+                      <div className="mb-2 relative z-10">
+                        <h4 className="text-xs font-black text-indigo-300 text-shadow-premium">THPT Dân lập (Chất lượng cao)</h4>
+                        <p className="text-[10px] text-slate-200 mt-1 text-shadow-subtle">300 ngày • Học sớm, tăng IQ/EQ (+5 chỉ số khi tốt nghiệp).</p>
+                      </div>
+                      <button onClick={() => startEducation('Highschool', 'Private')} className="w-full py-2 bg-indigo-600 text-white text-[10px] font-black uppercase tracking-wider rounded-lg shadow-sm touch-target relative z-10">Nhập học (10tr)</button>
                     </div>
                   </div>
                 )}
@@ -373,35 +395,57 @@ const EducationTab: React.FC = () => {
                 {/* Highschool to Uni/Vocational */}
                 {life.education === 'Highschool' && (
                   <div className="space-y-3">
-                    <div className="bg-zinc-900/30 border border-white/10 p-3.5 rounded-xl space-y-3">
-                      <div>
-                        <h4 className="text-xs font-black text-white flex items-center gap-1.5">
+                    <div className="border border-white/10 p-3.5 rounded-xl space-y-3 relative overflow-hidden group bg-zinc-950/40">
+                      {/* Background image */}
+                      <div className="absolute inset-0 z-0 pointer-events-none">
+                        <img
+                          src="https://images.unsplash.com/photo-1498243691581-b145c3f54a91?auto=format&fit=crop&w=600&q=92"
+                          alt=""
+                          className="w-full h-full object-cover opacity-35 group-hover:scale-102 transition-transform duration-700 ease-out"
+                          loading="lazy"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/60 to-zinc-950/20" />
+                      </div>
+
+                      <div className="relative z-10">
+                        <h4 className="text-xs font-black text-white flex items-center gap-1.5 text-shadow-premium">
                           <GraduationCap className="w-4 h-4 text-blue-400" /> Đại học Chính quy
                         </h4>
-                        <p className="text-[10px] text-slate-400 mt-1">Học chuyên ngành chuyên sâu để ứng tuyển vị trí quản lý.</p>
-                        <div className="text-[9px] text-slate-500 mt-1 font-bold">
+                        <p className="text-[10px] text-slate-200 mt-1 text-shadow-subtle">Học chuyên ngành chuyên sâu để ứng tuyển vị trí quản lý.</p>
+                        <div className="text-[9px] text-slate-300 mt-1 font-bold text-shadow-subtle">
                           • Công lập (600 ngày): 5tr + 158k/ngày<br/>
                           • Dân lập (480 ngày): 20tr + 791k/ngày (Tặng buff Elite Network)
                         </div>
                       </div>
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-2 gap-2 relative z-10">
                         <button onClick={() => setPendingEnrollment({ level: 'University', type: 'Public' })} className="py-2 bg-white text-black text-[9px] font-black uppercase tracking-wider rounded-lg shadow-sm touch-target">Học Công lập</button>
                         <button onClick={() => setPendingEnrollment({ level: 'University', type: 'Private' })} className="py-2 bg-indigo-600 text-white text-[9px] font-black uppercase tracking-wider rounded-lg shadow-sm touch-target">Học Dân lập</button>
                       </div>
                     </div>
 
-                    <div className="bg-zinc-900/30 border border-white/10 p-3.5 rounded-xl space-y-3">
-                      <div>
-                        <h4 className="text-xs font-black text-white flex items-center gap-1.5">
+                    <div className="border border-white/10 p-3.5 rounded-xl space-y-3 relative overflow-hidden group bg-zinc-950/40">
+                      {/* Background image */}
+                      <div className="absolute inset-0 z-0 pointer-events-none">
+                        <img
+                          src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=600&q=92"
+                          alt=""
+                          className="w-full h-full object-cover opacity-35 group-hover:scale-102 transition-transform duration-700 ease-out"
+                          loading="lazy"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/60 to-zinc-950/20" />
+                      </div>
+
+                      <div className="relative z-10">
+                        <h4 className="text-xs font-black text-white flex items-center gap-1.5 text-shadow-premium">
                           <Briefcase className="w-4 h-4 text-orange-400" /> Trung cấp / Nghề
                         </h4>
-                        <p className="text-[10px] text-slate-400 mt-1">Đào tạo nhanh, sớm tham gia thị trường lao động.</p>
-                        <div className="text-[9px] text-slate-500 mt-1 font-bold">
+                        <p className="text-[10px] text-slate-200 mt-1 text-shadow-subtle">Đào tạo nhanh, sớm tham gia thị trường lao động.</p>
+                        <div className="text-[9px] text-slate-300 mt-1 font-bold text-shadow-subtle">
                           • Công lập (300 ngày): 2tr + 126k/ngày<br/>
-                          • Dân lập (240px ngày): 6tr + 475k/ngày
+                          • Dân lập (240 ngày): 6tr + 475k/ngày
                         </div>
                       </div>
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-2 gap-2 relative z-10">
                         <button onClick={() => setPendingEnrollment({ level: 'Vocational', type: 'Public' })} className="py-2 bg-white text-black text-[9px] font-black uppercase tracking-wider rounded-lg shadow-sm touch-target">Học Công lập</button>
                         <button onClick={() => setPendingEnrollment({ level: 'Vocational', type: 'Private' })} className="py-2 bg-orange-600 text-white text-[9px] font-black uppercase tracking-wider rounded-lg shadow-sm touch-target">Học Dân lập</button>
                       </div>
@@ -411,18 +455,29 @@ const EducationTab: React.FC = () => {
 
                 {/* University to PHD */}
                 {life.education === 'University' && (
-                  <div className="bg-zinc-900/30 border border-white/10 p-3.5 rounded-xl space-y-3">
-                    <div>
-                      <h4 className="text-xs font-black text-purple-400 flex items-center gap-1.5">
+                  <div className="border border-white/10 p-3.5 rounded-xl space-y-3 relative overflow-hidden group bg-zinc-950/40">
+                    {/* Background image */}
+                    <div className="absolute inset-0 z-0 pointer-events-none">
+                      <img
+                        src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=600&q=92"
+                        alt=""
+                        className="w-full h-full object-cover opacity-35 group-hover:scale-102 transition-transform duration-700 ease-out"
+                        loading="lazy"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/60 to-zinc-950/20" />
+                    </div>
+
+                    <div className="relative z-10">
+                      <h4 className="text-xs font-black text-purple-300 flex items-center gap-1.5 text-shadow-premium">
                         <Sparkles className="w-4 h-4" /> Nghiên cứu sinh Tiến sĩ (PHD)
                       </h4>
-                      <p className="text-[10px] text-slate-400 mt-1">Đỉnh cao học vấn. Tốt nghiệp sẽ giúp mở khóa vị trí CEO.</p>
-                      <div className="text-[9px] text-slate-500 mt-1 font-bold">
+                      <p className="text-[10px] text-slate-200 mt-1 text-shadow-subtle">Đỉnh cao học vấn. Tốt nghiệp sẽ giúp mở khóa vị trí CEO.</p>
+                      <div className="text-[9px] text-slate-300 mt-1 font-bold text-shadow-subtle">
                         • Công lập (450 ngày): 7.5tr + 316k/ngày<br/>
                         • Dân lập (360 ngày): 30tr + 1.5tr/ngày
                       </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-2 gap-2 relative z-10">
                       <button onClick={() => setPendingEnrollment({ level: 'PHD', type: 'Public' })} className="py-2 bg-white text-black text-[9px] font-black uppercase tracking-wider rounded-lg shadow-sm touch-target">Học Công lập</button>
                       <button onClick={() => setPendingEnrollment({ level: 'PHD', type: 'Private' })} className="py-2 bg-purple-600 text-white text-[9px] font-black uppercase tracking-wider rounded-lg shadow-sm touch-target">Học Dân lập</button>
                     </div>

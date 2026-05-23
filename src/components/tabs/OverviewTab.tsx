@@ -35,16 +35,27 @@ const OverviewTab: React.FC = () => {
     >
       {/* Motivations Section */}
       {life.motivations && life.motivations.length > 0 && (
-        <div className="bg-gradient-to-br from-indigo-500/10 to-purple-500/10 border border-white/5 p-3 sm:p-6 rounded-2xl relative overflow-hidden group shadow-md">
-          <div className="absolute top-0 right-0 p-3 opacity-5">
+        <div className="border border-white/5 p-3 sm:p-6 rounded-2xl relative overflow-hidden group shadow-md bg-zinc-950/40">
+          {/* Background image */}
+          <div className="absolute inset-0 z-0 pointer-events-none">
+            <img
+              src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=600&q=92"
+              alt=""
+              className="w-full h-full object-cover opacity-[0.25] group-hover:scale-102 transition-transform duration-700 ease-out"
+              loading="lazy"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/60 to-transparent" />
+          </div>
+
+          <div className="absolute top-0 right-0 p-3 opacity-5 relative z-10">
             <Quote className="w-10 h-10 text-indigo-400" />
           </div>
-          <div className="flex items-center gap-1.5 mb-2">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-400 animate-pulse" />
-            <h3 className="text-[10px] font-black text-indigo-400 uppercase tracking-widest">Kim chỉ nam</h3>
+          <div className="flex items-center gap-1.5 mb-2 relative z-10">
+            <Sparkles className="w-3.5 h-3.5 text-indigo-400 animate-pulse text-shadow-premium" />
+            <h3 className="text-[10px] font-black text-indigo-300 uppercase tracking-widest text-shadow-premium">Kim chỉ nam</h3>
           </div>
           {/* Horizontal scrollable on mobile, grid on desktop */}
-          <div className="flex sm:grid sm:grid-cols-3 gap-3 overflow-x-auto pb-1 sm:pb-0 scrollbar-hide">
+          <div className="flex sm:grid sm:grid-cols-3 gap-3 overflow-x-auto pb-1 sm:pb-0 scrollbar-hide relative z-10">
             {life.motivations.map((m, i) => (
               <div key={i} className="min-w-[200px] sm:min-w-0 pl-2.5 border-l-2 border-indigo-500/30 flex-shrink-0">
                 <p className="text-xs text-slate-300 font-medium leading-relaxed italic">
@@ -87,12 +98,23 @@ const OverviewTab: React.FC = () => {
           {/* Top Stats Overview: Grid layout optimized for mobile */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {/* Education Card */}
-            <div className="col-span-1 bg-zinc-900/30 border border-white/10 p-3 sm:p-6 rounded-2xl relative overflow-hidden group hover:border-blue-500/30 transition-all flex flex-col justify-between">
-              <div className="absolute top-0 right-0 p-2 opacity-5">
+            <div className="col-span-1 border border-white/10 p-3 sm:p-6 rounded-2xl relative overflow-hidden group hover:border-blue-500/30 transition-all flex flex-col justify-between bg-zinc-950/40">
+              {/* Background image */}
+              <div className="absolute inset-0 z-0 pointer-events-none">
+                <img
+                  src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=600&q=92"
+                  alt=""
+                  className="w-full h-full object-cover opacity-30 group-hover:scale-102 transition-transform duration-700 ease-out"
+                  loading="lazy"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/60 to-zinc-950/20" />
+              </div>
+
+              <div className="absolute top-0 right-0 p-2 opacity-5 relative z-10">
                 <GraduationCap className="w-10 h-10 text-blue-400" />
               </div>
-              <div>
-                <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-2">Học vấn</h3>
+              <div className="relative z-10">
+                <h3 className="text-[10px] font-black text-slate-300 uppercase tracking-wider mb-2 text-shadow-premium">Học vấn</h3>
                 <div className="space-y-2">
                   <div className="font-bold text-white text-xs sm:text-sm font-display leading-tight truncate">
                     {life.activeEducation ? (
@@ -137,7 +159,7 @@ const OverviewTab: React.FC = () => {
 
               {/* Education Exams Actions */}
               {(life.activeEducation?.status === 'ready_for_exam' || life.activeEducation?.status === 'failed_exam') && (
-                <div className="flex flex-col gap-1 mt-2.5 pt-2 border-t border-white/5 w-full">
+                <div className="flex flex-col gap-1 mt-2.5 pt-2 border-t border-white/5 w-full relative z-10">
                   <button
                     onClick={life.activeEducation.status === 'ready_for_exam' ? takeEducationExam : retakeEducationExam}
                     disabled={isHospitalized}
@@ -157,12 +179,23 @@ const OverviewTab: React.FC = () => {
             </div>
 
             {/* Job Card */}
-            <div className="col-span-1 bg-zinc-900/30 border border-white/10 p-3 sm:p-6 rounded-2xl relative overflow-hidden group hover:border-emerald-500/30 transition-all flex flex-col justify-between">
-              <div className="absolute top-0 right-0 p-2 opacity-5">
+            <div className="col-span-1 border border-white/10 p-3 sm:p-6 rounded-2xl relative overflow-hidden group hover:border-emerald-500/30 transition-all flex flex-col justify-between bg-zinc-950/40">
+              {/* Background image */}
+              <div className="absolute inset-0 z-0 pointer-events-none">
+                <img
+                  src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=600&q=92"
+                  alt=""
+                  className="w-full h-full object-cover opacity-30 group-hover:scale-102 transition-transform duration-700 ease-out"
+                  loading="lazy"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/60 to-zinc-950/20" />
+              </div>
+
+              <div className="absolute top-0 right-0 p-2 opacity-5 relative z-10">
                 <Briefcase className="w-10 h-10 text-emerald-400" />
               </div>
-              <div>
-                <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-2">Việc làm</h3>
+              <div className="relative z-10">
+                <h3 className="text-[10px] font-black text-slate-300 uppercase tracking-wider mb-2 text-shadow-premium">Việc làm</h3>
                 <div className="space-y-2">
                   <div className="font-bold text-white text-xs sm:text-sm font-display leading-tight truncate">
                     {life.currentJob?.name || 'Thất nghiệp'}
@@ -175,7 +208,7 @@ const OverviewTab: React.FC = () => {
 
                   {/* Freelance Sub-info */}
                   {life.currentPartTime && (
-                    <div className="bg-white/5 p-1.5 rounded-lg border border-white/5 text-[9px]">
+                    <div className="bg-white/5 p-1.5 rounded-lg border border-white/5 text-[9px] relative z-20">
                       <div className="font-bold text-indigo-400 truncate">{life.currentPartTime.name}</div>
                       <div className="text-slate-400 mt-0.5">
                         Còn {Math.max(0, life.currentPartTime.duration - (life.time - (life.currentPartTime.startTime || 0) - (life.currentPartTime.pausedDays || 0)))} ngày
@@ -187,12 +220,23 @@ const OverviewTab: React.FC = () => {
             </div>
 
             {!life.lifestyle.hasBeenKickedOut && (
-              <div className="col-span-1 bg-zinc-900/30 border border-white/10 p-3 sm:p-6 rounded-2xl relative overflow-hidden group hover:border-rose-500/30 transition-all flex flex-col justify-between">
-                <div className="absolute top-0 right-0 p-2 opacity-5">
+              <div className="col-span-1 border border-white/10 p-3 sm:p-6 rounded-2xl relative overflow-hidden group hover:border-rose-500/30 transition-all flex flex-col justify-between bg-zinc-950/40">
+                {/* Background image */}
+                <div className="absolute inset-0 z-0 pointer-events-none">
+                  <img
+                    src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=600&q=92"
+                    alt=""
+                    className="w-full h-full object-cover opacity-30 group-hover:scale-102 transition-transform duration-700 ease-out"
+                    loading="lazy"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/60 to-zinc-950/20" />
+                </div>
+
+                <div className="absolute top-0 right-0 p-2 opacity-5 relative z-10">
                   <Heart className="w-10 h-10 text-rose-400" />
                 </div>
-                <div>
-                  <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-2">Phụ huynh</h3>
+                <div className="relative z-10">
+                  <h3 className="text-[10px] font-black text-slate-300 uppercase tracking-wider mb-2 text-shadow-premium">Phụ huynh</h3>
                   <div className="space-y-2">
                     <div className="font-bold text-white text-xs sm:text-sm font-display leading-tight">
                       Hài lòng {Math.round(life.parentSatisfaction)}%
@@ -217,13 +261,24 @@ const OverviewTab: React.FC = () => {
             {/* Cashflow Card (Collapsible on mobile) */}
             <div 
               onClick={() => setIsCashflowExpanded(!isCashflowExpanded)}
-              className="col-span-2 sm:col-span-1 bg-zinc-900/30 border border-white/10 p-3 sm:p-6 rounded-2xl relative overflow-hidden group hover:border-blue-500/30 transition-all cursor-pointer select-none"
+              className="col-span-2 sm:col-span-1 border border-white/10 p-3 sm:p-6 rounded-2xl relative overflow-hidden group hover:border-blue-500/30 transition-all cursor-pointer select-none bg-zinc-950/40"
             >
-              <div className="absolute top-0 right-0 p-2 opacity-5">
+              {/* Background image */}
+              <div className="absolute inset-0 z-0 pointer-events-none">
+                <img
+                  src="https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=600&q=92"
+                  alt=""
+                  className="w-full h-full object-cover opacity-30 group-hover:scale-102 transition-transform duration-700 ease-out"
+                  loading="lazy"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/60 to-zinc-950/20" />
+              </div>
+
+              <div className="absolute top-0 right-0 p-2 opacity-5 relative z-10">
                 <TrendingUp className="w-10 h-10 text-blue-400" />
               </div>
-              <div className="flex justify-between items-center mb-1.5 sm:mb-3">
-                <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Tài chính (/ngày)</h3>
+              <div className="flex justify-between items-center mb-1.5 sm:mb-3 relative z-10">
+                <h3 className="text-[10px] font-black text-slate-300 uppercase tracking-wider text-shadow-premium">Tài chính (/ngày)</h3>
                 <span className="text-[9px] text-primary-400 font-bold sm:hidden">
                   {isCashflowExpanded ? 'Thu gọn ▲' : 'Chi tiết ▼'}
                 </span>
@@ -352,15 +407,26 @@ const OverviewTab: React.FC = () => {
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-6">
             {/* Journal - reduced height for mobile */}
-            <div className="lg:col-span-2 bg-zinc-900/30 border border-white/5 p-4 rounded-2xl flex flex-col h-[250px] sm:h-[650px] shadow-lg">
-              <div className="flex justify-between items-center mb-3">
-                <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-wider">Nhật ký hành trình</h3>
+            <div className="lg:col-span-2 border border-white/5 p-4 rounded-2xl flex flex-col h-[250px] sm:h-[650px] shadow-lg relative overflow-hidden group bg-zinc-950/40">
+              {/* Background image */}
+              <div className="absolute inset-0 z-0 pointer-events-none">
+                <img
+                  src="https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=600&q=92"
+                  alt=""
+                  className="w-full h-full object-cover opacity-[0.15] group-hover:scale-[1.02] transition-transform duration-700 ease-out"
+                  loading="lazy"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/70 to-zinc-950/30" />
+              </div>
+
+              <div className="flex justify-between items-center mb-3 relative z-10">
+                <h3 className="text-[10px] font-black text-slate-300 uppercase tracking-wider text-shadow-premium">Nhật ký hành trình</h3>
                 <div className="flex items-center gap-1.5 px-2.5 py-0.5 bg-white/5 rounded-full border border-white/5">
                   <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
                   <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Đang chạy</span>
                 </div>
               </div>
-              <div className="flex-1 space-y-3 overflow-y-auto pr-1 scrollbar-hide">
+              <div className="flex-1 space-y-3 overflow-y-auto pr-1 scrollbar-hide relative z-10">
                 {life.history.slice().reverse().map((log, i) => {
                   const isSpecial = log.includes('[SỰ KIỆN ĐẶC BIỆT]');
                   return (
@@ -388,15 +454,26 @@ const OverviewTab: React.FC = () => {
             </div>
 
             {/* Transaction History - reduced height for mobile */}
-            <div className="bg-zinc-900/30 border border-white/5 p-4 rounded-2xl flex flex-col h-[200px] sm:h-[300px] shadow-lg">
-              <div className="flex justify-between items-center mb-3">
+            <div className="border border-white/5 p-4 rounded-2xl flex flex-col h-[200px] sm:h-[300px] shadow-lg relative overflow-hidden group bg-zinc-950/40">
+              {/* Background image */}
+              <div className="absolute inset-0 z-0 pointer-events-none">
+                <img
+                  src="https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=600&q=92"
+                  alt=""
+                  className="w-full h-full object-cover opacity-[0.15] group-hover:scale-[1.02] transition-transform duration-700 ease-out"
+                  loading="lazy"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/70 to-zinc-950/30" />
+              </div>
+
+              <div className="flex justify-between items-center mb-3 relative z-10">
                 <div className="flex items-center gap-1.5">
                   <History className="w-3.5 h-3.5 text-blue-400" />
-                  <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Sao kê tài khoản</h3>
+                  <h3 className="text-[10px] font-black text-slate-300 uppercase tracking-wider text-shadow-premium">Sao kê tài khoản</h3>
                 </div>
               </div>
 
-              <div className="flex-1 overflow-y-auto space-y-1.5 pr-1 scrollbar-hide">
+              <div className="flex-1 overflow-y-auto space-y-1.5 pr-1 scrollbar-hide relative z-10">
                 {life.transactions.length === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center text-center opacity-30 py-6">
                     <History className="w-6 h-6 mb-1 text-slate-600" />

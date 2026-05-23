@@ -43,25 +43,44 @@ const RealEstateTab: React.FC = () => {
     const downPayment = Math.floor(asset.price * REAL_ESTATE_DOWN_PAYMENT_RATE);
     const tag = asset.marketTag || 'fair';
 
+    const isVilla = asset.name.toLowerCase().includes('biệt thự') || asset.name.toLowerCase().includes('villa');
+    const isApartment = asset.name.toLowerCase().includes('căn hộ') || asset.name.toLowerCase().includes('chung cư') || asset.name.toLowerCase().includes('apartment');
+    const photoUrl = isVilla
+      ? 'https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=600&q=92'
+      : isApartment
+        ? 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=600&q=92'
+        : 'https://images.unsplash.com/photo-1605276374104-dee2a0ed3cd6?auto=format&fit=crop&w=600&q=92';
+
     return (
-      <div key={asset.id} className="p-4 rounded-xl border bg-white/[0.03] border-white/5 hover:border-blue-500/25 transition-all space-y-3">
-        <div className="flex items-start justify-between gap-3">
+      <div key={asset.id} className="p-4 rounded-xl border border-white/5 hover:border-blue-500/25 transition-all space-y-3 relative overflow-hidden group bg-zinc-950/40">
+        {/* Background image */}
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <img
+            src={photoUrl}
+            alt=""
+            className="w-full h-full object-cover opacity-35 group-hover:scale-102 transition-transform duration-700 ease-out"
+            loading="lazy"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/60 to-zinc-950/20" />
+        </div>
+
+        <div className="flex items-start justify-between gap-3 relative z-10">
           <div className="min-w-0">
-            <h4 className="text-sm font-black text-white leading-tight">{asset.name}</h4>
-            <div className="text-[10px] text-slate-500 font-black uppercase tracking-wider mt-1">
+            <h4 className="text-sm font-black text-white leading-tight text-shadow-premium">{asset.name}</h4>
+            <div className="text-[10px] text-slate-300 font-bold uppercase tracking-wider mt-1 text-shadow-subtle">
               {asset.propertyKind || 'Bất động sản'}
             </div>
           </div>
-          <span className={`px-2 py-1 rounded-md text-[8px] font-black uppercase shrink-0 border ${
-            tag === 'good' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' :
-            tag === 'overpriced' ? 'bg-red-500/10 text-red-400 border-red-500/20' :
-            'bg-blue-500/10 text-blue-400 border-blue-500/20'
+          <span className={`px-2 py-1 rounded-md text-[8px] font-black uppercase shrink-0 border text-shadow-subtle ${
+            tag === 'good' ? 'bg-emerald-500/30 text-emerald-300 border-emerald-500/30' :
+            tag === 'overpriced' ? 'bg-red-500/30 text-red-300 border-red-500/30' :
+            'bg-blue-500/30 text-blue-300 border-blue-500/30'
           }`}>
             {marketTagLabel[tag]}
           </span>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 text-[10px]">
+        <div className="grid grid-cols-3 gap-2 text-[10px] relative z-10">
           <div className="p-2 bg-black/20 border border-white/5 rounded-lg">
             <div className="text-slate-500 font-bold uppercase">Giá bán</div>
             <div className="text-emerald-400 font-mono font-black">{formatMoneyShort(asset.price)}</div>
@@ -79,7 +98,7 @@ const RealEstateTab: React.FC = () => {
         <button
           disabled={!canAfford}
           onClick={() => buyRealEstate(asset.id)}
-          className={`w-full py-2.5 rounded-lg font-black text-[10px] uppercase tracking-wider transition-all ${
+          className={`w-full py-2.5 rounded-lg font-black text-[10px] uppercase tracking-wider transition-all relative z-10 ${
             canAfford
               ? 'bg-white text-black hover:bg-blue-500 hover:text-white active:scale-95'
               : 'bg-white/5 text-slate-500 cursor-not-allowed border border-white/5'
@@ -88,7 +107,7 @@ const RealEstateTab: React.FC = () => {
           {canAfford ? 'Mua đứt' : `Thiếu ${(asset.price - life.money).toLocaleString()}đ`}
         </button>
 
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="grid grid-cols-3 gap-1.5 relative z-10">
           {([60, 120, 240] as const).map(months => {
             const canPayDown = life.money >= downPayment;
             return (
@@ -108,7 +127,7 @@ const RealEstateTab: React.FC = () => {
             );
           })}
         </div>
-        <div className="text-[9px] text-slate-500 font-bold uppercase tracking-wider">
+        <div className="text-[9px] text-slate-500 font-bold uppercase tracking-wider relative z-10">
           Trả góp cần trước {downPayment.toLocaleString()}đ
         </div>
       </div>
@@ -124,22 +143,33 @@ const RealEstateTab: React.FC = () => {
     const dailyNet = dailyRent - dailyMortgage - asset.dailyMaintenanceCost;
 
     return (
-      <div key={`${asset.id}-${idx}`} className="p-4 bg-white/[0.03] border border-white/5 rounded-xl shadow-md space-y-3">
-        <div className="flex items-start justify-between gap-3">
+      <div key={`${asset.id}-${idx}`} className="p-4 border border-white/5 rounded-xl shadow-md space-y-3 relative overflow-hidden group bg-zinc-950/40">
+        {/* Background image */}
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <img
+            src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=92"
+            alt=""
+            className="w-full h-full object-cover opacity-40 group-hover:scale-102 transition-transform duration-700 ease-out"
+            loading="lazy"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/60 to-zinc-950/20" />
+        </div>
+
+        <div className="flex items-start justify-between gap-3 relative z-10">
           <div className="min-w-0">
-            <h4 className="text-sm font-black text-white leading-tight">{asset.name}</h4>
-            <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider mt-1">
+            <h4 className="text-sm font-black text-white leading-tight text-shadow-premium">{asset.name}</h4>
+            <p className="text-[10px] text-slate-300 font-bold uppercase tracking-wider mt-1 text-shadow-subtle">
               {asset.propertyKind || 'Bất động sản'}
             </p>
           </div>
           <span className={`px-2 py-1 rounded-md text-[9px] font-black uppercase shrink-0 ${
-            dailyNet >= 0 ? 'bg-emerald-500/10 text-emerald-400' : 'bg-red-500/10 text-red-400'
+            dailyNet >= 0 ? 'bg-emerald-500/10 text-emerald-400 font-bold' : 'bg-red-500/10 text-red-400 font-bold'
           }`}>
             {dailyNet >= 0 ? '+' : ''}{dailyNet.toLocaleString()}/ngày
           </span>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-[10px]">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-[10px] relative z-10">
           <div className="p-2 bg-black/20 border border-white/5 rounded-lg">
             <div className="text-slate-500 font-bold uppercase">Giá trị</div>
             <div className="text-emerald-400 font-mono font-black">{formatMoneyShort(marketValue)}</div>
@@ -161,7 +191,7 @@ const RealEstateTab: React.FC = () => {
         </div>
 
         {asset.rentalOffer && (
-          <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/20 text-[10px]">
+          <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/20 text-[10px] relative z-10">
             <div className="font-black text-blue-300 uppercase mb-1 flex items-center gap-1.5">
               <FileText className="w-3.5 h-3.5" />
               Đề xuất thuê mới
@@ -181,13 +211,13 @@ const RealEstateTab: React.FC = () => {
         )}
 
         {asset.rentalContract && (
-          <div className="flex items-center gap-2 text-[10px] text-emerald-400 font-bold">
+          <div className="flex items-center gap-2 text-[10px] text-emerald-400 font-bold relative z-10">
             <BadgeCheck className="w-3.5 h-3.5" />
             Đang cho thuê: {asset.rentalContract.rentPerMonth.toLocaleString()}đ/tháng • còn {asset.rentalContract.remainingDays} ngày
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-1.5">
+        <div className="grid grid-cols-2 gap-1.5 relative z-10">
           {asset.rentalContract ? (
             <button disabled className="py-2 rounded-lg bg-emerald-500/10 text-emerald-400 text-[8px] font-black uppercase cursor-not-allowed">
               Đang thuê
@@ -276,10 +306,21 @@ const RealEstateTab: React.FC = () => {
         </div>
 
         {ownedProperties.length === 0 ? (
-          <div className="text-center py-10 bg-white/[0.02] border border-white/5 rounded-xl shadow-md">
-            <Home className="w-8 h-8 text-slate-700 mx-auto mb-2" />
-            <h4 className="text-slate-500 font-bold text-xs">Chưa sở hữu BĐS</h4>
-            <p className="text-[10px] text-slate-500 mt-1">Mua từ thị trường để bắt đầu cho thuê.</p>
+          <div className="text-center py-10 border border-white/5 rounded-xl shadow-md relative overflow-hidden group bg-zinc-950/20">
+            {/* Background image */}
+            <div className="absolute inset-0 z-0 pointer-events-none">
+              <img
+                src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=600&q=92"
+                alt=""
+                className="w-full h-full object-cover opacity-25 group-hover:scale-102 transition-transform duration-700 ease-out"
+                loading="lazy"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/60 to-transparent" />
+            </div>
+
+            <Home className="w-8 h-8 text-slate-400 mx-auto mb-2 relative z-10 text-shadow-premium" />
+            <h4 className="text-slate-350 font-black text-xs relative z-10 text-shadow-premium">Chưa sở hữu BĐS</h4>
+            <p className="text-[10px] text-slate-400 mt-1 relative z-10 text-shadow-subtle">Mua từ thị trường để bắt đầu cho thuê.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-3">
