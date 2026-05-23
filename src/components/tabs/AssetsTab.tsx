@@ -718,6 +718,25 @@ const AssetsTab: React.FC = () => {
               );
             })}
           </div>
+
+          {/* BẢNG TIN TÀI CHÍNH */}
+          <div className="bg-zinc-950/60 border border-white/5 p-3 rounded-lg space-y-2 select-none">
+            <div className="flex items-center gap-1.5 border-b border-white/5 pb-1.5">
+              <span className="text-[10px] font-black text-violet-400 uppercase tracking-wider">Bảng tin tài chính gần đây</span>
+            </div>
+            <div className="space-y-1.5 max-h-40 overflow-y-auto no-scrollbar">
+              {!life.recentNews || life.recentNews.length === 0 ? (
+                <p className="text-[9px] text-slate-500 text-center italic py-2">Chưa có tin tức kinh tế nào được ghi nhận.</p>
+              ) : (
+                life.recentNews.map((news, idx) => (
+                  <div key={idx} className="flex gap-2 text-[9px] leading-relaxed border-b border-white/5 last:border-b-0 pb-1.5 last:pb-0 pt-0.5">
+                    <span className="text-violet-400 font-bold shrink-0 font-mono">[Ngày {news.time}]</span>
+                    <span className="text-slate-300">{news.message.replace(/\[Tin tức\]\s*/g, '')}</span>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
         </div>
       </div>
     );

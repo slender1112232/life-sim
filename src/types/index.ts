@@ -235,6 +235,8 @@ export interface LifeState {
   stockPrices: Record<string, number>;
   stockPrevPrices: Record<string, number>;
   stockNewsImpact?: { ticker: string; multiplier: number; message: string } | null;
+  recentNews: { time: number; message: string }[];
+  gameSpeed: number;
 }
 
 export interface FoodLevel {

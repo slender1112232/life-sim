@@ -69,6 +69,7 @@ interface GameContextType {
   showNotification: (msg: string) => void;
   triggerMoneyChange: (amount: number, type: 'income' | 'expense') => void;
   togglePause: () => void;
+  setSpeedAndPause: (speed: number, paused: boolean) => void;
   dailyStats: any;
   netWorth: number;
   sortedJobs: Career[];
@@ -250,6 +251,10 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setLife(prev => ({ ...prev, isPaused: !prev.isPaused }));
   };
 
+  const setSpeedAndPause = (speed: number, paused: boolean) => {
+    setLife(prev => ({ ...prev, gameSpeed: speed, isPaused: paused }));
+  };
+
   const dailyStats = useMemo(() => {
     const baseJobGross = life.currentJob ? life.currentJob.salary : 0;
     const iqMultiplier = 1 + Math.max(0, (life.iq - 100) * 0.001);
@@ -382,6 +387,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     if (gamePhase !== 'playing' || life.isGameOver || life.isRetired || life.activeEvent || life.eventResult || life.isPaused) return;
+    const intervalTime = life.gameSpeed === 2 ? 500 : 1000;
     const interval = setInterval(() => {
       setLife(prev => {
         if (prev.isGameOver || prev.isRetired || prev.activeEvent || prev.eventResult || prev.isPaused) return prev;
@@ -1005,6 +1011,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
               multiplier,
               message: msg
             };
+            newState.recentNews = [{ time: newTime, message: msg }, ...(newState.recentNews || [])].slice(0, 5);
             newState.history = [...newState.history, msg].slice(-50);
             showNotification(msg);
           }
@@ -1012,9 +1019,9 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         return newState;
       });
-    }, TICK_INTERVAL);
+    }, intervalTime);
     return () => clearInterval(interval);
-  }, [gamePhase, life.isGameOver, life.isRetired, life.activeEvent, life.eventResult, life.isPaused]);
+  }, [gamePhase, life.isGameOver, life.isRetired, life.activeEvent, life.eventResult, life.isPaused, life.gameSpeed]);
 
   useEffect(() => {
     if (life.examState && !life.examState.isExamining) {
@@ -2158,7 +2165,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       expandedCareerSection, setExpandedCareerSection, expandedLibrarySection, setExpandedLibrarySection,
       expandedStudySection, setExpandedStudySection, expandedAssetsSection, setExpandedAssetsSection,
       scrollContainerRef, quizInputRef,
-      showNotification, triggerMoneyChange, togglePause, dailyStats, netWorth, sortedJobs,
+      showNotification, triggerMoneyChange, togglePause, setSpeedAndPause, dailyStats, netWorth, sortedJobs,
       validateApplyJob, applyJob, confirmApplyJob, startInterview, submitInterviewAnswer, resignJob, applyFreelance,
       refreshFreelanceMarket, quitFreelance, buyRealEstate, listPropertyForRent, cancelPropertyListing,
       acceptRentalOffer, rejectRentalOffer, repairProperty, startEducation, toggleIntensiveStudy,

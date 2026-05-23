@@ -61,6 +61,8 @@ export const INITIAL_LIFE_STATE: LifeState = {
   stockPrices: { TECH: 10000, AGRI: 15000, PROP: 25000 },
   stockPrevPrices: { TECH: 10000, AGRI: 15000, PROP: 25000 },
   stockNewsImpact: null,
+  recentNews: [],
+  gameSpeed: 1,
 };
 
 export const TICK_INTERVAL = 1000; // 1 giây mỗi tick

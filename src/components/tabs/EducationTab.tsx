@@ -18,6 +18,13 @@ const FREELANCE_SKILL_IDS = [
   'data_analysis', 'public_speaking', 'video_editing', 'social_media_mgmt', 'ai_prompting'
 ];
 
+const SKILL_CATEGORIES: Record<string, string[]> = {
+  Tech: ['coding_logic', 'coding_basic', 'ai_prompting', 'office_basic', 'data_analysis'],
+  Language: ['english_basic', 'english_comm', 'english_ielts'],
+  Finance: ['finance_mindset'],
+  Art: ['design_basic', 'design_graphic', 'video_editing', 'social_media_mgmt', 'singing_skill', 'public_speaking'],
+};
+
 const EducationTab: React.FC = () => {
   const {
     life, setLife, expandedStudySection, setExpandedStudySection, toggleIntensiveStudy,
@@ -31,6 +38,7 @@ const EducationTab: React.FC = () => {
   const [activeSubTab, setActiveSubTab] = useState<'official' | 'skills' | 'books'>('official');
   const [pendingEnrollment, setPendingEnrollment] = useState<{ level: EducationLevel, type: EducationType } | null>(null);
   const [examStep, setExamStep] = useState<string | null>(null);
+  const [skillFilter, setSkillFilter] = useState<'All' | 'Tech' | 'Language' | 'Finance' | 'Art'>('All');
 
   const studySpeed = getStudySpeed(life);
   const currentSpeed = studySpeed * (life.activeEducation?.isIntensive ? 2 : 1);
@@ -92,10 +100,10 @@ const EducationTab: React.FC = () => {
         </button>
       </div>
 
-      {/* RENDER ACTIVE SUBTAB CONTENT */}
+      {/* OFFICIAL SUBTAB */}
       {activeSubTab === 'official' && (
         <div className="space-y-4">
-          {/* Tuition Debt Alert / Payment Block */}
+          {/* Tuition Debt Alert */}
           {life.tuitionDebt > 0 && (
             <div className="bg-zinc-950 p-4 rounded-2xl border border-red-500/20 space-y-3 shadow-lg shadow-red-500/5">
               <div className="flex items-center gap-3">
@@ -365,7 +373,6 @@ const EducationTab: React.FC = () => {
                 {/* Highschool to Uni/Vocational */}
                 {life.education === 'Highschool' && (
                   <div className="space-y-3">
-                    {/* Đại học */}
                     <div className="bg-zinc-900/30 border border-white/10 p-3.5 rounded-xl space-y-3">
                       <div>
                         <h4 className="text-xs font-black text-white flex items-center gap-1.5">
@@ -383,7 +390,6 @@ const EducationTab: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* Trung cấp nghề */}
                     <div className="bg-zinc-900/30 border border-white/10 p-3.5 rounded-xl space-y-3">
                       <div>
                         <h4 className="text-xs font-black text-white flex items-center gap-1.5">
@@ -515,9 +521,30 @@ const EducationTab: React.FC = () => {
           {/* Skills List */}
           <div className="space-y-2">
             <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest pl-1">Danh sách Kỹ năng</h3>
-            
+
+            {/* Skill Filter Pills */}
+            <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-hide">
+              {(['All', 'Tech', 'Language', 'Finance', 'Art'] as const).map(f => (
+                <button
+                  key={f}
+                  onClick={() => setSkillFilter(f)}
+                  className={`px-3.5 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all whitespace-nowrap touch-target ${
+                    skillFilter === f
+                      ? 'bg-blue-500 text-white shadow-md shadow-blue-500/20'
+                      : 'bg-white/5 text-slate-400 hover:text-white hover:bg-white/10'
+                  }`}
+                >
+                  {f === 'All' ? 'Tất cả' : f === 'Tech' ? '💻 Công nghệ' : f === 'Language' ? '🌐 Ngoại ngữ' : f === 'Finance' ? '📈 Tài chính' : '🎨 Sáng tạo'}
+                </button>
+              ))}
+            </div>
+
             <div className="grid grid-cols-1 gap-2.5">
-              {SKILLS.filter(s => s.cost > 0 && FREELANCE_SKILL_IDS.includes(s.id))
+              {SKILLS.filter(s => {
+                if (!s.cost || !FREELANCE_SKILL_IDS.includes(s.id)) return false;
+                if (skillFilter === 'All') return true;
+                return (SKILL_CATEGORIES[skillFilter] || []).includes(s.id);
+              })
                 .sort((a, b) => {
                   const isLearnedA = life.skills.includes(a.id);
                   const isLearnedB = life.skills.includes(b.id);
@@ -597,18 +624,18 @@ const EducationTab: React.FC = () => {
       {activeSubTab === 'books' && (
         <div className="space-y-4">
           {/* Bookstore Filter Category chips */}
-          <div className="flex gap-1 overflow-x-auto pb-1 scrollbar-hide">
-            {['All', 'Science', 'Arts', 'Finance', 'Literature'].map(cat => (
+          <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-hide">
+            {(['All', 'Science', 'Arts', 'Finance', 'Literature'] as const).map(cat => (
               <button
                 key={cat}
                 onClick={() => setBookCategoryFilter(cat)}
                 className={`px-3.5 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all whitespace-nowrap touch-target ${
                   bookCategoryFilter === cat 
-                    ? 'bg-orange-500 text-white shadow-md' 
-                    : 'bg-white/5 text-slate-400 hover:text-white'
+                    ? 'bg-orange-500 text-white shadow-md shadow-orange-500/20' 
+                    : 'bg-white/5 text-slate-400 hover:text-white hover:bg-white/10'
                 }`}
               >
-                {cat === 'All' ? 'Tất cả' : cat === 'Science' ? 'Khoa học' : cat === 'Arts' ? 'Tâm lý' : cat === 'Finance' ? 'Tài chính' : 'Văn học'}
+                {cat === 'All' ? '📚 Tất cả' : cat === 'Science' ? '🔬 Khoa học' : cat === 'Arts' ? '🧠 Tâm lý' : cat === 'Finance' ? '💰 Tài chính' : '📖 Văn học'}
               </button>
             ))}
           </div>
@@ -620,7 +647,12 @@ const EducationTab: React.FC = () => {
           {/* Bookstore List */}
           <div className="grid grid-cols-1 gap-2.5">
             {life.availableBooks
-              .filter(book => bookCategoryFilter === 'All' || book.category === bookCategoryFilter)
+              .filter(book => {
+                if (bookCategoryFilter === 'All') return true;
+                if (bookCategoryFilter === 'Arts') return book.category === 'Arts' || book.category === 'SelfHelp';
+                if (bookCategoryFilter === 'Literature') return book.category === 'Fiction';
+                return book.category === bookCategoryFilter;
+              })
               .filter(book => !life.assets.some(a => a.name === book.name))
               .filter(book => !life.readBookNames.includes(book.name))
               .map(book => {
@@ -651,7 +683,7 @@ const EducationTab: React.FC = () => {
                         <span className="text-[10px] font-black text-emerald-400 font-mono flex-shrink-0">{(book.price / 1000).toLocaleString()}k</span>
                       </div>
                       <div className="text-[9px] text-slate-500 uppercase font-black tracking-widest mt-0.5">
-                        {book.category === 'Science' ? 'Khoa học' : book.category === 'Arts' ? 'Tâm lý' : book.category === 'Finance' ? 'Tài chính' : 'Văn học'}
+                        {book.category === 'Science' ? 'Khoa học' : book.category === 'Arts' ? 'Tâm lý' : book.category === 'SelfHelp' ? 'Tâm lý' : book.category === 'Finance' ? 'Tài chính' : 'Văn học'}
                       </div>
                       
                       <div className="space-y-0.5 mt-1 text-[9px] font-bold">
