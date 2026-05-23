@@ -956,7 +956,7 @@ const AssetsTab: React.FC = () => {
           {/* Background image */}
           <div className="absolute inset-0 z-0 pointer-events-none">
             <img
-              src="https://images.unsplash.com/photo-1558882224-cca166733360?auto=format&fit=crop&w=600&q=92"
+              src="https://images.unsplash.com/photo-1558882224-dda166733046?auto=format&fit=crop&w=600&q=92"
               alt=""
               className="w-full h-full object-cover opacity-40 group-hover:scale-105 transition-transform duration-700 ease-out"
               loading="lazy"

@@ -1,59 +1,71 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Sparkles, ArrowRight, User, GraduationCap, Briefcase } from 'lucide-react';
+import { Sparkles, ArrowRight, User, Briefcase, GraduationCap, Heart } from 'lucide-react';
 import { useGame } from '../../contexts/GameContext';
 
 interface QuizQuestion {
-  id: string;
   question: string;
   subtitle: string;
   placeholder: string;
   icon: React.ComponentType<any>;
+  isName?: boolean;
+  prefix?: string;
 }
 
 const quizQuestions: QuizQuestion[] = [
   {
-    id: 'name',
     question: 'Tên của bạn là gì?',
-    subtitle: 'Hãy nhập một cái tên để bắt đầu cuộc đời mới.',
+    subtitle: 'Hãy chọn một danh xưng thật kêu để bắt đầu cuộc đời mới.',
     placeholder: 'Nhập tên của bạn...',
     icon: User,
+    isName: true,
   },
   {
-    id: 'major',
-    question: 'Bạn muốn theo đuổi ước mơ gì?',
-    subtitle: 'Nghề nghiệp lý tưởng hoặc lĩnh vực bạn mong muốn học hỏi.',
+    question: 'Tại sao bạn lại muốn sống một cuộc đời mới?',
+    subtitle: 'Nghề nghiệp lý tưởng hoặc động lực lớn nhất thôi thúc bạn.',
     placeholder: 'Ví dụ: Kỹ sư phần mềm, Bác sĩ, Kinh doanh...',
     icon: Briefcase,
+    prefix: 'Tôi muốn trở thành',
   },
   {
-    id: 'motivation',
-    question: 'Động lực sống lớn nhất của bạn?',
-    subtitle: 'Một câu châm ngôn hoặc mục tiêu giúp bạn vượt qua nghịch cảnh.',
-    placeholder: 'Ví dụ: Làm giàu, Báo hiếu cha mẹ, Khám phá thế giới...',
+    question: 'Nếu có 10 tỷ ngay lúc này, bạn sẽ làm gì?',
+    subtitle: 'Cách bạn dùng tiền nói lên con người và khao khát của bạn.',
+    placeholder: 'Ví dụ: Mua nhà cho bố mẹ, khởi nghiệp công nghệ...',
     icon: GraduationCap,
+    prefix: 'Tôi sẽ',
+  },
+  {
+    question: 'Hạnh phúc đối với bạn là gì?',
+    subtitle: 'Hãy lắng nghe con tim và lựa chọn giá trị sống cốt lõi.',
+    placeholder: 'Ví dụ: Sự tự do tài chính, gia đình ấm áp...',
+    icon: Heart,
+    prefix: 'Với tôi, hạnh phúc là',
   }
 ];
 
 const StartMenu: React.FC = () => {
-  const { life, startGame } = useGame();
-  const [menuStep, setMenuStep] = useState(0); // 0: intro, 1: quiz
-  const [currentQuizIndex, setCurrentQuizIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, string>>({
-    name: '',
-    major: '',
-    motivation: '',
-  });
-  const [currentQuizText, setCurrentQuizText] = useState('');
-  const quizInputRef = useRef<HTMLTextAreaElement>(null);
+  const {
+    gamePhase,
+    menuStep,
+    setMenuStep,
+    currentQuizIndex,
+    setCurrentQuizIndex,
+    quizAnswers,
+    setQuizAnswers,
+    currentQuizText,
+    setCurrentQuizText,
+    quizInputRef,
+    finishQuiz,
+    setTempName
+  } = useGame();
 
   useEffect(() => {
     if (menuStep === 1 && quizInputRef.current) {
       quizInputRef.current.focus();
     }
-  }, [menuStep, currentQuizIndex]);
+  }, [menuStep, currentQuizIndex, quizInputRef]);
 
-  if (life.time > 0) return null;
+  if (gamePhase !== 'menu') return null;
 
   const currentQ = quizQuestions[currentQuizIndex];
 
@@ -63,27 +75,27 @@ const StartMenu: React.FC = () => {
       return;
     }
 
-    const updatedAnswers = {
-      ...answers,
-      [currentQ.id]: currentQuizText,
-    };
-    setAnswers(updatedAnswers);
+    if (!currentQuizText.trim()) return;
+
+    const prefix = currentQ.prefix ? `${currentQ.prefix} ` : '';
+    const newAnswers = [...quizAnswers, `${prefix}${currentQuizText}`];
+    
+    setQuizAnswers(newAnswers);
+    setCurrentQuizText('');
 
     if (currentQuizIndex < quizQuestions.length - 1) {
       setCurrentQuizIndex(currentQuizIndex + 1);
-      setCurrentQuizText(updatedAnswers[quizQuestions[currentQuizIndex + 1].id] || '');
     } else {
-      // Done, start game
-      startGame(
-        updatedAnswers.name,
-        updatedAnswers.major,
-        [updatedAnswers.motivation]
-      );
+      finishQuiz(newAnswers);
     }
   };
 
   const handleNameChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setCurrentQuizText(e.target.value);
+    const val = e.target.value;
+    setCurrentQuizText(val);
+    if (currentQ.isName) {
+      setTempName(val);
+    }
   };
 
   return (
@@ -158,7 +170,7 @@ const StartMenu: React.FC = () => {
                     />
                   ))}
                 </div>
-                <span className="text-[9px] sm:text-[10px] font-black text-slate-350 uppercase tracking-widest text-shadow-subtle">Bước {currentQuizIndex + 1}/{quizQuestions.length}</span>
+                <span className="text-[9px] sm:text-[10px] font-black text-slate-355 uppercase tracking-widest text-shadow-subtle">Bước {currentQuizIndex + 1}/{quizQuestions.length}</span>
               </div>
 
               <div className="mb-6 sm:mb-8 text-left">
