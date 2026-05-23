@@ -126,84 +126,84 @@ const OverviewTab: React.FC<OverviewTabProps> = ({ onOpenWiki, isWikiOpen }) => 
                 }`}>
                   <div className="text-[9px] font-black text-emerald-300 uppercase tracking-widest pt-1 text-shadow-premium">▲ Thu nhập</div>
                   {dailyStats.jobGross > 0 && (
-                    <div className="flex justify-between items-center pl-1 text-[10px]">
+                    <div className="flex justify-between items-center pl-1 text-[11px]">
                       <span className="text-slate-200 text-shadow-subtle">Lương chính (Gross)</span>
                       <span className="font-bold text-emerald-300 font-mono text-shadow-subtle">+{dailyStats.jobGross.toLocaleString()}</span>
                     </div>
                   )}
                   {dailyStats.jobTax > 0 && (
-                    <div className="flex justify-between items-center pl-1 text-[10px]">
+                    <div className="flex justify-between items-center pl-1 text-[11px]">
                       <span className="text-red-300 font-bold text-shadow-subtle">Thuế TNCN</span>
                       <span className="font-bold text-red-300 font-mono text-shadow-subtle">-{dailyStats.jobTax.toLocaleString()}</span>
                     </div>
                   )}
                   {dailyStats.ptIncome > 0 && (
-                    <div className="flex justify-between items-center pl-1 text-[10px]">
+                    <div className="flex justify-between items-center pl-1 text-[11px]">
                       <span className="text-slate-200 text-shadow-subtle">Freelance</span>
                       <span className="font-bold text-emerald-300 font-mono text-shadow-subtle">+{dailyStats.ptIncome.toLocaleString()}</span>
                     </div>
                   )}
                   {dailyStats.allowance > 0 && (
-                    <div className="flex justify-between items-center pl-1 text-[10px]">
+                    <div className="flex justify-between items-center pl-1 text-[11px]">
                       <span className="text-slate-200 text-shadow-subtle">Trợ cấp GĐ</span>
                       <span className="font-bold text-emerald-300 font-mono text-shadow-subtle">+{dailyStats.allowance.toLocaleString()}</span>
                     </div>
                   )}
-                  <div className="flex justify-between items-center bg-emerald-500/10 px-1.5 py-0.5 rounded text-[10px] border border-emerald-500/20">
+                  <div className="flex justify-between items-center bg-emerald-500/10 px-1.5 py-0.5 rounded text-[11px] border border-emerald-500/20">
                     <span className="font-black text-emerald-300 uppercase text-shadow-premium">Tổng thu</span>
                     <span className="font-bold text-emerald-300 font-mono text-shadow-premium">+{dailyStats.income.toLocaleString()}</span>
                   </div>
 
                   <div className="text-[9px] font-black text-red-300 uppercase tracking-widest pt-1.5 text-shadow-premium">▼ Chi phí</div>
                   {dailyStats.foodCost > 0 && (
-                    <div className="flex justify-between items-center pl-1 text-[10px]">
+                    <div className="flex justify-between items-center pl-1 text-[11px]">
                       <span className="text-slate-200 text-shadow-subtle">Ăn uống</span>
                       <span className="font-bold text-red-300 font-mono text-shadow-subtle">-{dailyStats.foodCost.toLocaleString()}</span>
                     </div>
                   )}
                   {dailyStats.rentCost > 0 && (
-                    <div className="flex justify-between items-center pl-1 text-[10px]">
+                    <div className="flex justify-between items-center pl-1 text-[11px]">
                       <span className="text-slate-200 text-shadow-subtle">Thuê nhà</span>
                       <span className="font-bold text-red-300 font-mono text-shadow-subtle">-{dailyStats.rentCost.toLocaleString()}</span>
                     </div>
                   )}
                   {dailyStats.transportCost > 0 && (
-                    <div className="flex justify-between items-center pl-1 text-[10px]">
+                    <div className="flex justify-between items-center pl-1 text-[11px]">
                       <span className="text-slate-200 text-shadow-subtle">Di chuyển</span>
                       <span className="font-bold text-red-300 font-mono text-shadow-subtle">-{dailyStats.transportCost.toLocaleString()}</span>
                     </div>
                   )}
                   {dailyStats.livingAloneCost > 0 && (
-                    <div className="flex justify-between items-center pl-1 text-[10px]">
+                    <div className="flex justify-between items-center pl-1 text-[11px]">
                       <span className="text-slate-200 text-shadow-subtle">Phí sinh hoạt</span>
                       <span className="font-bold text-red-300 font-mono text-shadow-subtle">-{dailyStats.livingAloneCost.toLocaleString()}</span>
                     </div>
                   )}
                   {dailyStats.intensiveStudyCost > 0 && (
-                    <div className="flex justify-between items-center pl-1 text-[10px]">
+                    <div className="flex justify-between items-center pl-1 text-[11px]">
                       <span className="text-slate-200 text-shadow-subtle">Tăng cường học</span>
                       <span className="font-bold text-red-300 font-mono text-shadow-subtle">-{dailyStats.intensiveStudyCost.toLocaleString()}</span>
                     </div>
                   )}
                   {dailyStats.dailyTuition > 0 && (
-                    <div className="flex justify-between items-center pl-1 text-[10px]">
+                    <div className="flex justify-between items-center pl-1 text-[11px]">
                       <span className="text-slate-200 text-shadow-subtle">Học phí hằng ngày</span>
                       <span className="font-bold text-red-300 font-mono text-shadow-subtle">-{dailyStats.dailyTuition.toLocaleString()}</span>
                     </div>
                   )}
                   {dailyStats.assetMaintenance > 0 && (
-                    <div className="flex justify-between items-center pl-1 text-[10px]">
+                    <div className="flex justify-between items-center pl-1 text-[11px]">
                       <span className="text-slate-200 text-shadow-subtle">Bảo trì tài sản</span>
                       <span className="font-bold text-red-300 font-mono text-shadow-subtle">-{dailyStats.assetMaintenance.toLocaleString()}</span>
                     </div>
                   )}
                   {dailyStats.agingCost > 0 && (
-                    <div className="flex justify-between items-center pl-1 text-[10px]">
+                    <div className="flex justify-between items-center pl-1 text-[11px]">
                       <span className="text-red-300 font-bold text-shadow-subtle">Lão hóa / Y tế</span>
                       <span className="font-bold text-red-300 font-mono text-shadow-subtle">-{dailyStats.agingCost.toLocaleString()}</span>
                     </div>
                   )}
-                  <div className="flex justify-between items-center bg-red-500/10 px-1.5 py-0.5 rounded text-[10px] border border-red-500/20">
+                  <div className="flex justify-between items-center bg-red-500/10 px-1.5 py-0.5 rounded text-[11px] border border-red-500/20">
                     <span className="font-black text-red-300 uppercase text-shadow-premium">Tổng chi</span>
                     <span className="font-bold text-red-300 font-mono text-shadow-premium">-{dailyStats.expenses.toLocaleString()}</span>
                   </div>
@@ -213,16 +213,16 @@ const OverviewTab: React.FC<OverviewTabProps> = ({ onOpenWiki, isWikiOpen }) => 
                 {!isCashflowExpanded && (
                   <div className="grid grid-cols-3 gap-1 pt-1.5 border-t border-white/5 sm:hidden">
                     <div className="text-center">
-                      <div className="text-[8px] text-slate-300 font-bold uppercase text-shadow-subtle">Thu</div>
-                      <div className="text-[10px] font-bold text-emerald-300 text-shadow-subtle">+{dailyStats.income.toLocaleString()}</div>
+                      <div className="text-[10px] text-slate-300 font-bold uppercase text-shadow-subtle">Thu</div>
+                      <div className="text-xs font-bold text-emerald-300 text-shadow-subtle">+{dailyStats.income.toLocaleString()}</div>
                     </div>
                     <div className="text-center">
-                      <div className="text-[8px] text-slate-300 font-bold uppercase text-shadow-subtle">Chi</div>
-                      <div className="text-[10px] font-bold text-red-300 text-shadow-subtle">-{dailyStats.expenses.toLocaleString()}</div>
+                      <div className="text-[10px] text-slate-300 font-bold uppercase text-shadow-subtle">Chi</div>
+                      <div className="text-xs font-bold text-red-300 text-shadow-subtle">-{dailyStats.expenses.toLocaleString()}</div>
                     </div>
                     <div className="text-center">
-                      <div className="text-[8px] text-slate-300 font-bold uppercase text-shadow-subtle">Dư</div>
-                      <div className={`text-[10px] font-black text-shadow-premium ${dailyStats.balance >= 0 ? 'text-emerald-300' : 'text-red-300'}`}>
+                      <div className="text-[10px] text-slate-300 font-bold uppercase text-shadow-subtle">Dư</div>
+                      <div className={`text-xs font-black text-shadow-premium ${dailyStats.balance >= 0 ? 'text-emerald-300' : 'text-red-300'}`}>
                         {dailyStats.balance >= 0 ? '+' : ''}{dailyStats.balance.toLocaleString()}
                       </div>
                     </div>
@@ -256,7 +256,7 @@ const OverviewTab: React.FC<OverviewTabProps> = ({ onOpenWiki, isWikiOpen }) => 
                 <GraduationCap className="w-10 h-10 text-blue-400" />
               </div>
               <div className="relative z-10">
-                <h3 className="text-[10px] font-black text-slate-300 uppercase tracking-wider mb-2 text-shadow-premium">Học vấn</h3>
+                <h3 className="text-xs font-black text-slate-300 uppercase tracking-wider mb-2 text-shadow-premium">Học vấn</h3>
                 <div className="space-y-2">
                   <div className="font-bold text-white text-xs sm:text-sm font-display leading-tight truncate">
                     {life.activeEducation ? (
@@ -337,7 +337,7 @@ const OverviewTab: React.FC<OverviewTabProps> = ({ onOpenWiki, isWikiOpen }) => 
                 <Briefcase className="w-10 h-10 text-emerald-400" />
               </div>
               <div className="relative z-10">
-                <h3 className="text-[10px] font-black text-slate-300 uppercase tracking-wider mb-2 text-shadow-premium">Việc làm</h3>
+                <h3 className="text-xs font-black text-slate-300 uppercase tracking-wider mb-2 text-shadow-premium">Việc làm</h3>
                 <div className="space-y-2">
                   <div className="font-bold text-white text-xs sm:text-sm font-display leading-tight truncate text-shadow-premium">
                     {life.currentJob?.name || 'Thất nghiệp'}
@@ -378,7 +378,7 @@ const OverviewTab: React.FC<OverviewTabProps> = ({ onOpenWiki, isWikiOpen }) => 
                   <Heart className="w-10 h-10 text-rose-400" />
                 </div>
                 <div className="relative z-10">
-                  <h3 className="text-[10px] font-black text-slate-300 uppercase tracking-wider mb-2 text-shadow-premium">Phụ huynh</h3>
+                  <h3 className="text-xs font-black text-slate-300 uppercase tracking-wider mb-2 text-shadow-premium">Phụ huynh</h3>
                   <div className="space-y-2">
                     <div className="font-bold text-white text-xs sm:text-sm font-display leading-tight text-shadow-premium">
                       Hài lòng {Math.round(life.parentSatisfaction)}%
@@ -403,7 +403,7 @@ const OverviewTab: React.FC<OverviewTabProps> = ({ onOpenWiki, isWikiOpen }) => 
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-6">
             {/* Journal - reduced height for mobile */}
-            <div className="lg:col-span-2 border border-white/5 p-4 rounded-2xl flex flex-col h-[250px] sm:h-[650px] shadow-lg relative overflow-hidden group bg-zinc-950/40">
+            <div className="lg:col-span-2 border border-white/5 p-4 rounded-2xl flex flex-col h-[220px] sm:h-[650px] shadow-lg relative overflow-hidden group bg-zinc-950/40">
               {/* Background image */}
               <div className="absolute inset-0 z-0 pointer-events-none">
                 <img
@@ -450,7 +450,7 @@ const OverviewTab: React.FC<OverviewTabProps> = ({ onOpenWiki, isWikiOpen }) => 
             </div>
 
             {/* Transaction History - reduced height for mobile */}
-            <div className="border border-white/5 p-4 rounded-2xl flex flex-col h-[200px] sm:h-[300px] shadow-lg relative overflow-hidden group bg-zinc-950/40">
+            <div className="border border-white/5 p-4 rounded-2xl flex flex-col h-[180px] sm:h-[300px] shadow-lg relative overflow-hidden group bg-zinc-950/40">
               {/* Background image */}
               <div className="absolute inset-0 z-0 pointer-events-none">
                 <img

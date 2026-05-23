@@ -42,10 +42,10 @@ const Header: React.FC<HeaderProps> = ({ onOpenWiki }) => {
               <div className="w-1.5 h-1.5 rounded-full bg-primary-500 animate-pulse" />
             </div>
             <div>
-              <div className="text-xs font-black text-white tracking-tight leading-tight">
+              <div className="text-sm font-black text-white tracking-tight leading-tight">
                 {life.playerName || 'Vô danh'}
               </div>
-              <div className="text-[11px] text-slate-300 font-medium">
+              <div className="text-sm text-slate-300 font-medium">
                 Tuổi {age} • {formatFullDate(life.time)}
               </div>
             </div>
@@ -135,7 +135,7 @@ const Header: React.FC<HeaderProps> = ({ onOpenWiki }) => {
           {compactStats.map((stat) => (
             <div key={stat.label} className="min-w-0">
               <div className="flex items-center justify-between text-[8px] font-black uppercase tracking-wider mb-0.5">
-                <span className="text-slate-500">{stat.label}</span>
+                <span className="text-slate-400">{stat.label}</span>
                 <span className={stat.text}>{Math.round(stat.value)}</span>
               </div>
               <div className="h-1.5 rounded-full bg-white/5 overflow-hidden">

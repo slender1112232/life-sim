@@ -147,37 +147,37 @@
 @media (max-width: 639px) {
   /* Compact card padding */
   .card-compact {
-    padding: 12px !important;
-    border-radius: 16px !important;
-  }
-  
-  /* Touch target assurance */
-  .touch-target {
-    min-height: 48px !important;
-    min-width: 48px !important;
+    padding: 14px !important;
+    border-radius: 14px !important;
   }
 
-  /* Font sizing for legibility on small screens */
-  .mobile-text-xxs {
-    font-size: 10px !important;
-    line-height: 12px !important;
+  /* Touch target assurance */
+  .touch-target {
+    min-height: 44px !important;
+    min-width: 44px !important;
   }
-  .mobile-text-xs {
+
+  /* Font sizing — WCAG AA compliant minimums */
+  .mobile-text-xxs {
     font-size: 11px !important;
     line-height: 14px !important;
   }
-  .mobile-text-sm {
-    font-size: 13px !important;
+  .mobile-text-xs {
+    font-size: 12px !important;
     line-height: 16px !important;
   }
-  .mobile-text-base {
-    font-size: 15px !important;
-    line-height: 20px !important;
+  .mobile-text-sm {
+    font-size: 14px !important;
+    line-height: 18px !important;
   }
-  
+  .mobile-text-base {
+    font-size: 16px !important;
+    line-height: 22px !important;
+  }
+
   /* Tighter section spacing */
   .section-compact > * + * {
-    margin-top: 8px;
+    margin-top: 10px;
   }
 
   /* === MOBILE PERFORMANCE: Kill expensive effects === */
@@ -205,9 +205,9 @@
     box-shadow: 0 1px 3px rgba(0,0,0,0.3) !important;
   }
 
-  /* 5. Simplify border-radius extremes to reduce compositing layers */
-  [class*="rounded-[32px]"], [class*="rounded-[40px]"], [class*="rounded-[48px]"] {
-    border-radius: 20px !important;
+  /* 5. Normalize border-radius on mobile */
+  [class*="rounded-[32px]"], [class*="rounded-[40px]"], [class*="rounded-[48px]"], [class*="rounded-3xl"] {
+    border-radius: 16px !important;
   }
 
   /* 6. Remove will-change from everything — let browser decide */
@@ -225,6 +225,11 @@
   /* 8. Reduce framer-motion transition overhead */
   [style*="transform"] {
     transition-duration: 0.1s !important;
+  }
+
+  /* 9. Ensure minimum text contrast on mobile */
+  .text-slate-500 {
+    color: #94a3b8 !important; /* slate-400 — better contrast */
   }
 }
 
@@ -245,6 +250,14 @@
     scroll-behavior: auto !important;
     transition-duration: 0s !important;
     transition-delay: 0s !important;
+  }
+}
+
+/* Accessibility: minimum touch target per WCAG 2.5.5 */
+@media (pointer: coarse) {
+  button, [role="button"], a {
+    min-height: 44px;
+    min-width: 44px;
   }
 }
 

@@ -75,9 +75,9 @@ export default function App() {
             className="game-shell max-w-4xl mx-auto flex flex-col h-dvh overflow-hidden"
             style={{ height: '100dvh' }}
           >
-            {/* Desktop Navigation (Top) */}
+            {/* Desktop Navigation — sticky top on desktop */}
             {!isSubviewOpen && (
-              <div className="hidden sm:block">
+              <div className="hidden sm:block sticky top-0 z-30 bg-[#050505]/90 backdrop-blur-sm border-b border-white/5">
                  <BottomNav />
               </div>
             )}
