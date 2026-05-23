@@ -159,9 +159,9 @@ const StartMenu: React.FC = () => {
               initial={{ opacity: 0, x: 50 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -50 }}
-              className="bg-zinc-950/85 border border-white/10 p-5 sm:p-10 rounded-3xl sm:rounded-[48px] backdrop-blur-3xl shadow-2xl relative z-20"
+              className="w-full bg-zinc-950/85 border border-white/10 p-5 sm:p-10 rounded-3xl sm:rounded-[48px] backdrop-blur-3xl shadow-2xl relative z-20 flex flex-col items-center justify-center text-center"
             >
-              <div className="flex justify-between items-center mb-6 sm:mb-8">
+              <div className="w-full flex justify-between items-center mb-6 sm:mb-8">
                 <div className="flex gap-1">
                   {quizQuestions.map((_, i) => (
                     <div
@@ -173,7 +173,7 @@ const StartMenu: React.FC = () => {
                 <span className="text-[9px] sm:text-[10px] font-black text-slate-355 uppercase tracking-widest text-shadow-subtle">Bước {currentQuizIndex + 1}/{quizQuestions.length}</span>
               </div>
 
-              <div className="mb-6 sm:mb-8 text-center flex flex-col items-center">
+              <div className="w-full mb-6 sm:mb-8 text-center flex flex-col items-center justify-center">
                 <div className="w-10 h-10 sm:w-12 sm:h-12 bg-white/5 rounded-xl sm:rounded-2xl flex items-center justify-center mb-4 sm:mb-6 text-primary-400 border border-white/5 mx-auto">
                   {currentQ.icon && <currentQ.icon className="w-5 h-5 sm:w-6 sm:h-6" />}
                 </div>
@@ -181,7 +181,7 @@ const StartMenu: React.FC = () => {
                 <p className="text-slate-300 font-medium text-xs sm:text-sm text-shadow-subtle">{currentQ.subtitle}</p>
               </div>
 
-              <div className="relative mb-6 sm:mb-8 group">
+              <div className="w-full relative mb-6 sm:mb-8 group">
                 <textarea
                   ref={quizInputRef}
                   autoFocus
