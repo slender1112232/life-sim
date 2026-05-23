@@ -640,6 +640,15 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           if (rentLevel === 0 && !hasHouse) rentLevel = 1;
         }
 
+        // Check food level requirement constraints daily
+        if (foodLevel === 4 && !newState.assets.some(a => a.type === 'Apparel_Formal')) {
+          foodLevel = 3;
+          newState.history.push(`[Ngày ${newTime}] Do không còn sở hữu Âu phục, bạn không thể ăn tại Nhà hàng sang trọng và đã chuyển sang Cơm văn phòng.`);
+        } else if (foodLevel === 5 && !newState.assets.some(a => a.type === 'House')) {
+          foodLevel = 3;
+          newState.history.push(`[Ngày ${newTime}] Do không còn sở hữu Nhà riêng, bạn không thể thuê Đầu bếp riêng và đã chuyển sang Cơm văn phòng.`);
+        }
+
         if (!hospitalizedNow) {
           const effectiveRentLevel = hasHouse ? Math.max(rentLevel, 6) : rentLevel;
           let stressDelta = 0;
@@ -1542,6 +1551,16 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
               if (asset.type === 'House') newState.lifestyle.rentLevel = potentialRentLevel;
               if (asset.type.startsWith('Vehicle_')) newState.lifestyle.transportLevel = potentialTransportLevel;
               newState.assets = prev.assets.filter((_, idx) => idx !== assetIdx);
+
+              // Validate foodLevel requirements after removing asset
+              if (newState.lifestyle.foodLevel === 4 && !newState.assets.some(a => a.type === 'Apparel_Formal')) {
+                newState.lifestyle.foodLevel = 3;
+                newState.history.push(`[Ngày ${prev.time}] Đã chuyển sang Cơm văn phòng do không còn sở hữu Âu phục.`);
+              } else if (newState.lifestyle.foodLevel === 5 && !newState.assets.some(a => a.type === 'House')) {
+                newState.lifestyle.foodLevel = 3;
+                newState.history.push(`[Ngày ${prev.time}] Đã chuyển sang Cơm văn phòng do không còn sở hữu Nhà riêng.`);
+              }
+
               newState.currentJob = null;
               newState.jobProgress = 0;
               newState.transactions = [...prev.transactions, { time: prev.time, amount: refund, description: `Bán tháo ${asset.name} (Chấp nhận mất việc)`, type: 'income' }].slice(-30);
@@ -1566,6 +1585,16 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (remainingVehicles.length === 0) newState.lifestyle.transportLevel = 0;
       }
       newState.assets = prev.assets.filter((_, idx) => idx !== assetIdx);
+
+      // Validate foodLevel requirements after removing asset
+      if (newState.lifestyle.foodLevel === 4 && !newState.assets.some(a => a.type === 'Apparel_Formal')) {
+        newState.lifestyle.foodLevel = 3;
+        newState.history.push(`[Ngày ${prev.time}] Đã chuyển sang Cơm văn phòng do không còn sở hữu Âu phục.`);
+      } else if (newState.lifestyle.foodLevel === 5 && !newState.assets.some(a => a.type === 'House')) {
+        newState.lifestyle.foodLevel = 3;
+        newState.history.push(`[Ngày ${prev.time}] Đã chuyển sang Cơm văn phòng do không còn sở hữu Nhà riêng.`);
+      }
+
       newState.transactions = [...prev.transactions, { time: prev.time, amount: refund, description: `Bán ${asset.name} (70%)`, type: 'income' }].slice(-30);
       newState.history = [...prev.history, `[Ngày ${prev.time}] Đã thanh lý ${asset.name} và thu về ${refund.toLocaleString()}đ.`].slice(-50);
       return newState;
@@ -1607,6 +1636,17 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const setLifestyleLevel = (type: 'food' | 'transport' | 'rent', level: number) => {
     const field = type === 'food' ? 'foodLevel' : type === 'transport' ? 'transportLevel' : 'rentLevel';
     const currentLevel = life.lifestyle[field];
+
+    if (type === 'food') {
+      if (level === 4 && !life.assets.some(a => a.type === 'Apparel_Formal')) {
+        showNotification("Bạn cần sở hữu Âu phục để ăn tại Nhà hàng sang trọng!");
+        return;
+      }
+      if (level === 5 && !life.assets.some(a => a.type === 'House')) {
+        showNotification("Bạn cần sở hữu Nhà riêng để thuê Đầu bếp riêng!");
+        return;
+      }
+    }
 
     // Downgrade detection
     if (life.currentJob && life.currentJob.requiredLifestyle) {

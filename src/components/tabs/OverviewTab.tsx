@@ -97,6 +97,141 @@ const OverviewTab: React.FC = () => {
         <>
           {/* Top Stats Overview: Grid layout optimized for mobile */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {/* Cashflow Card (Collapsible on mobile) */}
+            <div 
+              onClick={() => setIsCashflowExpanded(!isCashflowExpanded)}
+              className="col-span-2 sm:col-span-1 border border-white/10 p-3 sm:p-6 rounded-2xl relative overflow-hidden group hover:border-blue-500/30 transition-all cursor-pointer select-none bg-zinc-950/90 backdrop-blur-md shadow-2xl"
+            >
+              <div className="absolute top-0 right-0 p-2 opacity-5 relative z-10">
+                <TrendingUp className="w-10 h-10 text-blue-400" />
+              </div>
+              <div className="flex justify-between items-center mb-1.5 sm:mb-3 relative z-10">
+                <h3 className="text-[10px] font-black text-slate-300 uppercase tracking-wider text-shadow-premium">Tài chính (/ngày)</h3>
+                <span className="text-[9px] text-primary-400 font-bold sm:hidden">
+                  {isCashflowExpanded ? 'Thu gọn ▲' : 'Chi tiết ▼'}
+                </span>
+              </div>
+
+              <div className="space-y-1.5">
+                {/* Detailed breakdown: Collapsed on mobile by default */}
+                <div className={`space-y-1.5 overflow-hidden transition-all duration-300 ${
+                  isCashflowExpanded ? 'block' : 'hidden sm:block'
+                }`}>
+                  <div className="text-[9px] font-black text-emerald-300 uppercase tracking-widest pt-1 text-shadow-premium">▲ Thu nhập</div>
+                  {dailyStats.jobGross > 0 && (
+                    <div className="flex justify-between items-center pl-1 text-[10px]">
+                      <span className="text-slate-200 text-shadow-subtle">Lương chính (Gross)</span>
+                      <span className="font-bold text-emerald-300 font-mono text-shadow-subtle">+{dailyStats.jobGross.toLocaleString()}</span>
+                    </div>
+                  )}
+                  {dailyStats.jobTax > 0 && (
+                    <div className="flex justify-between items-center pl-1 text-[10px]">
+                      <span className="text-red-300 font-bold text-shadow-subtle">Thuế TNCN</span>
+                      <span className="font-bold text-red-300 font-mono text-shadow-subtle">-{dailyStats.jobTax.toLocaleString()}</span>
+                    </div>
+                  )}
+                  {dailyStats.ptIncome > 0 && (
+                    <div className="flex justify-between items-center pl-1 text-[10px]">
+                      <span className="text-slate-200 text-shadow-subtle">Freelance</span>
+                      <span className="font-bold text-emerald-300 font-mono text-shadow-subtle">+{dailyStats.ptIncome.toLocaleString()}</span>
+                    </div>
+                  )}
+                  {dailyStats.allowance > 0 && (
+                    <div className="flex justify-between items-center pl-1 text-[10px]">
+                      <span className="text-slate-200 text-shadow-subtle">Trợ cấp GĐ</span>
+                      <span className="font-bold text-emerald-300 font-mono text-shadow-subtle">+{dailyStats.allowance.toLocaleString()}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between items-center bg-emerald-500/10 px-1.5 py-0.5 rounded text-[10px] border border-emerald-500/20">
+                    <span className="font-black text-emerald-300 uppercase text-shadow-premium">Tổng thu</span>
+                    <span className="font-bold text-emerald-300 font-mono text-shadow-premium">+{dailyStats.income.toLocaleString()}</span>
+                  </div>
+
+                  <div className="text-[9px] font-black text-red-300 uppercase tracking-widest pt-1.5 text-shadow-premium">▼ Chi phí</div>
+                  {dailyStats.foodCost > 0 && (
+                    <div className="flex justify-between items-center pl-1 text-[10px]">
+                      <span className="text-slate-200 text-shadow-subtle">Ăn uống</span>
+                      <span className="font-bold text-red-300 font-mono text-shadow-subtle">-{dailyStats.foodCost.toLocaleString()}</span>
+                    </div>
+                  )}
+                  {dailyStats.rentCost > 0 && (
+                    <div className="flex justify-between items-center pl-1 text-[10px]">
+                      <span className="text-slate-200 text-shadow-subtle">Thuê nhà</span>
+                      <span className="font-bold text-red-300 font-mono text-shadow-subtle">-{dailyStats.rentCost.toLocaleString()}</span>
+                    </div>
+                  )}
+                  {dailyStats.transportCost > 0 && (
+                    <div className="flex justify-between items-center pl-1 text-[10px]">
+                      <span className="text-slate-200 text-shadow-subtle">Di chuyển</span>
+                      <span className="font-bold text-red-300 font-mono text-shadow-subtle">-{dailyStats.transportCost.toLocaleString()}</span>
+                    </div>
+                  )}
+                  {dailyStats.livingAloneCost > 0 && (
+                    <div className="flex justify-between items-center pl-1 text-[10px]">
+                      <span className="text-slate-200 text-shadow-subtle">Phí sinh hoạt</span>
+                      <span className="font-bold text-red-300 font-mono text-shadow-subtle">-{dailyStats.livingAloneCost.toLocaleString()}</span>
+                    </div>
+                  )}
+                  {dailyStats.intensiveStudyCost > 0 && (
+                    <div className="flex justify-between items-center pl-1 text-[10px]">
+                      <span className="text-slate-200 text-shadow-subtle">Tăng cường học</span>
+                      <span className="font-bold text-red-300 font-mono text-shadow-subtle">-{dailyStats.intensiveStudyCost.toLocaleString()}</span>
+                    </div>
+                  )}
+                  {dailyStats.dailyTuition > 0 && (
+                    <div className="flex justify-between items-center pl-1 text-[10px]">
+                      <span className="text-slate-200 text-shadow-subtle">Học phí hằng ngày</span>
+                      <span className="font-bold text-red-300 font-mono text-shadow-subtle">-{dailyStats.dailyTuition.toLocaleString()}</span>
+                    </div>
+                  )}
+                  {dailyStats.assetMaintenance > 0 && (
+                    <div className="flex justify-between items-center pl-1 text-[10px]">
+                      <span className="text-slate-200 text-shadow-subtle">Bảo trì tài sản</span>
+                      <span className="font-bold text-red-300 font-mono text-shadow-subtle">-{dailyStats.assetMaintenance.toLocaleString()}</span>
+                    </div>
+                  )}
+                  {dailyStats.agingCost > 0 && (
+                    <div className="flex justify-between items-center pl-1 text-[10px]">
+                      <span className="text-red-300 font-bold text-shadow-subtle">Lão hóa / Y tế</span>
+                      <span className="font-bold text-red-300 font-mono text-shadow-subtle">-{dailyStats.agingCost.toLocaleString()}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between items-center bg-red-500/10 px-1.5 py-0.5 rounded text-[10px] border border-red-500/20">
+                    <span className="font-black text-red-300 uppercase text-shadow-premium">Tổng chi</span>
+                    <span className="font-bold text-red-300 font-mono text-shadow-premium">-{dailyStats.expenses.toLocaleString()}</span>
+                  </div>
+                </div>
+
+                {/* Collapsed view summary layout for mobile */}
+                {!isCashflowExpanded && (
+                  <div className="grid grid-cols-3 gap-1 pt-1.5 border-t border-white/5 sm:hidden">
+                    <div className="text-center">
+                      <div className="text-[8px] text-slate-300 font-bold uppercase text-shadow-subtle">Thu</div>
+                      <div className="text-[10px] font-bold text-emerald-300 text-shadow-subtle">+{dailyStats.income.toLocaleString()}</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-[8px] text-slate-300 font-bold uppercase text-shadow-subtle">Chi</div>
+                      <div className="text-[10px] font-bold text-red-300 text-shadow-subtle">-{dailyStats.expenses.toLocaleString()}</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-[8px] text-slate-300 font-bold uppercase text-shadow-subtle">Dư</div>
+                      <div className={`text-[10px] font-black text-shadow-premium ${dailyStats.balance >= 0 ? 'text-emerald-300' : 'text-red-300'}`}>
+                        {dailyStats.balance >= 0 ? '+' : ''}{dailyStats.balance.toLocaleString()}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Overall Surplus */}
+                <div className="pt-2 mt-1 border-t border-white/10 flex justify-between items-center">
+                  <span className="text-[10px] font-black text-white uppercase">Thặng dư</span>
+                  <span className={`text-xs font-black font-mono ${dailyStats.balance >= 0 ? 'text-emerald-500' : 'text-red-500'}`}>
+                    {dailyStats.balance >= 0 ? '+' : ''}{dailyStats.balance.toLocaleString()}đ
+                  </span>
+                </div>
+              </div>
+            </div>
+
             {/* Education Card */}
             <div className="col-span-1 border border-white/10 p-3 sm:p-6 rounded-2xl relative overflow-hidden group hover:border-blue-500/30 transition-all flex flex-col justify-between bg-zinc-950/40">
               {/* Background image */}
@@ -185,7 +320,7 @@ const OverviewTab: React.FC = () => {
                 <img
                   src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=600&q=92"
                   alt=""
-                  className="w-full h-full object-cover opacity-30 group-hover:scale-102 transition-transform duration-700 ease-out"
+                  className="w-full h-full object-cover opacity-40 group-hover:scale-102 transition-transform duration-700 ease-out"
                   loading="lazy"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/60 to-zinc-950/20" />
@@ -197,11 +332,11 @@ const OverviewTab: React.FC = () => {
               <div className="relative z-10">
                 <h3 className="text-[10px] font-black text-slate-300 uppercase tracking-wider mb-2 text-shadow-premium">Việc làm</h3>
                 <div className="space-y-2">
-                  <div className="font-bold text-white text-xs sm:text-sm font-display leading-tight truncate">
+                  <div className="font-bold text-white text-xs sm:text-sm font-display leading-tight truncate text-shadow-premium">
                     {life.currentJob?.name || 'Thất nghiệp'}
                   </div>
                   {life.currentJob && (
-                    <div className="text-[10px] font-bold text-emerald-400">
+                    <div className="text-[10px] font-bold text-emerald-300 text-shadow-subtle">
                       +{dailyStats.jobGross.toLocaleString()}đ/đ
                     </div>
                   )}
@@ -209,8 +344,8 @@ const OverviewTab: React.FC = () => {
                   {/* Freelance Sub-info */}
                   {life.currentPartTime && (
                     <div className="bg-white/5 p-1.5 rounded-lg border border-white/5 text-[9px] relative z-20">
-                      <div className="font-bold text-indigo-400 truncate">{life.currentPartTime.name}</div>
-                      <div className="text-slate-400 mt-0.5">
+                      <div className="font-bold text-indigo-300 truncate text-shadow-subtle">{life.currentPartTime.name}</div>
+                      <div className="text-slate-200 mt-0.5 text-shadow-subtle">
                         Còn {Math.max(0, life.currentPartTime.duration - (life.time - (life.currentPartTime.startTime || 0) - (life.currentPartTime.pausedDays || 0)))} ngày
                       </div>
                     </div>
@@ -238,11 +373,11 @@ const OverviewTab: React.FC = () => {
                 <div className="relative z-10">
                   <h3 className="text-[10px] font-black text-slate-300 uppercase tracking-wider mb-2 text-shadow-premium">Phụ huynh</h3>
                   <div className="space-y-2">
-                    <div className="font-bold text-white text-xs sm:text-sm font-display leading-tight">
+                    <div className="font-bold text-white text-xs sm:text-sm font-display leading-tight text-shadow-premium">
                       Hài lòng {Math.round(life.parentSatisfaction)}%
                     </div>
                     <div className="space-y-1">
-                      <div className="flex justify-between items-end text-[9px] font-bold text-slate-500">
+                      <div className="flex justify-between items-end text-[9px] font-bold text-slate-400">
                         <span>Mức độ</span>
                         <span>{life.parentSatisfaction < 50 ? 'Cắt trợ cấp' : 'Ổn định'}</span>
                       </div>
@@ -257,152 +392,6 @@ const OverviewTab: React.FC = () => {
                 </div>
               </div>
             )}
-
-            {/* Cashflow Card (Collapsible on mobile) */}
-            <div 
-              onClick={() => setIsCashflowExpanded(!isCashflowExpanded)}
-              className="col-span-2 sm:col-span-1 border border-white/10 p-3 sm:p-6 rounded-2xl relative overflow-hidden group hover:border-blue-500/30 transition-all cursor-pointer select-none bg-zinc-950/40"
-            >
-              {/* Background image */}
-              <div className="absolute inset-0 z-0 pointer-events-none">
-                <img
-                  src="https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=600&q=92"
-                  alt=""
-                  className="w-full h-full object-cover opacity-30 group-hover:scale-102 transition-transform duration-700 ease-out"
-                  loading="lazy"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/60 to-zinc-950/20" />
-              </div>
-
-              <div className="absolute top-0 right-0 p-2 opacity-5 relative z-10">
-                <TrendingUp className="w-10 h-10 text-blue-400" />
-              </div>
-              <div className="flex justify-between items-center mb-1.5 sm:mb-3 relative z-10">
-                <h3 className="text-[10px] font-black text-slate-300 uppercase tracking-wider text-shadow-premium">Tài chính (/ngày)</h3>
-                <span className="text-[9px] text-primary-400 font-bold sm:hidden">
-                  {isCashflowExpanded ? 'Thu gọn ▲' : 'Chi tiết ▼'}
-                </span>
-              </div>
-
-              <div className="space-y-1.5">
-                {/* Detailed breakdown: Collapsed on mobile by default */}
-                <div className={`space-y-1.5 overflow-hidden transition-all duration-300 ${
-                  isCashflowExpanded ? 'block' : 'hidden sm:block'
-                }`}>
-                  <div className="text-[9px] font-black text-emerald-500/60 uppercase tracking-widest pt-1">▲ Thu nhập</div>
-                  {dailyStats.jobGross > 0 && (
-                    <div className="flex justify-between items-center pl-1 text-[10px]">
-                      <span className="text-slate-500">Lương chính (Gross)</span>
-                      <span className="font-bold text-emerald-400/70 font-mono">+{dailyStats.jobGross.toLocaleString()}</span>
-                    </div>
-                  )}
-                  {dailyStats.jobTax > 0 && (
-                    <div className="flex justify-between items-center pl-1 text-[10px]">
-                      <span className="text-red-500/60">Thuế TNCN</span>
-                      <span className="font-bold text-red-400/70 font-mono">-{dailyStats.jobTax.toLocaleString()}</span>
-                    </div>
-                  )}
-                  {dailyStats.ptIncome > 0 && (
-                    <div className="flex justify-between items-center pl-1 text-[10px]">
-                      <span className="text-slate-500">Freelance</span>
-                      <span className="font-bold text-emerald-400/70 font-mono">+{dailyStats.ptIncome.toLocaleString()}</span>
-                    </div>
-                  )}
-                  {dailyStats.allowance > 0 && (
-                    <div className="flex justify-between items-center pl-1 text-[10px]">
-                      <span className="text-slate-500">Trợ cấp GĐ</span>
-                      <span className="font-bold text-emerald-400/70 font-mono">+{dailyStats.allowance.toLocaleString()}</span>
-                    </div>
-                  )}
-                  <div className="flex justify-between items-center bg-emerald-500/5 px-1.5 py-0.5 rounded text-[10px]">
-                    <span className="font-black text-emerald-400 uppercase">Tổng thu</span>
-                    <span className="font-bold text-emerald-400 font-mono">+{dailyStats.income.toLocaleString()}</span>
-                  </div>
-
-                  <div className="text-[9px] font-black text-red-500/60 uppercase tracking-widest pt-1.5">▼ Chi phí</div>
-                  {dailyStats.foodCost > 0 && (
-                    <div className="flex justify-between items-center pl-1 text-[10px]">
-                      <span className="text-slate-500">Ăn uống</span>
-                      <span className="font-bold text-red-400/70 font-mono">-{dailyStats.foodCost.toLocaleString()}</span>
-                    </div>
-                  )}
-                  {dailyStats.rentCost > 0 && (
-                    <div className="flex justify-between items-center pl-1 text-[10px]">
-                      <span className="text-slate-500">Thuê nhà</span>
-                      <span className="font-bold text-red-400/70 font-mono">-{dailyStats.rentCost.toLocaleString()}</span>
-                    </div>
-                  )}
-                  {dailyStats.transportCost > 0 && (
-                    <div className="flex justify-between items-center pl-1 text-[10px]">
-                      <span className="text-slate-500">Di chuyển</span>
-                      <span className="font-bold text-red-400/70 font-mono">-{dailyStats.transportCost.toLocaleString()}</span>
-                    </div>
-                  )}
-                  {dailyStats.livingAloneCost > 0 && (
-                    <div className="flex justify-between items-center pl-1 text-[10px]">
-                      <span className="text-slate-500">Phí sinh hoạt</span>
-                      <span className="font-bold text-red-400/70 font-mono">-{dailyStats.livingAloneCost.toLocaleString()}</span>
-                    </div>
-                  )}
-                  {dailyStats.intensiveStudyCost > 0 && (
-                    <div className="flex justify-between items-center pl-1 text-[10px]">
-                      <span className="text-slate-500">Tăng cường học</span>
-                      <span className="font-bold text-red-400/70 font-mono">-{dailyStats.intensiveStudyCost.toLocaleString()}</span>
-                    </div>
-                  )}
-                  {dailyStats.dailyTuition > 0 && (
-                    <div className="flex justify-between items-center pl-1 text-[10px]">
-                      <span className="text-slate-500">Học phí hằng ngày</span>
-                      <span className="font-bold text-red-400/70 font-mono">-{dailyStats.dailyTuition.toLocaleString()}</span>
-                    </div>
-                  )}
-                  {dailyStats.assetMaintenance > 0 && (
-                    <div className="flex justify-between items-center pl-1 text-[10px]">
-                      <span className="text-slate-500">Bảo trì tài sản</span>
-                      <span className="font-bold text-red-400/70 font-mono">-{dailyStats.assetMaintenance.toLocaleString()}</span>
-                    </div>
-                  )}
-                  {dailyStats.agingCost > 0 && (
-                    <div className="flex justify-between items-center pl-1 text-[10px]">
-                      <span className="text-red-400 font-bold">Lão hóa / Y tế</span>
-                      <span className="font-bold text-red-500 font-mono">-{dailyStats.agingCost.toLocaleString()}</span>
-                    </div>
-                  )}
-                  <div className="flex justify-between items-center bg-red-500/5 px-1.5 py-0.5 rounded text-[10px]">
-                    <span className="font-black text-red-400 uppercase">Tổng chi</span>
-                    <span className="font-bold text-red-400 font-mono">-{dailyStats.expenses.toLocaleString()}</span>
-                  </div>
-                </div>
-
-                {/* Collapsed view summary layout for mobile */}
-                {!isCashflowExpanded && (
-                  <div className="grid grid-cols-3 gap-1 pt-1.5 border-t border-white/5 sm:hidden">
-                    <div className="text-center">
-                      <div className="text-[8px] text-slate-500 font-bold uppercase">Thu</div>
-                      <div className="text-[10px] font-bold text-emerald-400">+{dailyStats.income.toLocaleString()}</div>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-[8px] text-slate-500 font-bold uppercase">Chi</div>
-                      <div className="text-[10px] font-bold text-red-400">-{dailyStats.expenses.toLocaleString()}</div>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-[8px] text-slate-500 font-bold uppercase">Dư</div>
-                      <div className={`text-[10px] font-black ${dailyStats.balance >= 0 ? 'text-emerald-500' : 'text-red-500'}`}>
-                        {dailyStats.balance >= 0 ? '+' : ''}{dailyStats.balance.toLocaleString()}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Overall Surplus */}
-                <div className="pt-2 mt-1 border-t border-white/10 flex justify-between items-center">
-                  <span className="text-[10px] font-black text-white uppercase">Thặng dư</span>
-                  <span className={`text-xs font-black font-mono ${dailyStats.balance >= 0 ? 'text-emerald-500' : 'text-red-500'}`}>
-                    {dailyStats.balance >= 0 ? '+' : ''}{dailyStats.balance.toLocaleString()}đ
-                  </span>
-                </div>
-              </div>
-            </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-6">

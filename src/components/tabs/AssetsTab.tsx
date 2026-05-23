@@ -160,14 +160,25 @@ const AssetsTab: React.FC = () => {
           <div className="space-y-2">
             {(FOOD_LEVELS as FoodLevel[]).map((lvl, idx) => {
               const isActive = life.lifestyle.foodLevel === idx;
-              const canChoose = lvl.availability === 'always' ||
+              let canChoose = lvl.availability === 'always' ||
                 (lvl.availability === 'family_only' && !life.lifestyle.hasBeenKickedOut) ||
                 (lvl.availability === 'independent_only' && life.lifestyle.hasBeenKickedOut);
-              const reqMessage = !canChoose
+              
+              let reqMessage = !canChoose
                 ? lvl.availability === 'family_only'
                   ? 'Chỉ dùng khi ở cùng gia đình'
                   : 'Chỉ dùng khi tự lập/ra ở riêng'
                 : '';
+
+              if (canChoose) {
+                if (idx === 4 && !life.assets.some(a => a.type === 'Apparel_Formal')) {
+                  canChoose = false;
+                  reqMessage = 'Yêu cầu: Sở hữu Âu phục';
+                } else if (idx === 5 && !life.assets.some(a => a.type === 'House')) {
+                  canChoose = false;
+                  reqMessage = 'Yêu cầu: Sở hữu Nhà riêng';
+                }
+              }
 
               const foodPhotos = [
                 'https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?auto=format&fit=crop&w=600&q=92', // Ăn cùng gia đình
@@ -570,7 +581,7 @@ const AssetsTab: React.FC = () => {
           {/* Background image */}
           <div className="absolute inset-0 z-0 pointer-events-none">
             <img
-              src="https://images.unsplash.com/photo-1541354453283-b05828797914?auto=format&fit=crop&w=600&q=92"
+              src="https://images.unsplash.com/photo-1501167786227-4cba60f6d58f?auto=format&fit=crop&w=600&q=92"
               alt=""
               className="w-full h-full object-cover opacity-30 group-hover:scale-[1.02] transition-transform duration-700 ease-out"
               loading="lazy"

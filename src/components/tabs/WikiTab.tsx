@@ -127,7 +127,7 @@ const WikiTab: React.FC<WikiTabProps> = ({ onClose }) => {
               {/* Card Background Photo */}
               <div className="absolute inset-0 z-0 pointer-events-none">
                 <img
-                  src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=600&q=92"
+                  src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=600&q=92"
                   alt=""
                   className="w-full h-full object-cover opacity-[0.20] group-hover:scale-105 transition-transform duration-700 ease-out"
                   loading="lazy"
@@ -194,7 +194,7 @@ const WikiTab: React.FC<WikiTabProps> = ({ onClose }) => {
               {/* Card Background Photo */}
               <div className="absolute inset-0 z-0 pointer-events-none">
                 <img
-                  src="https://images.unsplash.com/photo-152202176988-66273c2fd55f?auto=format&fit=crop&w=600&q=92"
+                  src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=600&q=92"
                   alt=""
                   className="w-full h-full object-cover opacity-[0.20] group-hover:scale-105 transition-transform duration-700 ease-out"
                   loading="lazy"
@@ -272,7 +272,7 @@ const WikiTab: React.FC<WikiTabProps> = ({ onClose }) => {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="bg-zinc-900/40 backdrop-blur-md border border-white/10 p-3.5 rounded-xl hover:border-white/20 transition-all">
                 <div className="text-xs font-black text-orange-300 uppercase mb-1 text-shadow-premium">Chế độ Ăn uống</div>
-                <p className="text-xs text-slate-300 leading-relaxed text-shadow-subtle">Cấp độ ăn uống cao hơn sẽ <b className="text-white">thay thế</b> mức thấp. Tăng <b className="text-emerald-300">5-15%</b> tỷ lệ đỗ thi và kéo dài thời hạn Freelancer thêm <b className="text-emerald-300">15-75 ngày</b>.</p>
+                <p className="text-xs text-slate-300 leading-relaxed text-shadow-subtle">Cấp độ ăn uống cao hơn sẽ <b className="text-white">thay thế</b> mức thấp. Tăng <b className="text-emerald-300">5-15%</b> tỷ lệ đỗ thi và kéo dài thời hạn Freelancer thêm <b className="text-emerald-300">15-75 ngày</b>. <span className="text-orange-300/90 font-bold">(Nhà hàng sang trọng yêu cầu Âu phục, Đầu bếp riêng yêu cầu Nhà riêng)</span></p>
               </div>
               <div className="bg-zinc-900/40 backdrop-blur-md border border-white/10 p-3.5 rounded-xl hover:border-white/20 transition-all">
                 <div className="text-xs font-black text-blue-300 uppercase mb-1 text-shadow-premium">Môi trường Cư trú</div>
