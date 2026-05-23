@@ -6,11 +6,21 @@ let content = fs.readFileSync(filePath, 'utf8');
 
 content = content.replace(/\r\n/g, '\n');
 
-const searchStr = `  jobProgress: number;
-  tuitionDebt: number;
+// Add tuitionDebt and investment properties to LifeState
+const searchLife = `  lastTransaction: { amount: number, time: number, type: 'income' | 'expense' } | null;
+  lastIncomeSurplus: number;
+  isPaused: boolean;
+  autoFreelance: boolean;
+  isRetired: boolean;
+  jobProgress: number;
 }`;
 
-const replaceStr = `  jobProgress: number;
+const replaceLife = `  lastTransaction: { amount: number, time: number, type: 'income' | 'expense' } | null;
+  lastIncomeSurplus: number;
+  isPaused: boolean;
+  autoFreelance: boolean;
+  isRetired: boolean;
+  jobProgress: number;
   tuitionDebt: number;
   savingsBalance: number;
   savingsDuration: number;
@@ -20,12 +30,12 @@ const replaceStr = `  jobProgress: number;
   stockNewsImpact: { ticker: string; multiplier: number; message: string } | null;
 }`;
 
-if (!content.includes(searchStr)) {
-  console.error("Could not find target block in index.ts!");
+if (!content.includes(searchLife)) {
+  console.error("Could not find searchLife in index.ts!");
   process.exit(1);
 }
+content = content.replace(searchLife, replaceLife);
 
-content = content.replace(searchStr, replaceStr);
 content = content.replace(/\n/g, '\r\n');
 
 fs.writeFileSync(filePath, content, 'utf8');

@@ -219,6 +219,29 @@ export interface LifeState {
   readBookNames: string[];
   activeEvent: RandomEvent | null;
   eventResult: { message: string; event: RandomEvent; confirmText?: string } | null;
+  health: number;
+  stress: number;
+  hospitalizedUntil: number | null;
+  lastTransaction: { amount: number; time: number; type: 'income' | 'expense' } | null;
+  lastIncomeSurplus: number;
+  isPaused: boolean;
+  autoFreelance: boolean;
+  isRetired: boolean;
+  jobProgress: number;
+  tuitionDebt: number;
+  savingsBalance: number;
+  savingsDuration: number;
+  stocksOwned: Record<string, number>;
+  stockPrices: Record<string, number>;
+  stockPrevPrices: Record<string, number>;
+  stockNewsImpact?: { ticker: string; multiplier: number; message: string } | null;
+}
+
+export interface FoodLevel {
+  name: string;
+  cost: number;
+  availability: 'always' | 'family_only' | 'independent_only';
+  buffDesc: string;
 }
 
 export interface RentLevel {

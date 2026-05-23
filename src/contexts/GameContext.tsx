@@ -58,8 +58,12 @@ interface GameContextType {
   setExpandedLibrarySection: (section: 'skills' | 'books' | 'none') => void;
   expandedStudySection: 'current' | 'enroll' | 'none';
   setExpandedStudySection: (section: 'current' | 'enroll' | 'none') => void;
-  expandedAssetsSection: 'lifestyle' | 'market' | 'inventory' | 'none';
-  setExpandedAssetsSection: (section: 'lifestyle' | 'market' | 'inventory' | 'none') => void;
+  expandedAssetsSection: 'lifestyle' | 'market' | 'inventory' | 'investment' | 'none';
+  setExpandedAssetsSection: (section: 'lifestyle' | 'market' | 'inventory' | 'investment' | 'none') => void;
+  depositSavings: (amount: number) => void;
+  withdrawSavings: (amount: number) => void;
+  buyStock: (ticker: string, quantity: number) => void;
+  sellStock: (ticker: string, quantity: number) => void;
   scrollContainerRef: React.RefObject<HTMLDivElement>;
   quizInputRef: React.RefObject<HTMLTextAreaElement>;
   showNotification: (msg: string) => void;
@@ -214,7 +218,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [expandedCareerSection, setExpandedCareerSection] = useState<'main' | 'freelance' | 'none'>('none');
   const [expandedLibrarySection, setExpandedLibrarySection] = useState<'skills' | 'books' | 'none'>('skills');
   const [expandedStudySection, setExpandedStudySection] = useState<'current' | 'enroll' | 'none'>('current');
-  const [expandedAssetsSection, setExpandedAssetsSection] = useState<'lifestyle' | 'market' | 'inventory' | 'none'>('lifestyle');
+  const [expandedAssetsSection, setExpandedAssetsSection] = useState<'lifestyle' | 'market' | 'inventory' | 'investment' | 'none'>('lifestyle');
 
   const [confirmDialog, setConfirmDialog] = useState<{ title: string; message: string; onConfirm: () => void } | null>(null);
 
@@ -322,8 +326,12 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const netWorth = useMemo(() => {
     const assetsValue = life.assets.reduce((acc, a) => acc + (a.type === 'House' ? (a.marketValue || a.price) : a.price), 0);
-    return life.money + assetsValue;
-  }, [life.assets, life.money]);
+    const stocksValue = Object.entries(life.stocksOwned || {}).reduce(
+      (acc, [ticker, quantity]) => acc + (quantity as number) * (life.stockPrices[ticker] || 0),
+      0
+    );
+    return life.money + assetsValue + (life.savingsBalance || 0) + stocksValue;
+  }, [life.assets, life.money, life.savingsBalance, life.stocksOwned, life.stockPrices]);
 
   const sortedFreelanceJobs = useMemo(() => {
     let jobs = [...life.availablePartTimeJobs];
@@ -902,6 +910,103 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
               newState.skills = [...newState.skills, newState.currentPartTime.rewardSkill];
               newState.history = [...newState.history, `[Ngày ${newTime}] Chúc mừng! Bạn đã nắm vững công việc "${newState.currentPartTime.name}" và học được kỹ năng: ${rewardedSkillObj.name}!`].slice(-50);
             }
+          }
+        }
+
+        // --- Bank Savings Tick Logic ---
+        if (newState.savingsBalance > 0) {
+          newState.savingsDuration = (newState.savingsDuration || 0) + 1;
+          if (newState.savingsDuration % 30 === 0) {
+            const interest = Math.floor(newState.savingsBalance * 0.005);
+            newState.savingsBalance += interest;
+            newState.transactions = [...newState.transactions, {
+              time: newTime,
+              amount: interest,
+              description: `Lãi tiết kiệm ngân hàng (30 ngày)`,
+              type: 'income'
+            }].slice(-30);
+            newState.history = [...newState.history, `[Ngày ${newTime}] Bạn nhận được ${interest.toLocaleString()}đ tiền lãi tiết kiệm (0.5% số dư).`].slice(-50);
+            showNotification(`Lãi tiết kiệm +${interest.toLocaleString()}đ tự động cộng vào tài khoản!`);
+          }
+        }
+
+        // --- Stock Price Fluctuations (Every 15 days) ---
+        if (newTime % 15 === 0) {
+          const updatedPrices = { ...newState.stockPrices };
+          const currentPrices = { ...newState.stockPrices };
+          
+          const tickers = ['TECH', 'AGRI', 'PROP'] as const;
+          tickers.forEach(ticker => {
+            if (newState.stockNewsImpact && newState.stockNewsImpact.ticker === ticker) {
+              const mult = newState.stockNewsImpact.multiplier;
+              updatedPrices[ticker] = Math.max(1000, Math.round(currentPrices[ticker] * (1 + mult)));
+            } else {
+              let change = 0;
+              if (ticker === 'TECH') {
+                change = Math.random() * 0.35 - 0.15; // -15% to +20%
+              } else if (ticker === 'AGRI') {
+                change = Math.random() * 0.08 - 0.03; // -3% to +5%
+              } else if (ticker === 'PROP') {
+                change = Math.random() * 0.20 - 0.08; // -8% to +12%
+              }
+              updatedPrices[ticker] = Math.max(1000, Math.round(currentPrices[ticker] * (1 + change)));
+            }
+          });
+          
+          newState.stockPrevPrices = currentPrices;
+          newState.stockPrices = updatedPrices;
+          newState.stockNewsImpact = null; // Clear active news impact
+        }
+
+        // --- Economic News Generator (Every 45 days, 30% chance) ---
+        if (newTime % 45 === 0) {
+          if (Math.random() < 0.30) {
+            const tickers = ['TECH', 'AGRI', 'PROP'] as const;
+            const ticker = tickers[Math.floor(Math.random() * tickers.length)];
+            const isPositive = Math.random() < 0.5;
+            const multiplier = isPositive ? 0.30 : -0.25;
+            
+            const headlines = {
+              TECH: isPositive
+                ? [
+                    "Một tập đoàn công nghệ vừa công bố giải pháp AI đột phá, cổ phiếu công nghệ đón đầu làn sóng mới.",
+                    "Hợp đồng xuất khẩu phần mềm giá trị cực lớn vừa được ký kết bởi ông lớn công nghệ nội địa."
+                  ]
+                : [
+                    "Sự cố rò rỉ dữ liệu người dùng nghiêm trọng xảy ra tại doanh nghiệp công nghệ lớn.",
+                    "Các quy định kiểm soát an ninh mạng nghiêm ngặt mới làm giảm biên lợi nhuận của doanh nghiệp công nghệ."
+                  ],
+              AGRI: isPositive
+                ? [
+                    "Xuất khẩu lúa gạo đạt kỷ lục lịch sử nhờ thời tiết thuận lợi và nhu cầu toàn cầu tăng cao.",
+                    "Các mặt hàng nông sản chính vụ được mùa trúng giá, đem lại nguồn lợi lớn cho doanh nghiệp nông nghiệp."
+                  ]
+                : [
+                    "Thiên tai kéo dài ảnh hưởng nặng nề đến vùng chuyên canh cây công nghiệp trọng điểm.",
+                    "Chi phí nguyên liệu phân bón tăng phi mã đè nặng lên kết quả tài chính ngành nông nghiệp."
+                  ],
+              PROP: isPositive
+                ? [
+                    "Ngân hàng trung ương nới lỏng hạn mức tín dụng mua nhà, giao dịch địa ốc có dấu hiệu phục hồi ấm lên.",
+                    "Nghị định mới tháo gỡ hàng loạt vướng mắc pháp lý cho các đại dự án bất động sản lớn."
+                  ]
+                : [
+                    "Thanh khoản sụt giảm mạnh, nhiều sàn giao dịch bất động sản rơi vào tình trạng đóng băng.",
+                    "Áp lực nợ trái phiếu đáo hạn đè nặng lên các doanh nghiệp bất động sản lớn."
+                  ]
+            };
+            
+            const list = headlines[ticker];
+            const headline = list[Math.floor(Math.random() * list.length)];
+            const msg = `[Tin tức] ${headline} (Dự kiến ảnh hưởng đến giá cổ phiếu ${ticker} ở chu kỳ tiếp theo)`;
+            
+            newState.stockNewsImpact = {
+              ticker,
+              multiplier,
+              message: msg
+            };
+            newState.history = [...newState.history, msg].slice(-50);
+            showNotification(msg);
           }
         }
 
@@ -1533,6 +1638,114 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }));
   };
 
+  const depositSavings = (amount: number) => {
+    if (blockIfHospitalized()) return;
+    if (amount <= 0) return;
+    if (life.money < amount) {
+      showNotification("Số dư tiền mặt không đủ để gửi tiết kiệm!");
+      return;
+    }
+    setLife(prev => ({
+      ...prev,
+      money: prev.money - amount,
+      savingsBalance: (prev.savingsBalance || 0) + amount,
+      transactions: [...prev.transactions, {
+        time: prev.time,
+        amount: -amount,
+        description: `Gửi tiết kiệm ngân hàng`,
+        type: 'expense'
+      }].slice(-30),
+      history: [...prev.history, `[Ngày ${prev.time}] Đã gửi ${amount.toLocaleString()}đ vào tiết kiệm ngân hàng.`].slice(-50)
+    }));
+    triggerMoneyChange(amount, 'expense');
+    showNotification(`Đã gửi tiết kiệm: +${amount.toLocaleString()}đ`);
+  };
+
+  const withdrawSavings = (amount: number) => {
+    if (blockIfHospitalized()) return;
+    if (amount <= 0) return;
+    if (life.savingsBalance < amount) {
+      showNotification("Số dư tiết kiệm không đủ để rút!");
+      return;
+    }
+    setLife(prev => ({
+      ...prev,
+      money: prev.money + amount,
+      savingsBalance: (prev.savingsBalance || 0) - amount,
+      savingsDuration: 0,
+      transactions: [...prev.transactions, {
+        time: prev.time,
+        amount: amount,
+        description: `Rút tiền tiết kiệm ngân hàng`,
+        type: 'income'
+      }].slice(-30),
+      history: [...prev.history, `[Ngày ${prev.time}] Đã rút ${amount.toLocaleString()}đ từ tiết kiệm ngân hàng. Chu kỳ tính lãi đã đặt lại.`].slice(-50)
+    }));
+    triggerMoneyChange(amount, 'income');
+    showNotification(`Đã rút từ tiết kiệm: +${amount.toLocaleString()}đ`);
+  };
+
+  const buyStock = (ticker: string, quantity: number) => {
+    if (blockIfHospitalized()) return;
+    if (quantity <= 0) return;
+    const price = life.stockPrices[ticker];
+    if (!price) return;
+    const cost = price * quantity;
+    if (life.money < cost) {
+      showNotification("Số dư tiền mặt không đủ để mua số lượng cổ phiếu này!");
+      return;
+    }
+    setLife(prev => {
+      const owned = prev.stocksOwned || {};
+      const newOwned = { ...owned, [ticker]: (owned[ticker] || 0) + quantity };
+      return {
+        ...prev,
+        money: prev.money - cost,
+        stocksOwned: newOwned,
+        transactions: [...prev.transactions, {
+          time: prev.time,
+          amount: -cost,
+          description: `Mua ${quantity} CP ${ticker}`,
+          type: 'expense'
+        }].slice(-30),
+        history: [...prev.history, `[Ngày ${prev.time}] Đã mua ${quantity} cổ phiếu ${ticker} với giá ${price.toLocaleString()}đ/CP.`].slice(-50)
+      };
+    });
+    triggerMoneyChange(cost, 'expense');
+    showNotification(`Mua thành công ${quantity} CP ${ticker}!`);
+  };
+
+  const sellStock = (ticker: string, quantity: number) => {
+    if (blockIfHospitalized()) return;
+    if (quantity <= 0) return;
+    const price = life.stockPrices[ticker];
+    if (!price) return;
+    const owned = life.stocksOwned[ticker] || 0;
+    if (owned < quantity) {
+      showNotification("Bạn không sở hữu đủ số lượng cổ phiếu này để bán!");
+      return;
+    }
+    const proceeds = price * quantity;
+    setLife(prev => {
+      const currentOwned = prev.stocksOwned || {};
+      const newOwned = { ...currentOwned, [ticker]: Math.max(0, (currentOwned[ticker] || 0) - quantity) };
+      return {
+        ...prev,
+        money: prev.money + proceeds,
+        stocksOwned: newOwned,
+        transactions: [...prev.transactions, {
+          time: prev.time,
+          amount: proceeds,
+          description: `Bán ${quantity} CP ${ticker}`,
+          type: 'income'
+        }].slice(-30),
+        history: [...prev.history, `[Ngày ${prev.time}] Đã bán ${quantity} cổ phiếu ${ticker} với giá ${price.toLocaleString()}đ/CP.`].slice(-50)
+      };
+    });
+    triggerMoneyChange(proceeds, 'income');
+    showNotification(`Bán thành công ${quantity} CP ${ticker}!`);
+  };
+
   const handleEventOption = (option: EventOption) => {
     if (!life.activeEvent) return;
     const event = life.activeEvent;
@@ -1951,6 +2164,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       acceptRentalOffer, rejectRentalOffer, repairProperty, startEducation, toggleIntensiveStudy,
       toggleEducationPause, startLearningSkill, buyAsset, sellAsset, readBook,
       setLifestyleLevel, handleEventOption, closeEventResult, takeEducationExam, retakeEducationExam, payTuitionDebt,
+      depositSavings, withdrawSavings, buyStock, sellStock,
       bribeEducationExam, takeSkillExam, retakeSkillExam, bribeSkillExam, bribeHSExam, submitHSExamAnswer,
       resetGame, finishQuiz, confirmDialog, setConfirmDialog, RETAKE_FEE,
       retakeJobInterview, dismissJobApplication, withdrawEducation,

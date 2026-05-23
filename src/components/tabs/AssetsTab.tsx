@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Wallet, Package, Coins, Zap, ArrowUpDown, Car as CarIcon,
-  Pizza, Home, Shirt, ShoppingBag, Truck, Check, BookOpen, ArrowLeft
+  Pizza, Home, Shirt, ShoppingBag, Truck, Check, BookOpen, ArrowLeft,
+  TrendingUp, TrendingDown, Landmark, AlertTriangle
 } from 'lucide-react';
 import { useGame } from '../../contexts/GameContext';
 import {
@@ -14,10 +15,17 @@ const AssetsTab: React.FC = () => {
   const {
     life, netWorth, expandedAssetsSection, setExpandedAssetsSection,
     marketTab, setMarketTab, buyAsset, sellAsset, readBook,
-    setLifestyleLevel, showNotification
+    setLifestyleLevel, showNotification,
+    depositSavings, withdrawSavings, buyStock, sellStock
   } = useGame();
 
   const [inventoryTab, setInventoryTab] = useState<'Book' | 'Apparel' | 'Vehicle'>('Book');
+  const [savingsAmount, setSavingsAmount] = useState<string>('');
+  const [stockTradeQty, setStockTradeQty] = useState<Record<string, string>>({
+    TECH: '',
+    AGRI: '',
+    PROP: ''
+  });
   const isHospitalized = !!life.hospitalizedUntil && life.time < life.hospitalizedUntil;
   const nonRealEstateAssets = life.assets.filter(asset => asset.type !== 'House');
   const assetsEstimatedValue = nonRealEstateAssets.reduce((acc, asset) => acc + asset.price, 0);
@@ -463,6 +471,258 @@ const AssetsTab: React.FC = () => {
     );
   };
 
+  const renderInvestmentPanel = () => {
+    const tickers = ['TECH', 'AGRI', 'PROP'] as const;
+    const tickerNames = {
+      TECH: { name: 'Công nghệ cao (TECH)', desc: 'Rủi ro cao, biến động mạnh (-15% đến +20%)' },
+      AGRI: { name: 'Nông nghiệp sạch (AGRI)', desc: 'An toàn, biến động nhẹ (-3% đến +5%)' },
+      PROP: { name: 'Địa ốc Bán lẻ (PROP)', desc: 'Trung bình, tăng trưởng bền vững (-8% đến +12%)' }
+    };
+
+    return (
+      <div className="space-y-6">
+        {/* BANK SAVINGS SECTION */}
+        <div className="bg-zinc-900/40 border border-white/5 p-4 rounded-xl space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center shadow shadow-indigo-500/10">
+              <Landmark className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-xs font-black text-white uppercase tracking-wider">Tiết kiệm ngân hàng</h3>
+              <p className="text-[9px] text-slate-400 mt-0.5">Kỳ hạn 30 ngày • Lãi suất 0.5% / chu kỳ (6%/năm)</p>
+            </div>
+            {(life.savingsBalance || 0) > 0 && (
+              <div className="ml-auto px-2 py-0.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-[9px] font-bold text-indigo-400">
+                Gửi {life.savingsDuration || 0} ngày liên tục
+              </div>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 bg-zinc-950/40 p-3 rounded-lg border border-white/5">
+            <div>
+              <div className="text-[8px] font-black text-slate-500 uppercase tracking-wider mb-0.5">Số dư tiết kiệm</div>
+              <div className="text-sm font-black text-indigo-400 font-mono tracking-tight">{(life.savingsBalance || 0).toLocaleString()}đ</div>
+            </div>
+            <div>
+              <div className="text-[8px] font-black text-slate-500 uppercase tracking-wider mb-0.5">Dự kiến lãi 30 ngày</div>
+              <div className="text-sm font-black text-emerald-400 font-mono tracking-tight">{Math.floor((life.savingsBalance || 0) * 0.005).toLocaleString()}đ</div>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex gap-2">
+              <div className="relative flex-1">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="Nhập số tiền..."
+                  value={savingsAmount}
+                  onChange={(e) => {
+                    const val = e.target.value.replace(/[^0-9]/g, '');
+                    setSavingsAmount(val);
+                  }}
+                  className="w-full bg-zinc-950 border border-white/10 rounded-lg px-3 py-2 text-xs text-white font-mono placeholder:text-zinc-600 focus:outline-none focus:border-indigo-500/50"
+                />
+                <span className="absolute right-3 top-2.5 text-[9px] font-bold text-slate-500 font-mono">VND</span>
+              </div>
+              <button
+                onClick={() => {
+                  const val = parseInt(savingsAmount);
+                  if (val > 0) {
+                    depositSavings(val);
+                    setSavingsAmount('');
+                  }
+                }}
+                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-black rounded-lg uppercase tracking-wider transition-all"
+              >
+                Gửi
+              </button>
+              <button
+                onClick={() => {
+                  const val = parseInt(savingsAmount);
+                  if (val > 0) {
+                    withdrawSavings(val);
+                    setSavingsAmount('');
+                  }
+                }}
+                className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 hover:text-white active:scale-95 text-slate-300 text-xs font-black rounded-lg uppercase tracking-wider transition-all"
+              >
+                Rút
+              </button>
+            </div>
+
+            <div className="flex gap-1.5 justify-end">
+              <button
+                onClick={() => setSavingsAmount(Math.floor(life.money * 0.25).toString())}
+                className="px-2 py-0.5 bg-white/5 hover:bg-white/10 text-slate-400 hover:text-slate-200 text-[8px] font-bold rounded"
+              >
+                25% mặt
+              </button>
+              <button
+                onClick={() => setSavingsAmount(Math.floor(life.money * 0.5).toString())}
+                className="px-2 py-0.5 bg-white/5 hover:bg-white/10 text-slate-400 hover:text-slate-200 text-[8px] font-bold rounded"
+              >
+                50% mặt
+              </button>
+              <button
+                onClick={() => setSavingsAmount(life.money.toString())}
+                className="px-2 py-0.5 bg-white/5 hover:bg-white/10 text-slate-400 hover:text-slate-200 text-[8px] font-bold rounded"
+              >
+                Tất tay
+              </button>
+              {(life.savingsBalance || 0) > 0 && (
+                <button
+                  onClick={() => setSavingsAmount((life.savingsBalance || 0).toString())}
+                  className="px-2 py-0.5 bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 hover:bg-indigo-500/20 text-[8px] font-bold rounded"
+                >
+                  Rút hết
+                </button>
+              )}
+            </div>
+
+            {(life.savingsBalance || 0) > 0 && (
+              <div className="flex gap-1.5 p-2 bg-amber-500/10 border border-amber-500/20 rounded-lg text-amber-400 text-[9px] leading-relaxed">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>Rút tiết kiệm trước chu kỳ 30 ngày sẽ mất toàn bộ tiền lãi của tháng hiện tại (ngày tích lũy sẽ reset về 0).</span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* STOCK MARKET SECTION */}
+        <div className="bg-zinc-900/40 border border-white/5 p-4 rounded-xl space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-violet-500/20 text-violet-400 flex items-center justify-center shadow shadow-violet-500/10">
+              <TrendingUp className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-xs font-black text-white uppercase tracking-wider">Giao dịch Chứng khoán</h3>
+              <p className="text-[9px] text-slate-400 mt-0.5">Biến động giá mỗi 15 ngày game • Đọc tin tức để lướt sóng</p>
+            </div>
+          </div>
+
+          {/* Economic News Impact Banner */}
+          {life.stockNewsImpact && (
+            <div className="p-3 bg-violet-500/10 border border-violet-500/20 rounded-lg space-y-1 animate-pulse">
+              <div className="text-[8px] font-black text-violet-400 uppercase tracking-wider">Tin tức kinh tế mới nhận</div>
+              <p className="text-[10px] text-slate-200 leading-relaxed font-semibold italic">{life.stockNewsImpact.message}</p>
+            </div>
+          )}
+
+          <div className="space-y-3">
+            {tickers.map((ticker) => {
+              const currentPrice = life.stockPrices[ticker] || 10000;
+              const prevPrice = life.stockPrevPrices[ticker] || currentPrice;
+              const diff = currentPrice - prevPrice;
+              const pct = prevPrice > 0 ? (diff / prevPrice) * 100 : 0;
+              const owned = life.stocksOwned[ticker] || 0;
+              const currentQty = stockTradeQty[ticker] || '';
+
+              return (
+                <div key={ticker} className="bg-zinc-950/40 border border-white/5 p-3 rounded-lg space-y-3">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <h4 className="text-xs font-black text-white">{tickerNames[ticker].name}</h4>
+                      <p className="text-[8px] text-slate-500 mt-0.5">{tickerNames[ticker].desc}</p>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-xs font-black text-white font-mono tracking-tighter">{currentPrice.toLocaleString()}đ</div>
+                      <div className={`flex items-center justify-end gap-0.5 text-[9px] font-bold font-mono mt-0.5 ${diff > 0 ? 'text-emerald-400' : diff < 0 ? 'text-red-400' : 'text-slate-400'}`}>
+                        {diff > 0 ? (
+                          <>
+                            <TrendingUp className="w-2.5 h-2.5" />
+                            <span>+{pct.toFixed(1)}%</span>
+                          </>
+                        ) : diff < 0 ? (
+                          <>
+                            <TrendingDown className="w-2.5 h-2.5" />
+                            <span>{pct.toFixed(1)}%</span>
+                          </>
+                        ) : (
+                          <span>0.0%</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between text-[9px] border-t border-white/5 pt-2">
+                    <span className="text-slate-400 font-medium">Sở hữu: <strong className="text-white font-black">{owned.toLocaleString()} CP</strong></span>
+                    <span className="text-slate-400 font-medium">Trị giá: <strong className="text-violet-400 font-black">{(owned * currentPrice).toLocaleString()}đ</strong></span>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="flex gap-2">
+                      <div className="relative flex-1">
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          placeholder="Số lượng..."
+                          value={currentQty}
+                          onChange={(e) => {
+                            const val = e.target.value.replace(/[^0-9]/g, '');
+                            setStockTradeQty(prev => ({ ...prev, [ticker]: val }));
+                          }}
+                          className="w-full bg-zinc-950 border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white font-mono placeholder:text-zinc-600 focus:outline-none focus:border-violet-500/50"
+                        />
+                        <span className="absolute right-3 top-2 text-[9px] font-bold text-slate-500 font-mono">CP</span>
+                      </div>
+                      <button
+                        onClick={() => {
+                          const val = parseInt(currentQty);
+                          if (val > 0) {
+                            buyStock(ticker, val);
+                            setStockTradeQty(prev => ({ ...prev, [ticker]: '' }));
+                          }
+                        }}
+                        className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-[10px] font-black rounded-lg uppercase tracking-wider transition-all"
+                      >
+                        Mua
+                      </button>
+                      <button
+                        onClick={() => {
+                          const val = parseInt(currentQty);
+                          if (val > 0) {
+                            sellStock(ticker, val);
+                            setStockTradeQty(prev => ({ ...prev, [ticker]: '' }));
+                          }
+                        }}
+                        className="px-3 py-1.5 bg-red-600 hover:bg-red-500 active:scale-95 text-white text-[10px] font-black rounded-lg uppercase tracking-wider transition-all"
+                      >
+                        Bán
+                      </button>
+                    </div>
+
+                    <div className="flex gap-1 justify-end">
+                      <button
+                        onClick={() => {
+                          const maxBuy = Math.floor(life.money / currentPrice);
+                          setStockTradeQty(prev => ({ ...prev, [ticker]: maxBuy.toString() }));
+                        }}
+                        className="px-1.5 py-0.5 bg-white/5 hover:bg-white/10 text-slate-400 hover:text-slate-200 text-[8px] font-bold rounded"
+                      >
+                        Mua tối đa ({Math.floor(life.money / currentPrice)})
+                      </button>
+                      {owned > 0 && (
+                        <button
+                          onClick={() => {
+                            setStockTradeQty(prev => ({ ...prev, [ticker]: owned.toString() }));
+                          }}
+                          className="px-1.5 py-0.5 bg-white/5 hover:bg-white/10 text-slate-400 hover:text-slate-200 text-[8px] font-bold rounded"
+                        >
+                          Bán hết ({owned})
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, x: 20 }}
@@ -549,6 +809,28 @@ const AssetsTab: React.FC = () => {
             <ArrowUpDown className="w-3.5 h-3.5 rotate-90" />
           </div>
         </button>
+
+        <button
+          onClick={() => setExpandedAssetsSection('investment')}
+          className="w-full text-left p-4 rounded-xl bg-gradient-to-r from-violet-500/10 to-transparent border border-violet-500/20 hover:border-violet-500/45 hover:from-violet-500/15 transition-all flex items-center justify-between group active:scale-[0.98]"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-lg bg-violet-500/20 text-violet-400 flex items-center justify-center shadow shadow-violet-500/10 group-hover:scale-105 transition-transform shrink-0">
+              <TrendingUp className="w-5 h-5" />
+            </div>
+            <div>
+              <h4 className="text-xs font-black text-white uppercase tracking-wider">Đầu tư tài chính</h4>
+              <p className="text-[10px] text-slate-400 mt-0.5 font-medium leading-tight">
+                Tiết kiệm: <span className="text-indigo-400 font-bold">{(life.savingsBalance || 0).toLocaleString()}đ</span> • Chứng khoán: <span className="text-violet-400 font-bold">
+                  {Object.entries(life.stocksOwned || {}).reduce((acc, [ticker, qty]) => acc + (qty as number) * (life.stockPrices[ticker] || 0), 0).toLocaleString()}đ
+                </span>
+              </p>
+            </div>
+          </div>
+          <div className="w-7 h-7 rounded-full bg-white/5 flex items-center justify-center text-slate-500 group-hover:bg-white/10 group-hover:text-white transition-all shrink-0">
+            <ArrowUpDown className="w-3.5 h-3.5 rotate-90" />
+          </div>
+        </button>
       </div>
 
       <AnimatePresence>
@@ -571,6 +853,7 @@ const AssetsTab: React.FC = () => {
                 {expandedAssetsSection === 'lifestyle' && 'Cấu hình Lối sống'}
                 {expandedAssetsSection === 'market' && 'Thị trường sản phẩm'}
                 {expandedAssetsSection === 'inventory' && 'Kho đồ sở hữu'}
+                {expandedAssetsSection === 'investment' && 'Đầu tư tài chính'}
               </h2>
               <div className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl select-none">
                 <span className="text-xs font-mono font-black text-emerald-400">{life.money.toLocaleString()}đ</span>
@@ -581,6 +864,7 @@ const AssetsTab: React.FC = () => {
               {expandedAssetsSection === 'lifestyle' && renderLifestylePanel()}
               {expandedAssetsSection === 'market' && renderMarketPanel()}
               {expandedAssetsSection === 'inventory' && renderInventoryPanel()}
+              {expandedAssetsSection === 'investment' && renderInvestmentPanel()}
             </div>
           </motion.div>
         )}

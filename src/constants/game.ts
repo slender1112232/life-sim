@@ -55,6 +55,12 @@ export const INITIAL_LIFE_STATE: LifeState = {
   isRetired: false,
   jobProgress: 0,
   tuitionDebt: 0,
+  savingsBalance: 0,
+  savingsDuration: 0,
+  stocksOwned: { TECH: 0, AGRI: 0, PROP: 0 },
+  stockPrices: { TECH: 10000, AGRI: 15000, PROP: 25000 },
+  stockPrevPrices: { TECH: 10000, AGRI: 15000, PROP: 25000 },
+  stockNewsImpact: null,
 };
 
 export const TICK_INTERVAL = 1000; // 1 giây mỗi tick
