@@ -159,7 +159,7 @@ const StartMenu: React.FC = () => {
               initial={{ opacity: 0, x: 50 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -50 }}
-              className="w-full bg-zinc-950/85 border border-white/10 p-5 sm:p-10 rounded-3xl sm:rounded-[48px] backdrop-blur-3xl shadow-2xl relative z-20 flex flex-col items-center justify-center text-center"
+              className="w-full bg-zinc-950/85 border border-white/10 p-5 sm:p-10 rounded-2xl sm:rounded-[24px] backdrop-blur-3xl shadow-2xl relative z-20 flex flex-col items-center justify-center text-center"
             >
               <div className="w-full flex justify-between items-center mb-6 sm:mb-8">
                 <div className="flex gap-1">
@@ -188,7 +188,7 @@ const StartMenu: React.FC = () => {
                   value={currentQuizText}
                   onChange={handleNameChange}
                   placeholder={currentQ.placeholder}
-                  className="w-full bg-black/45 border-2 border-white/10 rounded-2xl sm:rounded-3xl p-4 sm:p-6 text-sm sm:text-lg font-bold placeholder:text-slate-500 focus:border-primary-500/50 focus:bg-black/60 focus:placeholder:text-slate-600 text-white transition-all outline-none min-h-[90px] sm:min-h-[120px] resize-none text-center"
+                  className="w-full bg-black/45 border-2 border-white/10 rounded-xl sm:rounded-2xl p-4 sm:p-6 text-sm sm:text-lg font-bold placeholder:text-slate-500 focus:border-primary-500/50 focus:bg-black/60 focus:placeholder:text-slate-600 text-white transition-all outline-none min-h-[90px] sm:min-h-[120px] resize-none text-center"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.shiftKey) {
                       e.preventDefault();
@@ -204,7 +204,7 @@ const StartMenu: React.FC = () => {
               <button
                 onClick={handleNext}
                 disabled={!currentQuizText.trim()}
-                className={`w-full py-3 sm:py-4 rounded-xl sm:rounded-2xl font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2 sm:gap-3 ${currentQuizText.trim()
+                className={`w-full py-3 sm:py-4 rounded-xl font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2 sm:gap-3 ${currentQuizText.trim()
                     ? 'bg-white text-black shadow-xl shadow-white/5 hover:scale-[1.02] active:scale-95'
                     : 'bg-white/5 text-slate-700 cursor-not-allowed'
                   }`}

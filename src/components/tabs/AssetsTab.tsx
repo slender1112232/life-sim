@@ -492,7 +492,7 @@ const AssetsTab: React.FC = () => {
                 return (
                   <div
                     key={idx}
-                    className={`p-2.5 border rounded-xl flex flex-col justify-between gap-2 shadow transition-all min-h-[110px] ${
+                    className={`p-3 border rounded-xl flex flex-col justify-between gap-2 shadow transition-all min-h-[110px] ${
                       isReading ? 'bg-indigo-500/[0.06] border-indigo-500/25' : 'bg-white/[0.03] border-white/5 hover:bg-white/[0.05]'
                     }`}
                   >
@@ -534,7 +534,7 @@ const AssetsTab: React.FC = () => {
                         <button
                           onClick={() => readBook(idx.toString())}
                           disabled={isHospitalized || isReading || isBookBlocked}
-                          className={`w-full py-1 rounded text-[8px] font-black uppercase tracking-wider transition-all ${
+                          className={`w-full py-2 rounded-lg text-[11px] font-black uppercase tracking-wider transition-all min-h-[40px] ${
                             isHospitalized || isReading || isBookBlocked || !hasReadEnergy
                               ? 'bg-white/5 text-slate-600 cursor-not-allowed'
                               : 'bg-indigo-600 hover:bg-indigo-700 text-white active:scale-95'
@@ -546,7 +546,7 @@ const AssetsTab: React.FC = () => {
                       <button
                         onClick={() => sellAsset(idx.toString())}
                         disabled={isReading}
-                        className={`w-full py-1 border border-white/5 rounded text-[8px] font-black uppercase tracking-wider transition-all flex items-center justify-center gap-0.5 ${
+                        className={`w-full py-2 border border-white/5 rounded-lg text-[11px] font-black uppercase tracking-wider transition-all flex items-center justify-center gap-0.5 min-h-[40px] ${
                           isReading
                             ? 'bg-white/5 text-slate-600 cursor-not-allowed'
                             : 'bg-zinc-850 hover:bg-red-500/20 hover:text-red-400 text-orange-400 active:scale-95'
@@ -887,21 +887,21 @@ const AssetsTab: React.FC = () => {
       <div className="grid grid-cols-3 gap-2">
         <div className="bg-zinc-900/40 border border-white/5 p-2 rounded-xl relative overflow-hidden shadow">
           <Wallet className="absolute top-1 right-1 w-6 h-6 text-emerald-400 opacity-5" />
-          <h3 className="text-[7px] sm:text-[8px] font-black text-slate-500 uppercase tracking-wider truncate">Tổng tài sản</h3>
+          <h3 className="text-[10px] sm:text-xs font-black text-slate-500 uppercase tracking-wider truncate">Tổng tài sản</h3>
           <div className="text-xs font-black text-white font-mono tracking-tighter truncate mt-0.5">{netWorth.toLocaleString()}</div>
-          <div className="text-[6px] text-emerald-400 font-bold uppercase tracking-widest truncate">Net Worth</div>
+          <div className="text-[9px] text-emerald-400 font-bold uppercase tracking-widest truncate">Net Worth</div>
         </div>
         <div className="bg-zinc-900/40 border border-white/5 p-2 rounded-xl relative overflow-hidden shadow">
           <Package className="absolute top-1 right-1 w-6 h-6 text-blue-400 opacity-5" />
-          <h3 className="text-[7px] sm:text-[8px] font-black text-slate-500 uppercase tracking-wider truncate">Vật dụng</h3>
+          <h3 className="text-[10px] sm:text-xs font-black text-slate-500 uppercase tracking-wider truncate">Vật dụng</h3>
           <div className="text-xs font-black text-white font-mono tracking-tighter truncate mt-0.5">{nonRealEstateAssets.length}</div>
-          <div className="text-[6px] text-blue-400 font-bold uppercase tracking-widest truncate">Items</div>
+          <div className="text-[9px] text-blue-400 font-bold uppercase tracking-widest truncate">Items</div>
         </div>
         <div className="bg-zinc-900/40 border border-white/5 p-2 rounded-xl relative overflow-hidden shadow">
           <Coins className="absolute top-1 right-1 w-6 h-6 text-orange-400 opacity-5" />
-          <h3 className="text-[7px] sm:text-[8px] font-black text-slate-500 uppercase tracking-wider truncate">Giá trị</h3>
+          <h3 className="text-[10px] sm:text-xs font-black text-slate-500 uppercase tracking-wider truncate">Giá trị</h3>
           <div className="text-xs font-black text-white font-mono tracking-tighter truncate mt-0.5">{assetsEstimatedValue.toLocaleString()}</div>
-          <div className="text-[6px] text-orange-400 font-bold uppercase tracking-widest truncate">Market Value</div>
+          <div className="text-[9px] text-orange-400 font-bold uppercase tracking-widest truncate">Market Value</div>
         </div>
       </div>
 

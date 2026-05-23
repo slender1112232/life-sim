@@ -65,22 +65,22 @@ const EducationTab: React.FC = () => {
         <button
           onClick={() => setActiveSubTab('official')}
           className={`flex-1 px-3 py-2 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all ${
-            activeSubTab === 'official' 
-              ? 'bg-white text-black shadow-md' 
+            activeSubTab === 'official'
+              ? 'bg-white text-black shadow-md'
               : 'text-slate-400 hover:text-white hover:bg-white/5'
           }`}
-          style={{ minHeight: '36px' }}
+          style={{ minHeight: '40px' }}
         >
           Chính quy
         </button>
         <button
           onClick={() => setActiveSubTab('skills')}
           className={`flex-1 px-3 py-2 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all relative ${
-            activeSubTab === 'skills' 
-              ? 'bg-white text-black shadow-md' 
+            activeSubTab === 'skills'
+              ? 'bg-white text-black shadow-md'
               : 'text-slate-400 hover:text-white hover:bg-white/5'
           }`}
-          style={{ minHeight: '36px' }}
+          style={{ minHeight: '40px' }}
         >
           Kỹ năng
           {life.activeLearning && (
@@ -90,11 +90,11 @@ const EducationTab: React.FC = () => {
         <button
           onClick={() => setActiveSubTab('books')}
           className={`flex-1 px-3 py-2 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all ${
-            activeSubTab === 'books' 
-              ? 'bg-white text-black shadow-md' 
+            activeSubTab === 'books'
+              ? 'bg-white text-black shadow-md'
               : 'text-slate-400 hover:text-white hover:bg-white/5'
           }`}
-          style={{ minHeight: '36px' }}
+          style={{ minHeight: '40px' }}
         >
           Nhà sách
         </button>
@@ -352,7 +352,7 @@ const EducationTab: React.FC = () => {
                 {/* JuniorHigh to Highschool */}
                 {life.education === 'JuniorHigh' && (
                   <div className="grid grid-cols-1 gap-2">
-                    <div className="border border-white/10 p-3.5 rounded-xl flex flex-col justify-between relative overflow-hidden group bg-zinc-950/40 min-h-[110px]">
+                    <div className="border border-white/10 p-4 rounded-2xl flex flex-col justify-between relative overflow-hidden group bg-zinc-950/40 min-h-[110px]">
                       {/* Background image */}
                       <div className="absolute inset-0 z-0 pointer-events-none">
                         <img
@@ -371,7 +371,7 @@ const EducationTab: React.FC = () => {
                       <button onClick={() => startEducation('Highschool', 'Public')} className="w-full py-2 bg-white text-black text-[10px] font-black uppercase tracking-wider rounded-lg shadow-sm touch-target relative z-10">Nhập học</button>
                     </div>
 
-                    <div className="border border-white/10 p-3.5 rounded-xl flex flex-col justify-between relative overflow-hidden group bg-zinc-950/40 min-h-[110px]">
+                    <div className="border border-white/10 p-4 rounded-2xl flex flex-col justify-between relative overflow-hidden group bg-zinc-950/40 min-h-[110px]">
                       {/* Background image */}
                       <div className="absolute inset-0 z-0 pointer-events-none">
                         <img
@@ -395,7 +395,7 @@ const EducationTab: React.FC = () => {
                 {/* Highschool to Uni/Vocational */}
                 {life.education === 'Highschool' && (
                   <div className="space-y-3">
-                    <div className="border border-white/10 p-3.5 rounded-xl space-y-3 relative overflow-hidden group bg-zinc-950/40">
+                    <div className="border border-white/10 p-4 rounded-2xl space-y-3 relative overflow-hidden group bg-zinc-950/40">
                       {/* Background image */}
                       <div className="absolute inset-0 z-0 pointer-events-none">
                         <img
@@ -423,7 +423,7 @@ const EducationTab: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="border border-white/10 p-3.5 rounded-xl space-y-3 relative overflow-hidden group bg-zinc-950/40">
+                    <div className="border border-white/10 p-4 rounded-2xl space-y-3 relative overflow-hidden group bg-zinc-950/40">
                       {/* Background image */}
                       <div className="absolute inset-0 z-0 pointer-events-none">
                         <img
@@ -455,7 +455,7 @@ const EducationTab: React.FC = () => {
 
                 {/* University to PHD */}
                 {life.education === 'University' && (
-                  <div className="border border-white/10 p-3.5 rounded-xl space-y-3 relative overflow-hidden group bg-zinc-950/40">
+                  <div className="border border-white/10 p-4 rounded-2xl space-y-3 relative overflow-hidden group bg-zinc-950/40">
                     {/* Background image */}
                     <div className="absolute inset-0 z-0 pointer-events-none">
                       <img
@@ -629,7 +629,7 @@ const EducationTab: React.FC = () => {
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <h4 className="text-xs font-bold text-white truncate leading-snug">{skill.name}</h4>
+                          <h4 className="text-sm font-bold text-white truncate leading-snug">{skill.name}</h4>
                           {!isLearned && (
                             <span className="text-[10px] font-black text-emerald-400 font-mono flex-shrink-0">{(skill.cost / 1000).toLocaleString()}k</span>
                           )}
@@ -735,7 +735,7 @@ const EducationTab: React.FC = () => {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
                         <h4 className="text-xs font-bold text-white truncate leading-snug">{book.name}</h4>
-                        <span className="text-[10px] font-black text-emerald-400 font-mono flex-shrink-0">{(book.price / 1000).toLocaleString()}k</span>
+                        <span className="text-sm font-bold text-emerald-400 font-mono flex-shrink-0">{(book.price / 1000).toLocaleString()}k</span>
                       </div>
                       <div className="text-[9px] text-slate-500 uppercase font-black tracking-widest mt-0.5">
                         {book.category === 'Science' ? 'Khoa học' : book.category === 'Arts' ? 'Tâm lý' : book.category === 'SelfHelp' ? 'Tâm lý' : book.category === 'Finance' ? 'Tài chính' : 'Văn học'}
